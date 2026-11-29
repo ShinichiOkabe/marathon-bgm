@@ -6992,12 +6992,13 @@ function crsDiff(c){try{if(!CRS.on||!GPS.on||GPS.pre||!c||c.redo||!c.m)return ''
 {const _gf=gpsFix;gpsFix=function(p){const r=_gf.apply(this,arguments);try{if(GPS.on&&GPS.pre&&p&&p.coords&&p.coords.accuracy<=35)crsPre({la:p.coords.latitude,lo:p.coords.longitude});}catch(e){}return r;};}
 {const _s=start;start=function(){if(R.done||(!R.running&&R.acc===0)){CRS_FLICK=null;Object.assign(CRSP,{gid:null,d:null,off:false,offT:0,backT:0,said:{},lastT:0});}const r=_s.apply(this,arguments);try{crsActivate(true);}catch(e){}return r;};}
 /* --- 「大会」タブの登録欄 --- */
+const T_=(j,e)=>typeof tr==='function'?tr(j,e):j;
 function crsInfo(){const box=$('#crsInfo');if(!box)return;crsActivate();const del=$('#crsDel');
   if(!RC.course){box.textContent='登録していません';box.classList.remove('crs-warn');if(del)del.hidden=true;return;}
   if(del)del.hidden=false;
-  if(!CRS.on){box.textContent=`コース：${RC.course.name||''}（このスマホにデータがありません。Dropboxから読み込むか、もう一度GPXを選んでください）`;box.classList.add('crs-warn');return;}
+  if(!CRS.on){box.textContent=T_(`コース：${RC.course.name||''}（このスマホにデータがありません。Dropboxから読み込むか、もう一度GPXを選んでください）`,`Course: ${RC.course.name||''} (no data on this phone; load it from Dropbox or choose the GPX again)`);box.classList.add('crs-warn');return;}
   const lenU=CRS.len/1000/UK,race=rcKm(),diff=lenU-race,pct=race?Math.abs(diff)/race*100:0;
-  box.innerHTML=`<b>コース：<span data-notr>${esc(CRS.name)}</span></b><br>全長 ${lenU.toFixed(2)} km（大会の距離 ${race.toFixed(race%1?3:0)} km より ${diff>=0?'+':'−'}${Math.abs(diff).toFixed(2)} km。大会の距離に合わせて使います）／曲がり角 ${CRS.turns.length}か所`+(pct>10?'<br><b>コースの長さが大会の距離と10％以上違います。別の大会のコースでないか確かめてください。</b>':'');
+  box.innerHTML=T_(`<b>コース：<span data-notr>${esc(CRS.name)}</span></b><br>全長 ${lenU.toFixed(2)} km（大会の距離 ${race.toFixed(race%1?3:0)} km より ${diff>=0?'+':'−'}${Math.abs(diff).toFixed(2)} km。大会の距離に合わせて使います）／曲がり角 ${CRS.turns.length}か所`,`<b>Course: <span data-notr>${esc(CRS.name)}</span></b><br>Length ${lenU.toFixed(2)} km (${diff>=0?'+':'−'}${Math.abs(diff).toFixed(2)} km vs. the race distance ${race.toFixed(race%1?3:0)} km; scaled to the race distance) / ${CRS.turns.length} turns`)+(pct>10?T_('<br><b>コースの長さが大会の距離と10％以上違います。別の大会のコースでないか確かめてください。</b>','<br><b>The course length differs from the race distance by more than 10%. Check that it is the right course.</b>'):'');
   box.classList.toggle('crs-warn',pct>10);}
 function crsRegister(name,txt,target,msgFn){target=target||'race';const msg=msgFn||(target==='race'?crsMsg:pcrsMsg);let raw;if(Array.isArray(txt)){CRS_NM='';raw=txt;}else raw=crsParse(txt);if(raw.length<2){msg('GPXからコースを読み取れませんでした。',true);return false;}
   if(CRS_NM)name=CRS_NM;
@@ -7005,7 +7006,7 @@ function crsRegister(name,txt,target,msgFn){target=target||'race';const msg=msgF
   const o={id,name,p,len:Math.round(len),saved:Date.now()};try{const e=crsProfile(raw);if(e)o.e=e;}catch(_){}
   store.set(crsKey(id),o);
   if(target==='race'){RC.course={id,name,len:Math.round(len)};store.set('cbgm-race',RC);crsActivate(true);crsInfo();}else{store.set('cbgm-pcourse',{id,name,len:Math.round(len)});pcrsInfo();}
-  msg(`コースを登録しました（${raw.length}点 → ${p.length}点に間引いて保存）。`+(o.e?'':'このGPXには高さの情報がないため、高低差のグラフは出ません。'));try{crsCloud();}catch(e){}return true;}
+  msg(T_(`コースを登録しました（${raw.length}点 → ${p.length}点に間引いて保存）。`,`Course registered (${raw.length} points thinned to ${p.length}).`)+(o.e?'':T_('このGPXには高さの情報がないため、高低差のグラフは出ません。',' This GPX has no elevation data, so no elevation graph is shown.')));try{crsCloud();}catch(e){}return true;}
 /* 高低差：元の点（間引く前）から、コースに沿って50m毎の高さを作る（前後100mでならす）。高さのある点が半分未満なら作らない */
 function crsProfile(raw){const has=raw.filter(p=>p[2]!=null&&isFinite(p[2]));if(has.length<5||has.length<raw.length*0.5)return null;
   const C=crsCum(raw),L=C[C.length-1],S=50,n=Math.floor(L/S)+1,E=[];
@@ -7025,8 +7026,8 @@ $('#raceSec').addEventListener('change',e=>{if(/^rc(Km|Ev)$/.test(e.target.id||'
 function pcrsMsg(t,err){const m=$('#pcrsMsg');if(m){m.textContent=t;m.classList.toggle('err',!!err);}}
 function pcrsInfo(){const box=$('#pcrsInfo');if(!box)return;const r=pcRef(),del=$('#pcrsDel');
   if(!r){box.textContent='登録していません';box.classList.remove('crs-warn');if(del)del.hidden=true;return;}if(del)del.hidden=false;
-  const g=crsGeom(r.id);if(!g){box.textContent=`コース：${r.name||''}（このスマホにデータがありません。Dropboxから読み込むか、もう一度GPXを選んでください）`;box.classList.add('crs-warn');return;}
-  box.classList.remove('crs-warn');box.innerHTML=`<b>コース：<span data-notr>${esc(g.name)}</span></b><br>全長 ${(g.len/1000/UK).toFixed(2)} km／曲がり角 ${g.turns.length}か所（屋外の練習で案内します）`+(crsNear(g)?`<label class="chk crs-loop"><input type="checkbox" id="pcrsLoop"${r.loop?' checked':''}> 周回コースとして使う</label><span class="sub">スタートとゴールが近いコースです。同じコースを何周もする練習のときだけチェックします（チェックすると、2周め以降も曲がり角を案内し、図にも続けて描きます）。</span>`:'');}
+  const g=crsGeom(r.id);if(!g){box.textContent=T_(`コース：${r.name||''}（このスマホにデータがありません。Dropboxから読み込むか、もう一度GPXを選んでください）`,`Course: ${r.name||''} (no data on this phone; load it from Dropbox or choose the GPX again)`);box.classList.add('crs-warn');return;}
+  box.classList.remove('crs-warn');box.innerHTML=T_(`<b>コース：<span data-notr>${esc(g.name)}</span></b><br>全長 ${(g.len/1000/UK).toFixed(2)} km／曲がり角 ${g.turns.length}か所（屋外の練習で案内します）`,`<b>Course: <span data-notr>${esc(g.name)}</span></b><br>Length ${(g.len/1000/UK).toFixed(2)} km / ${g.turns.length} turns (guided in outdoor training)`)+(crsNear(g)?`<label class="chk crs-loop"><input type="checkbox" id="pcrsLoop"${r.loop?' checked':''}> 周回コースとして使う</label><span class="sub">スタートとゴールが近いコースです。同じコースを何周もする練習のときだけチェックします（チェックすると、2周め以降も曲がり角を案内し、図にも続けて描きます）。</span>`:'');}
 document.addEventListener('change',e=>{if(!e.target||e.target.id!=='pcrsLoop')return;if(R.running||R.acc>0){e.target.checked=!e.target.checked;pcrsMsg('走っている間は変えられません。',true);return;}
   const r=pcRef();if(!r)return;r.loop=!!e.target.checked;store.set('cbgm-pcourse',r);try{CRSP.gid=null;}catch(_){}try{pvAll();}catch(_){}pcrsMsg(r.loop?'周回コースとして使います。':'周回しないコースとして使います（コースの終わりで案内を終えます）。');});
 $('#pcrsPick').addEventListener('click',()=>{if(R.running||R.acc>0){pcrsMsg('走っている間は変えられません。',true);return;}$('#pcrsFile').click();});
@@ -7299,7 +7300,7 @@ function profPanel(box,o){if(!box)return;const st=PST[o.key]=PST[o.key]||{seg:0}
       g+=`<path d="${pth}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
       if(o.avgPace>0)g+=`<line x1="${l}" x2="${W-r}" y1="${YP(o.avgPace)}" y2="${YP(o.avgPace)}" stroke="${AV}" stroke-width="1.6" stroke-dasharray="6 4"/><text x="${W-r-2}" y="${YP(o.avgPace)-4}" text-anchor="end" font-size="10" font-weight="700" fill="${AV}">${en?'avg':'平均'} ${fmtPace(o.avgPace)}</text>`;
       if(q.length){const tt=q.reduce((s,x)=>s+x.p*(Math.min(b,x.b)-Math.max(a,x.a)),0),dd=q.reduce((s,x)=>s+(Math.min(b,x.b)-Math.max(a,x.a)),0);if(dd>0&&st.seg>0)stat.push(en?`Section pace ${fmtPace(tt/dd)}/${o.unit}`:`この区間のペース ${fmtPace(tt/dd)}/${o.unit}`);}
-      html+=`<div class="chart-t">${en?'Pace':'ペース'}（/${o.unit}・${en?'faster is higher':'上ほど速い'}）</div><svg class="pp" viewBox="0 0 ${W} ${HP}" role="img" aria-label="${en?'Pace':'ペース'}">${g}${xt(HP)}${mk(HP)}${cur(HP)}</svg>`;}}
+      html+=`<div class="chart-t">${en?`Pace (/${o.unit}, faster is higher)`:`ペース（/${o.unit}・上ほど速い）`}</div><svg class="pp" viewBox="0 0 ${W} ${HP}" role="img" aria-label="${en?'Pace':'ペース'}">${g}${xt(HP)}${mk(HP)}${cur(HP)}</svg>`;}}
   if(!html){box.innerHTML='';box.hidden=true;return;}
   const opts=[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}"${n===iv?' selected':''}>${n}</option>`).join('');
   const lgs=(o.legend||[]).filter(x=>(o.marks||[]).some(m=>m.u>=a&&m.u<=b&&m.col===x.col));
@@ -7431,6 +7432,8 @@ try{const D=I18N.D;[['途中でやめた記録からは、GPXを作りません�
 function mapDark(){try{const t=document.documentElement.getAttribute('data-theme');if(t==='dark')return true;if(t==='light')return false;return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);}catch(e){return false;}}
 </script>
 <script>
+/* 日本語以外の表示では英語にする（組み立てた文字列用） */
+function tr(j,e){try{return (typeof I18N!=='undefined'&&I18N.lang&&I18N.lang!=='ja')?e:j;}catch(_){return j;}}
 /* ===================== 2026-11-30a：本番の戦略を、高低差図を見ながら決める =====================
    ・戦略の画面の上に全体の高低差図（固定）。触れた所を下の拡大図に出す（幅は「拡大の幅」1〜10km）
    ・拡大図：ステージの区切り線（上の丸をつまんで動かす、0.1km単位）、ステージごとに背景の色、触れた地点で「ここで分ける」
@@ -7474,25 +7477,25 @@ function svWin(C){if(SV.mapOpen){const i=Math.min(SV.sel,C.B.length-2),a=C.B[Mat
 /* ---- 拡大図 ---- */
 function svZRender(){const svg=$('#svZ svg');const C=svCtx();if(!svg||!C)return;const AVG=C.E?C.E.reduce((x,p)=>x+p[1],0)/C.E.length:null;const [a,b]=svWin(C);const W=360,H=SV.mapOpen?140:176;svg.setAttribute('viewBox','0 0 360 '+H);const l=40,r=10,t=26,bt=20,X=u=>l+(W-l-r)*(u-a)/(b-a);SV.zX={a,b,l,r,W,H,t,bt};
   let g='';C.B.slice(0,-1).forEach((x0,i)=>{const x1=C.B[i+1];if(x1<a||x0>b)return;const xa=X(Math.max(a,x0)),xb=X(Math.min(b,x1));g+=`<rect x="${xa}" y="${t}" width="${Math.max(0,xb-xa)}" height="${H-t-bt}" fill="${svBandCol(i,i===SV.sel)}" fill-opacity="${svBandOp(i,i===SV.sel)}"/>`;
-    if(xb-xa>58)g+=`<text x="${(xa+xb)/2}" y="${t+13}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" fill-opacity=".75">${C.B.length>2?(i+1)+'ステージ':''}</text>`;});
+    if(xb-xa>58)g+=`<text x="${(xa+xb)/2}" y="${t+13}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" fill-opacity=".75">${C.B.length>2?tr((i+1)+'ステージ','Stage '+(i+1)):''}</text>`;});
   let Y=()=>(H-bt+t)/2;
   if(C.E){const q=C.E.filter(p=>p[0]>=a-0.06&&p[0]<=b+0.06);let lo=Math.min(...q.map(p=>p[1]),AVG),hi=Math.max(...q.map(p=>p[1]),AVG);/* 平均標高をいつも縦の真ん中に */let hf=Math.max(5,hi-AVG,AVG-lo);const s=hf*2>400?100:hf*2>160?50:hf*2>60?20:hf*2>24?10:5;hf+=s*0.3;lo=AVG-hf;hi=AVG+hf;
     Y=e=>t+(H-t-bt)*(hi-e)/(hi-lo);for(let v=Math.ceil(lo/s)*s;v<=hi;v+=s)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity=".1"/><text x="${l-5}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="currentColor" fill-opacity=".6">${v}m</text>`;
     const ea=svEAt(C,a),eb=svEAt(C,b),pts=[[a,ea],...q.filter(p=>p[0]>a&&p[0]<b),[b,eb]].map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1));
     g+=`<path d="M${X(a)},${H-bt} L${pts.join(' L')} L${X(b)},${H-bt} Z" fill="var(--accent)" fill-opacity=".16"/><path d="M${pts.join(' L')}" fill="none" stroke="var(--accent)" stroke-width="2"/>`;}
-  else g+=`<line x1="${l}" x2="${W-r}" y1="${Y()}" y2="${Y()}" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/><text x="${(l+W-r)/2}" y="${Y()+16}" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".55">${C.G?'このコースには高さの情報がありません':'コースのGPXを登録すると、高低差が出ます'}</text>`;
+  else g+=`<line x1="${l}" x2="${W-r}" y1="${Y()}" y2="${Y()}" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/><text x="${(l+W-r)/2}" y="${Y()+16}" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".55">${C.G?tr('このコースには高さの情報がありません','No elevation data for this course'):tr('コースのGPXを登録すると、高低差が出ます','Register a course GPX to see the elevation')}</text>`;
   const span=b-a,stp=span>30?10:span>12?5:span>5?1:span>2?0.5:0.2;for(let k=Math.ceil(a/stp-1e-9)*stp;k<=b+1e-6;k+=stp){const kk=+k.toFixed(2);g+=`<text x="${X(kk)}" y="${H-5}" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".6">${kk}</text>`;}
   C.turns.forEach(tn=>{if(tn.u<a||tn.u>b)return;g+=`<line x1="${X(tn.u)}" x2="${X(tn.u)}" y1="${t}" y2="${H-bt}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="2 3"/>`;});
-  const hf=C.km/2;if(hf>=a&&hf<=b)g+=`<line x1="${X(hf)}" x2="${X(hf)}" y1="${t}" y2="${H-bt}" stroke="var(--amber)" stroke-dasharray="4 3" stroke-width="1.3"/><text x="${X(hf)+3}" y="${H-bt-4}" font-size="9" fill="var(--amber)">中間点</text>`;
+  const hf=C.km/2;if(hf>=a&&hf<=b)g+=`<line x1="${X(hf)}" x2="${X(hf)}" y1="${t}" y2="${H-bt}" stroke="var(--amber)" stroke-dasharray="4 3" stroke-width="1.3"/><text x="${X(hf)+3}" y="${H-bt-4}" font-size="9" fill="var(--amber)">${tr('中間点','Halfway')}</text>`;
   svCp(C).forEach(c=>{if(c.u<a||c.u>b)return;const x=X(c.u),right=x<W-110;g+=`<line x1="${x}" x2="${x}" y1="${t}" y2="${H-bt}" stroke="${c.col}" stroke-width="1.6"/>`;
-    const tx=right?x+4:x-4,an=right?'start':'end';g+=`<text x="${tx}" y="${t+28}" text-anchor="${an}" font-size="9.5" font-weight="700" fill="${c.col}">関門 ${fmtHM(c.sec/60)}</text>`+(c.pass!=null?`<text x="${tx}" y="${t+40}" text-anchor="${an}" font-size="9.5" fill="${c.col}">予想 ${fmtHM(c.pass/60)}</text><text x="${tx}" y="${t+52}" text-anchor="${an}" font-size="9.5" font-weight="700" fill="${c.col}">${c.mg>=0?'余裕 '+Math.floor(c.mg/60)+'分':'間に合わない（'+Math.ceil(-c.mg/60)+'分）'}</text>`:'');});
-  if(AVG!=null)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(AVG)}" y2="${Y(AVG)}" stroke="#c2410c" stroke-width="1.6" stroke-dasharray="6 4"/><text x="${W-r-2}" y="${Y(AVG)-4}" text-anchor="end" font-size="10" font-weight="700" fill="#c2410c">平均 ${Math.round(AVG)}m</text>`;
+    const tx=right?x+4:x-4,an=right?'start':'end';g+=`<text x="${tx}" y="${t+28}" text-anchor="${an}" font-size="9.5" font-weight="700" fill="${c.col}">${tr('関門','Cutoff')} ${fmtHM(c.sec/60)}</text>`+(c.pass!=null?`<text x="${tx}" y="${t+40}" text-anchor="${an}" font-size="9.5" fill="${c.col}">${tr('予想','Pred.')} ${fmtHM(c.pass/60)}</text><text x="${tx}" y="${t+52}" text-anchor="${an}" font-size="9.5" font-weight="700" fill="${c.col}">${c.mg>=0?tr('余裕 '+Math.floor(c.mg/60)+'分','Margin '+Math.floor(c.mg/60)+' min'):tr('間に合わない（'+Math.ceil(-c.mg/60)+'分）','Too late ('+Math.ceil(-c.mg/60)+' min)')}</text>`:'');});
+  if(AVG!=null)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(AVG)}" y2="${Y(AVG)}" stroke="#c2410c" stroke-width="1.6" stroke-dasharray="6 4"/><text x="${W-r-2}" y="${Y(AVG)-4}" text-anchor="end" font-size="10" font-weight="700" fill="#c2410c">${tr('平均','avg')} ${Math.round(AVG)}m</text>`;
   if(SV.cur!=null&&SV.cur>=a&&SV.cur<=b)g+=`<line x1="${X(SV.cur)}" x2="${X(SV.cur)}" y1="${t}" y2="${H-bt}" stroke="currentColor" stroke-width="1.2"/>`;
   C.B.slice(1,-1).forEach((u,j)=>{if(u<a-1e-9||u>b+1e-9)return;const x=X(u),on=SV.bnd===j;g+=`<line x1="${x}" x2="${x}" y1="${t-6}" y2="${H-bt}" stroke="currentColor" stroke-width="${on?2.6:1.6}"/><circle cx="${x}" cy="${t-12}" r="${on?10:9}" fill="${on?'var(--accent)':'var(--surface)'}" stroke="${on?'var(--accent)':'currentColor'}" stroke-width="2"/><text x="${x}" y="${t-8.5}" text-anchor="middle" font-size="9" font-weight="800" fill="${on?'#fff':'currentColor'}">${j+1}</text>`;});
   svg.innerHTML=g;svCtlRender(C);}
 function svCtlRender(C){const box=$('#svCtl');if(!box)return;C=C||svCtx();if(!C)return;const nb=C.B.length-2;if(SV.bnd!=null&&SV.bnd>=nb)SV.bnd=null;
-  const bs=SV.bnd!=null?`区切り${SV.bnd+1}：<b>${(+C.B[SV.bnd+1]).toFixed(1)} ${svU()}</b>`:(nb?'区切りの丸を押すか、つまんで動かします':'');
-  const cu=SV.cur!=null?`<button class="small" type="button" id="svSplit">ここで分ける（${SV.cur.toFixed(1)} ${svU()}）</button>`:'';
+  const bs=SV.bnd!=null?`${tr('区切り','Divider ')}${SV.bnd+1}${tr('：',': ')}<b>${(+C.B[SV.bnd+1]).toFixed(1)} ${svU()}</b>`:(nb?tr('区切りの丸を押すか、つまんで動かします','Tap or drag a divider circle'):'');
+  const cu=SV.cur!=null?`<button class="small" type="button" id="svSplit">${tr('ここで分ける','Split here')}（${SV.cur.toFixed(1)} ${svU()}）</button>`:'';
   box.innerHTML=`<div class="sv-row"><span class="sv-b">${bs}</span>${SV.bnd!=null?'<button class="small" type="button" id="svM01">−0.1</button><button class="small" type="button" id="svP01">＋0.1</button>':''}</div><div class="sv-row">${cu}</div>`;}
 /* ---- 区切りを動かす ---- */
 function svSetB(j,u,save){const rows=stratRows(),C=svCtx();if(!rows[j]||!C)return;const lo=C.B[j]+0.1,hi=C.B[j+2]-0.1;if(hi<lo)return;u=Math.round(u*10)/10;u=Math.max(Math.ceil(lo*10-1e-6)/10,Math.min(Math.floor(hi*10+1e-6)/10,u));
@@ -7503,14 +7506,14 @@ function svAll(){if(!$('#svWrap'))return;const C=svCtx();$('#svWrap').hidden=!C;
 /* ---- ステージの一覧（ペース入力・坂の情報） ---- */
 renderStrat=function(){const box=$('#stratList');if(!box)return;const rows=stratRows(),km=rcKm(),U=svU();let from=0;if(SV.sel>=Math.max(1,rows.length))SV.sel=0;
   box.innerHTML=rows.length?`<div class="srow hd"><span></span><span class="hk">区間（${U}）</span><span>ペース</span><span>時速</span><span></span></div>`+rows.map((r,i)=>{const last=i===rows.length-1,to=last?km:+r.to||0;
-    const html=`<div class="srow${i===SV.sel?' sv-sel':''}" data-srow="${i}"><span class="sn">${i+1}ステージ</span><span class="fr" data-sfr="${i}">${i?(+from.toFixed(2))+' ～':'スタート ～'}</span>`+
+    const html=`<div class="srow${i===SV.sel?' sv-sel':''}" data-srow="${i}"><span class="sn">${tr((i+1)+'ステージ','Stage '+(i+1))}</span><span class="fr" data-sfr="${i}">${i?(+from.toFixed(2))+' ～':tr('スタート ～','Start –')}</span>`+
     (last?`<span class="gl" title="${+km.toFixed(3)} ${U}">ゴール</span>`:`<input type="number" id="st-to-${i}" data-sto="${i}" min="0.1" max="${km}" step="0.1" value="${r.to??''}" inputmode="decimal" aria-label="${i+1}ステージの終わり（${U}）">`)+
     `<input type="text" id="st-pc-${i}" data-spc="${i}" value="${validSpd(r.spd)?fmtPace(3600/r.spd):''}" inputmode="numeric" autocomplete="off" placeholder="6:00" aria-label="${i+1}ステージのペース（分:秒/${U}）"><span class="sp" id="st-p-${i}">${validSpd(r.spd)?(+(+r.spd).toFixed(1)):''}</span>`+
     `<span class="sact"><button class="ins" data-sins="${i}" aria-label="${i+1}ステージの上にステージを挿入（この区間を2つに分けます）" title="この上に挿入（区間を2つに分ける）">＋</button><button class="x" data-sdel="${i}" aria-label="${i+1}ステージを削除">×</button></span>`+
     `<span class="sslope" id="st-sl-${i}"></span></div>`;from=last?km:to;return html;}).join(''):'<div class="sub">戦略はまだありません。下の「作る」で目標タイムから作るか、「＋ ステージを追加」で作ります。図の上で触れた地点の「ここで分ける」でも作れます。</div>';
   const ts=stratTotalSec();svBigUpd();$('#stratSum').textContent=rows.length?(ts?'':'ペースと区間の終わりを入れると、ゴール予想を表示します。'):'';svSlopeUpd();try{svAll();}catch(e){console.error(e);}};
 function svSlopeUpd(){const C=svCtx();if(!C)return;C.B.slice(0,-1).forEach((a,i)=>{const el=document.getElementById('st-sl-'+i);if(!el)return;const s=svSlope(C,a,C.B[i+1]);
-  el.textContent=s?`上り +${Math.round(s.up)}m／下り −${Math.round(s.dn)}m／平均勾配 ${s.gr>=0?'+':''}${s.gr.toFixed(1)}％`:'上り —／下り —／平均勾配 —';});}
+  el.textContent=s?tr(`上り +${Math.round(s.up)}m／下り −${Math.round(s.dn)}m／平均勾配 ${s.gr>=0?'+':''}${s.gr.toFixed(1)}％`,`Up +${Math.round(s.up)} m / Down −${Math.round(s.dn)} m / Avg grade ${s.gr>=0?'+':''}${s.gr.toFixed(1)}%`):tr('上り —／下り —／平均勾配 —','Up — / Down — / Avg grade —');});}
 /* ---- 下の帯 ---- */
 function svBigUpd(){const b=$('#stratBig');if(!b)return;const ts=stratTotalSec(),km=rcKm();if(!ts||!stratRows().length){b.hidden=true;b.innerHTML='';return;}
   const d=RC.goal?ts-RC.goal:null,ad=Math.round(Math.abs(d||0)),ds=d==null?'—':(d>0?'+':d<0?'−':'±')+(ad>=3600?fmtHMS(ad):Math.floor(ad/60)+':'+String(ad%60).padStart(2,'0'));
@@ -7531,9 +7534,9 @@ function svMapDraw(fit){const Lf=window.L,C=svCtx();if(!Lf||!SV.map||!C||!C.G)re
   const pin=(txt,fill,sz)=>{sz=sz||22;return Lf.divIcon({className:'',iconSize:[sz,sz],iconAnchor:[sz/2,sz/2],html:`<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true" style="filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))"><circle cx="${sz/2}" cy="${sz/2}" r="${sz/2-2}" fill="${fill}" stroke="#fff" stroke-width="2"/><text x="${sz/2}" y="${sz/2+3.5}" text-anchor="middle" font-size="10" font-weight="800" font-family="system-ui,sans-serif" fill="#fff">${txt}</text></svg>`});};
   const ns=C.B.length-1,si=Math.min(SV.sel,ns-1),i0=Math.max(0,si-1),i1=Math.min(ns-1,si+1),inR=i=>i>=i0&&i<=i1;
   const all=[];C.B.slice(0,-1).forEach((a,i)=>{if(!inR(i))return;const ll=seg(C.mOf(a),Math.min(G.len,C.mOf(C.B[i+1])));all.push(...ll);if(!mapDark())Lf.polyline(ll,{color:'#fff',weight:10,opacity:.9,interactive:false}).addTo(SV.lay);
-    Lf.polyline(ll,{color:SVC[i%3],weight:i===SV.sel?7:5,opacity:.95}).bindTooltip(`${i+1}ステージ`,{sticky:true}).addTo(SV.lay);});
-  C.B.slice(1,-1).forEach((u,j)=>{if(!(inR(j+1)&&inR(j)))return;Lf.marker(crsAt(G.pts,G.cum,C.mOf(u)),{icon:pin(j+2,SVC[(j+1)%3]),keyboard:false,zIndexOffset:300}).bindTooltip(`${j+2}ステージの始まり ${u.toFixed(1)} ${svU()}`,{direction:'top'}).addTo(SV.lay);});
-  svCp(C).forEach(c=>{if(c.u<C.B[i0]-1e-6||c.u>C.B[i1+1]+1e-6)return;Lf.marker(crsAt(G.pts,G.cum,C.mOf(c.u)),{icon:pin('関',c.col.startsWith('var')?'#b91c1c':c.col),keyboard:false,zIndexOffset:400}).bindTooltip(`関門 ${c.u} ${svU()}　${fmtHM(c.sec/60)}`+(c.pass!=null?`／予想 ${fmtHM(c.pass/60)}（${c.mg>=0?'余裕'+Math.floor(c.mg/60)+'分':'間に合わない'}）`:''),{direction:'top'}).addTo(SV.lay);});
+    Lf.polyline(ll,{color:SVC[i%3],weight:i===SV.sel?7:5,opacity:.95}).bindTooltip(tr(`${i+1}ステージ`,`Stage ${i+1}`),{sticky:true}).addTo(SV.lay);});
+  C.B.slice(1,-1).forEach((u,j)=>{if(!(inR(j+1)&&inR(j)))return;Lf.marker(crsAt(G.pts,G.cum,C.mOf(u)),{icon:pin(j+2,SVC[(j+1)%3]),keyboard:false,zIndexOffset:300}).bindTooltip(tr(`${j+2}ステージの始まり ${u.toFixed(1)} ${svU()}`,`Start of stage ${j+2} ${u.toFixed(1)} ${svU()}`),{direction:'top'}).addTo(SV.lay);});
+  svCp(C).forEach(c=>{if(c.u<C.B[i0]-1e-6||c.u>C.B[i1+1]+1e-6)return;Lf.marker(crsAt(G.pts,G.cum,C.mOf(c.u)),{icon:pin(T_('関','C'),c.col.startsWith('var')?'#b91c1c':c.col),keyboard:false,zIndexOffset:400}).bindTooltip(tr(`関門 ${c.u} ${svU()}　${fmtHM(c.sec/60)}`+(c.pass!=null?`／予想 ${fmtHM(c.pass/60)}（${c.mg>=0?'余裕'+Math.floor(c.mg/60)+'分':'間に合わない'}）`:''),`Cutoff ${c.u} ${svU()} ${fmtHM(c.sec/60)}`+(c.pass!=null?` / pred. ${fmtHM(c.pass/60)} (${c.mg>=0?'margin '+Math.floor(c.mg/60)+' min':'too late'})`:'')),{direction:'top'}).addTo(SV.lay);});
   if(i1===ns-1)Lf.marker(G.pts[G.pts.length-1],{icon:pin('G','#14202b'),keyboard:false,zIndexOffset:500}).addTo(SV.lay);if(i0===0)Lf.marker(G.pts[0],{icon:pin('S','#15803d'),keyboard:false,zIndexOffset:600}).addTo(SV.lay);
   {const [wa,wb]=svWin(C),key=SV.sel+'|'+C.B.length;if(fit||SV.mmKey!==key){SV.mmKey=key;const wl=seg(C.mOf(wa),Math.min(G.len,C.mOf(wb)));try{SV.map.fitBounds(Lf.latLngBounds(wl.length>1?wl:all),{padding:[16,16],maxZoom:17});}catch(e){}}}}
 /* ---- 画面を組み立てる ---- */
@@ -7563,7 +7566,7 @@ function svRowSel(){document.querySelectorAll('#stratList .srow[data-srow]').for
 function svAfterEdit(){stratSave();svBigUpd();$('#rcSum').innerHTML=rcSummary();renderRun();svSlopeUpd();svRedraw();}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.id)return;
   if(t.id==='svM01'||t.id==='svP01'){const C=svCtx();if(!C||SV.bnd==null)return;svSetB(SV.bnd,C.B[SV.bnd+1]+(t.id==='svP01'?0.1:-0.1),true);const u=svCtx().B[SV.bnd+1];const [a,b]=svWin(svCtx());if(u<a||u>b)SV.c=u;svAfterEdit();}
-  else if(t.id==='svSplit'){const C=svCtx();if(!C||SV.cur==null)return;const u=SV.cur;if(C.B.some(x=>Math.abs(x-u)<0.1-1e-9)){$('#stratMsg').textContent='区切りの近く（0.1'+svU()+'以内）では分けられません。';return;}$('#stratMsg').textContent='';
+  else if(t.id==='svSplit'){const C=svCtx();if(!C||SV.cur==null)return;const u=SV.cur;if(C.B.some(x=>Math.abs(x-u)<0.1-1e-9)){$('#stratMsg').textContent=tr('区切りの近く（0.1'+svU()+'以内）では分けられません。','Cannot split within 0.1 '+svU()+' of a divider.');return;}$('#stratMsg').textContent='';
     const rows=stratRows();if(!rows.length){const v=rcEff()?Math.round(3600/rcEff()*1000)/1000:8;RC.strat=[{to:u,spd:v},{to:null,spd:v}];SV.sel=0;SV.bnd=0;}
     else{const i=svStageAt(C,u),r=rows[i];rows.splice(i,0,{to:u,spd:r.spd});RC.strat=rows;SV.sel=i+1;SV.bnd=i;}
     SV.cur=null;stratSave();renderStrat();$('#rcSum').innerHTML=rcSummary();renderRun();}
@@ -7581,7 +7584,7 @@ try{if(window.visualViewport){const f=()=>document.body.classList.toggle('kb-ope
 function svRunVis(){const run=MODE==='race'&&!!R.running;const s=document.querySelector('#stratSec .strat'),n=$('#svRunNote');if(s&&s.hidden!==run){s.hidden=run;if(!run)try{renderStrat();}catch(e){}}if(n)n.hidden=!run;if(run&&SV.mapOpen)svMapClose();}
 setInterval(svRunVis,1000);try{svRunVis();renderStrat();}catch(e){console.error(e);}
 try{const D=I18N.D;[['拡大の幅','Zoom width'],['ここで分ける','Split here'],['地図で確認','Check on map'],['ゴール予想','Predicted finish'],['目標との差','vs. target'],['平均ペース','Average pace'],['関門（余裕）','Cutoff (margin)'],
- ['走っている間は、戦略は表示しません（終了すると表示します）。','The strategy is hidden while running (shown again when you finish).'],['区切りの丸を押すか、つまんで動かします','Tap a divider circle or drag it']].forEach(([j,e])=>D.set(j,[e,e,e,e]));}catch(e){}
+ ['走っている間は、戦略は表示しません（終了すると表示します）。','The strategy is hidden while running (shown again when you finish).'],[tr('区切りの丸を押すか、つまんで動かします','Tap or drag a divider circle'),'Tap a divider circle or drag it']].forEach(([j,e])=>D.set(j,[e,e,e,e]));}catch(e){}
 </script>
 <script>
 /* ===================== 2026-11-30a：屋外の練習で、練習のコース（GPX）の高低差図を見ながらステージを決める =====================
@@ -7620,18 +7623,18 @@ function pvZRender(){const svg=$('#pvZ svg');const C=pvCtx();if(!svg||!C)return;
     Y=e=>t+(H-t-bt)*(hi-e)/(hi-lo);for(let v=Math.ceil(lo/s)*s;v<=hi;v+=s)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity=".1"/><text x="${l-5}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="currentColor" fill-opacity=".6">${v}m</text>`;
     const ea=pvEAt(C,a),eb=pvEAt(C,b),P=[...(ea!=null?[[a,ea]]:[]),...q.filter(p=>p[0]>a&&p[0]<b),...(eb!=null?[[b,eb]]:[])],pts=P.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1));
     if(P.length>1)g+=`<path d="M${X(P[0][0])},${H-bt} L${pts.join(' L')} L${X(P[P.length-1][0])},${H-bt} Z" fill="var(--accent)" fill-opacity=".16"/><path d="M${pts.join(' L')}" fill="none" stroke="var(--accent)" stroke-width="2"/>`;}}
-  else g+=`<line x1="${l}" x2="${W-r}" y1="${Y()}" y2="${Y()}" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/><text x="${(l+W-r)/2}" y="${Y()+16}" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".55">このコースには高さの情報がありません</text>`;
+  else g+=`<line x1="${l}" x2="${W-r}" y1="${Y()}" y2="${Y()}" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/><text x="${(l+W-r)/2}" y="${Y()+16}" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".55">${tr('このコースには高さの情報がありません','No elevation data for this course')}</text>`;
   const span=b-a,stp=span>30?10:span>12?5:span>5?1:span>2?0.5:0.2;for(let k=Math.ceil(a/stp-1e-9)*stp;k<=b+1e-6;k+=stp){const kk=+k.toFixed(2);g+=`<text x="${X(kk)}" y="${H-5}" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".6">${kk}</text>`;}
   C.turns.forEach(tn=>{if(tn.u<a||tn.u>b)return;g+=`<line x1="${X(tn.u)}" x2="${X(tn.u)}" y1="${t}" y2="${H-bt}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="2 3"/>`;});
-  if(C.loop)for(let k=1;k*C.L<C.ax-1e-6;k++){const u=k*C.L;if(u>=a&&u<=b)g+=`<line x1="${X(u)}" x2="${X(u)}" y1="${t}" y2="${H-bt}" stroke="var(--amber)" stroke-dasharray="4 3" stroke-width="1.3"/><text x="${X(u)+3}" y="${H-bt-4}" font-size="9" fill="var(--amber)">${k+1}周め</text>`;}
-  if(C.total>=a&&C.total<=b&&C.total<C.ax-1e-6){g+=`<rect x="${X(C.total)}" y="${t}" width="${X(b)-X(C.total)}" height="${H-t-bt}" fill="currentColor" fill-opacity=".08"/><text x="${X(C.total)+3}" y="${t+40}" font-size="9.5" font-weight="700" fill="currentColor" fill-opacity=".7">メニューの終わり</text>`;}
-  if(AVG!=null)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(AVG)}" y2="${Y(AVG)}" stroke="#c2410c" stroke-width="1.6" stroke-dasharray="6 4"/><text x="${W-r-2}" y="${Y(AVG)-4}" text-anchor="end" font-size="10" font-weight="700" fill="#c2410c">平均 ${Math.round(AVG)}m</text>`;
+  if(C.loop)for(let k=1;k*C.L<C.ax-1e-6;k++){const u=k*C.L;if(u>=a&&u<=b)g+=`<line x1="${X(u)}" x2="${X(u)}" y1="${t}" y2="${H-bt}" stroke="var(--amber)" stroke-dasharray="4 3" stroke-width="1.3"/><text x="${X(u)+3}" y="${H-bt-4}" font-size="9" fill="var(--amber)">${tr((k+1)+'周め','Lap '+(k+1))}</text>`;}
+  if(C.total>=a&&C.total<=b&&C.total<C.ax-1e-6){g+=`<rect x="${X(C.total)}" y="${t}" width="${X(b)-X(C.total)}" height="${H-t-bt}" fill="currentColor" fill-opacity=".08"/><text x="${X(C.total)+3}" y="${t+40}" font-size="9.5" font-weight="700" fill="currentColor" fill-opacity=".7">${tr('メニューの終わり','End of menu')}</text>`;}
+  if(AVG!=null)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(AVG)}" y2="${Y(AVG)}" stroke="#c2410c" stroke-width="1.6" stroke-dasharray="6 4"/><text x="${W-r-2}" y="${Y(AVG)-4}" text-anchor="end" font-size="10" font-weight="700" fill="#c2410c">${tr('平均','avg')} ${Math.round(AVG)}m</text>`;
   if(PV.cur!=null&&PV.cur>=a&&PV.cur<=b)g+=`<line x1="${X(PV.cur)}" x2="${X(PV.cur)}" y1="${t}" y2="${H-bt}" stroke="currentColor" stroke-width="1.2"/>`;
   C.B.slice(1,-1).forEach((u,j)=>{if(u<a-1e-9||u>b+1e-9)return;const x=X(u),on=PV.bnd===j;g+=`<line x1="${x}" x2="${x}" y1="${t-6}" y2="${H-bt}" stroke="currentColor" stroke-width="${on?2.6:1.6}"/><circle cx="${x}" cy="${t-12}" r="${on?10:9}" fill="${on?'var(--accent)':'var(--surface)'}" stroke="${on?'var(--accent)':'currentColor'}" stroke-width="2"/><text x="${x}" y="${t-8.5}" text-anchor="middle" font-size="9" font-weight="800" fill="${on?'#fff':'currentColor'}">${j+1}</text>`;});
   svg.innerHTML=g;pvCtlRender(C);}
 function pvCtlRender(C){const box=$('#pvCtl');if(!box)return;C=C||pvCtx();if(!C)return;const nb=C.B.length-2;if(PV.bnd!=null&&PV.bnd>=nb)PV.bnd=null;
-  const bs=PV.bnd!=null?`区切り${PV.bnd+1}：<b>${(+C.B[PV.bnd+1]).toFixed(1)} km</b>`:(nb?'区切りの丸を押すか、つまんで動かします':'');
-  box.innerHTML=`<div class="sv-row"><span class="sv-b">${bs}</span>${PV.bnd!=null?'<button class="small" type="button" id="pvM01">−0.1</button><button class="small" type="button" id="pvP01">＋0.1</button>':''}</div><div class="sv-row">${PV.cur!=null?`<button class="small" type="button" id="pvSplit">ここで分ける（${PV.cur.toFixed(1)} km）</button>`:''}</div>`+
+  const bs=PV.bnd!=null?`${tr('区切り','Divider ')}${PV.bnd+1}${tr('：',': ')}<b>${(+C.B[PV.bnd+1]).toFixed(1)} km</b>`:(nb?tr('区切りの丸を押すか、つまんで動かします','Tap or drag a divider circle'):'');
+  box.innerHTML=`<div class="sv-row"><span class="sv-b">${bs}</span>${PV.bnd!=null?'<button class="small" type="button" id="pvM01">−0.1</button><button class="small" type="button" id="pvP01">＋0.1</button>':''}</div><div class="sv-row">${PV.cur!=null?`<button class="small" type="button" id="pvSplit">${tr('ここで分ける','Split here')}（${PV.cur.toFixed(1)} km）</button>`:''}</div>`+
     (C.over>0?`<div class="sub" style="color:var(--warn)">メニューがコースより ${C.over.toFixed(2)} km 長くなっています（コースの終わりより先は図と地図に出ず、曲がり角の案内もコースの終わりまでです）。</div>`:'');}
 function pvBigUpd(){const b=$('#pvBig');if(!b)return;const C=pvCtx();if(!C){b.hidden=true;return;}const tm=menu.reduce((a,s)=>a+(+s.min||0),0)*60,km=C.total;
   b.innerHTML=`<span class="it"><span class="lb">合計時間</span><span class="tm">${fmtHMS(tm)}</span></span><span class="it"><span class="lb">合計距離</span><span class="v">${km.toFixed(2)} km</span></span><span class="it"><span class="lb">平均ペース</span><span class="v">${km>0?fmtPace(tm/km):'—'}/km</span></span>`;b.hidden=false;}
@@ -7656,7 +7659,7 @@ function pvMapDraw(fit){const Lf=window.L,C=pvCtx();if(!Lf||!PV.map||!C)return;P
   const ns=C.B.length-1,si=Math.min(PV.sel,ns-1),i0=Math.max(0,si-1),i1=Math.min(ns-1,si+1),inR=i=>i>=i0&&i<=i1;const all=[];C.B.slice(0,-1).forEach((a,i)=>{const b=Math.min(C.ax,C.B[i+1]);if(a>=C.ax||!inR(i))return;seg(a,b).forEach(ll=>{all.push(...ll);if(!mapDark())Lf.polyline(ll,{color:'#fff',weight:10,opacity:.9,interactive:false}).addTo(PV.lay);
     Lf.polyline(ll,{color:SVC[i%3],weight:i===PV.sel?7:5,opacity:.95}).bindTooltip(esc((menu[i]&&menu[i].name)||`${i+1}`),{sticky:true}).addTo(PV.lay);});});
   C.B.slice(1,-1).forEach((u,j)=>{if(u<C.ax&&inR(j)&&inR(j+1))Lf.marker(crsAt(G.pts,G.cum,C.mOf(u)),{icon:pin(j+2,SVC[(j+1)%3]),keyboard:false,zIndexOffset:300}).bindTooltip(`${j+2}. ${esc((menu[j+1]&&menu[j+1].name)||'')} ${u.toFixed(1)} km`,{direction:'top'}).addTo(PV.lay);});
-  if(C.total<C.ax-1e-6&&i1===ns-1)Lf.marker(crsAt(G.pts,G.cum,C.mOf(C.total)),{icon:pin('終','#14202b'),keyboard:false,zIndexOffset:500}).bindTooltip('メニューの終わり',{direction:'top'}).addTo(PV.lay);
+  if(C.total<C.ax-1e-6&&i1===ns-1)Lf.marker(crsAt(G.pts,G.cum,C.mOf(C.total)),{icon:pin('終','#14202b'),keyboard:false,zIndexOffset:500}).bindTooltip(tr('メニューの終わり','End of menu'),{direction:'top'}).addTo(PV.lay);
   if(i0===0)Lf.marker(G.pts[0],{icon:pin('S','#15803d'),keyboard:false,zIndexOffset:600}).addTo(PV.lay);
   {const [wa,wb]=pvWin(C),key=PV.sel+'|'+C.B.length;if(all.length&&(fit||PV.mmKey!==key)){PV.mmKey=key;const wl=[];seg(wa,wb).forEach(x=>wl.push(...x));try{PV.map.fitBounds(Lf.latLngBounds(wl.length>1?wl:all),{padding:[16,16],maxZoom:17});}catch(e){}}}}
 /* 画面を組み立てる（「メニュー」タブのステージ一覧の上） */
@@ -7681,7 +7684,7 @@ function pvMapDraw(fit){const Lf=window.L,C=pvCtx();if(!Lf||!PV.map||!C)return;P
   const end=e=>{if(PV.drag&&PV.drag.id===e.pointerId){PV.drag=null;menuChanged();}};z.addEventListener('pointerup',end);z.addEventListener('pointercancel',end);}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.id)return;
   if(t.id==='pvM01'||t.id==='pvP01'){const C=pvCtx();if(!C||PV.bnd==null)return;pvSetB(PV.bnd,C.B[PV.bnd+1]+(t.id==='pvP01'?0.1:-0.1));const C2=pvCtx(),u=C2.B[PV.bnd+1],[a,b]=pvWin(C2);if(u<a||u>b)PV.c=u;menuChanged();pvRedraw();}
-  else if(t.id==='pvSplit'){const C=pvCtx();if(!C||PV.cur==null)return;const u=PV.cur;if(C.B.some(x=>Math.abs(x-u)<0.1-1e-9)){$('#pvMapMsg').textContent='区切りの近く（0.1km以内）では分けられません。';return;}
+  else if(t.id==='pvSplit'){const C=pvCtx();if(!C||PV.cur==null)return;const u=PV.cur;if(C.B.some(x=>Math.abs(x-u)<0.1-1e-9)){$('#pvMapMsg').textContent=tr('区切りの近く（0.1km以内）では分けられません。','Cannot split within 0.1 km of a divider.');return;}
     const i=pvStageAt(C,u),s=menu[i];const k1=u-C.B[i],k2=C.B[i+1]-u;const ns={id:gid(),name:s.name,pace:s.pace,bpm:s.bpm,auto:s.auto,min:Math.min(300,k1*s.pace/60)};s.min=Math.min(300,k2*s.pace/60);
     menu.splice(i,0,ns);PV.sel=i+1;PV.bnd=i;PV.cur=null;activePreset='custom';saveMenu();renderAll();}
   else if(t.id==='pvMapBtn'){if(PV.mapOpen)pvMapClose();else pvMapOpen();}});
@@ -7702,7 +7705,7 @@ function svMM(on){const w=$('#svWrap'),m=$('#svMap'),bt=$('#svMapBtn');if(!w||!m
   let h=$('#svMMh');if(!h){h=document.createElement('div');h.id='svMMh';h.className='sv-mmh';w.prepend(h);}
   if(on){h.innerHTML='<span id="svMMt"></span><button class="small" type="button" id="svMMclose">地図を閉じる</button>';w.appendChild(m);}else{h.innerHTML='';const mw=document.querySelector('.sv-mapw');if(mw)mw.appendChild(m);}
   if(on)mmMapH(true);if(bt)bt.hidden=on||!(svCtx()&&svCtx().G);svMMt();mmPad();setTimeout(()=>{try{SV.map&&SV.map.invalidateSize();}catch(e){}},50);}
-function svMMt(){const t=$('#svMMt');if(!t||!SV.mapOpen)return;const C=svCtx();if(!C)return;const i=Math.min(SV.sel,C.B.length-2);t.textContent=`${i+1}ステージ ${(+C.B[i]).toFixed(1)}〜${(+C.B[i+1]).toFixed(1)} ${svU()}`;}
+function svMMt(){const t=$('#svMMt');if(!t||!SV.mapOpen)return;const C=svCtx();if(!C)return;const i=Math.min(SV.sel,C.B.length-2);t.textContent=`${tr((i+1)+'ステージ','Stage '+(i+1))} ${(+C.B[i]).toFixed(1)}〜${(+C.B[i+1]).toFixed(1)} ${svU()}`;}
 function pvMM(on){const w=$('#pvWrap');if(!w)return;w.classList.toggle('sv-mm',on);const bt=$('#pvMapBtn');
   let h=$('#pvMMh');if(!h){h=document.createElement('div');h.id='pvMMh';h.className='sv-mmh';w.prepend(h);}
   h.innerHTML=on?'<span id="pvMMt"></span><button class="small" type="button" id="pvMMclose">地図を閉じる</button>':'';if(on)mmMapH(true);if(bt)bt.hidden=on;pvMMt();mmPad();setTimeout(()=>{try{PV.map&&PV.map.invalidateSize();}catch(e){}},50);}
@@ -7737,7 +7740,7 @@ function pvFitLast(){if(!pGoalFit())return null;const G=pcGeom(),L=G.len/svM(),l
 {const _rm=renderMenu;renderMenu=function(){try{pvFitLast();}catch(e){}return _rm.apply(this,arguments);};}
 {const _sb=pvSetB;pvSetB=function(){const r=_sb.apply(this,arguments);try{pvFitLast();pvBigUpd();}catch(e){}return r;};}
 {const _ct=pvCtlRender;pvCtlRender=function(C){const r=_ct.apply(this,arguments);try{if(pGoalFit()){const G=pcGeom(),L=G.len/svM();let prev=0;for(let i=0;i<menu.length-1;i++)prev+=kmOf(menu[i]);const box=$('#pvCtl');
-  box.querySelectorAll('.pv-ov').forEach(x=>x.remove());if(L-prev<0.1){const d=document.createElement('div');d.className='sub pv-ov';d.style.color='var(--warn)';d.textContent=`最後のステージより前の距離の合計（${prev.toFixed(2)} km）が、コースの長さ（${L.toFixed(2)} km）に届いているか超えています。前のステージの距離を短くしてください。`;box.appendChild(d);}}}catch(e){}return r;};}
+  box.querySelectorAll('.pv-ov').forEach(x=>x.remove());if(L-prev<0.1){const d=document.createElement('div');d.className='sub pv-ov';d.style.color='var(--warn)';d.textContent=tr(`最後のステージより前の距離の合計（${prev.toFixed(2)} km）が、コースの長さ（${L.toFixed(2)} km）に届いているか超えています。前のステージの距離を短くしてください。`,`The stages before the last one (${prev.toFixed(2)} km) already reach the course length (${L.toFixed(2)} km). Shorten an earlier stage.`);box.appendChild(d);}}}catch(e){}return r;};}
 /* 「メニューがコースより長い」の表示は、ゴールまでに合わせる場合は出さない */
 {const _pc=pvCtx;pvCtx=function(){const C=_pc.apply(this,arguments);if(C&&pGoalFit())C.over=0;return C;};}
 try{pvFitLast();renderMenu();}catch(e){}
@@ -7754,6 +7757,14 @@ function ovPick(kind,e,scroll){const isR=kind==='r';const C=isR?svCtx():pvCtx();
 for(const [k,sel] of [['r','#svOv svg'],['p','#pvOv svg']]){const svg=document.querySelector(sel);if(!svg)continue;let down=false;
   svg.addEventListener('pointerdown',e=>{down=true;ovPick(k,e,false);});svg.addEventListener('pointermove',e=>{if(down)ovPick(k,e,false);});
   const up=e=>{if(!down)return;down=false;ovPick(k,e,true);};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',()=>{down=false;});}
+</script>
+<script>
+try{const D=I18N.D;[['（任意）区間ごとにペースを決めると、その区間はそのペースに合わせたテンポで流します。上の図で区切りを決め、下の一覧でペースを入れます。区切りの丸をつまんで動かすか、図の上で触れた地点の「ここで分ける」で区間を分けられます。','(Optional) Set a pace for each section and the BGM tempo follows it. Set the dividers on the graph above and enter the paces in the list below. Drag a divider circle, or use "Split here" at the point you touched.'],
+ ['平均標高','Average elevation'],['周回コースとして使う','Use as a loop course'],
+ ['スタートとゴールが近いコースです。同じコースを何周もする練習のときだけチェックします（チェックすると、2周め以降も曲がり角を案内し、図にも続けて描きます）。','The start and finish of this course are close. Tick this only when you run several laps (turn guidance then continues on every lap and the graph shows all laps).'],
+ ['周回コースとして使います。','Used as a loop course.'],['周回しないコースとして使います（コースの終わりで案内を終えます）。','Used as a one-way course (guidance ends at the end of the course).'],
+ ['ゴール','Finish'],['時間','Time'],['距離','Distance'],['区間（km）','Section (km)'],['区間（mi）','Section (mi)'],
+ ['戦略はまだありません。下の「作る」で目標タイムから作るか、「＋ ステージを追加」で作ります。図の上で触れた地点の「ここで分ける」でも作れます。','No strategy yet. Create one from the goal time with "Create" below, add stages with "+ Add stage", or use "Split here" on the graph.']].forEach(([j,e])=>{try{if(!D.get||!D.get(j))D.set(j,[e,e,e,e]);}catch(_){D.set(j,[e,e,e,e]);}});}catch(e){}
 </script>
 </body>
 </html>
