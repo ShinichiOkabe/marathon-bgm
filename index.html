@@ -518,7 +518,7 @@ body.kb-open .strat-big{padding:3px 6px!important}body.kb-open .strat-big .lb{di
 /* 2026-11-30a：地図を開いている間は、全体図を隠して「拡大図＋地図」を上に固定。表示はいまのステージの前後1ステージまで。下のステージ一覧だけがスクロール */
 .sv.sv-mm{position:sticky;top:0;z-index:6;background:var(--bg);padding:4px 0 6px;border-bottom:2px solid var(--line);box-shadow:0 6px 10px -6px rgba(0,0,0,.18)}
 .sv.sv-mm .sv-ov,.sv.sv-mm .sv-zh,.sv.sv-mm>.sub{display:none!important}
-.sv.sv-mm .crs-map{height:min(180px,24vh);margin:4px 0 0}
+.sv.sv-mm .crs-map{height:var(--mm-map-h,170px);min-height:var(--mm-map-h,170px);max-height:var(--mm-map-h,170px);flex:none;margin:4px 0 0}
 .sv.sv-mm .sv-ctl .sv-row{margin:2px 0}
 .sv-mmh{display:none;font-size:.78rem;color:var(--muted);margin:0 0 2px}.sv-mmh span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.sv-mmh button{min-height:32px;padding:2px 10px;white-space:nowrap;flex:0 0 auto}.sv.sv-mm .sv-mmh{display:flex;justify-content:space-between;align-items:center;gap:8px}
 
@@ -7684,15 +7684,17 @@ try{const D=I18N.D;[['合計時間','Total time'],['合計距離','Total distanc
 function svMM(on){const w=$('#svWrap'),m=$('#svMap'),bt=$('#svMapBtn');if(!w||!m)return;w.classList.toggle('sv-mm',on);
   let h=$('#svMMh');if(!h){h=document.createElement('div');h.id='svMMh';h.className='sv-mmh';w.prepend(h);}
   if(on){h.innerHTML='<span id="svMMt"></span><button class="small" type="button" id="svMMclose">地図を閉じる</button>';w.appendChild(m);}else{h.innerHTML='';const mw=document.querySelector('.sv-mapw');if(mw)mw.appendChild(m);}
-  if(bt)bt.hidden=on||!(svCtx()&&svCtx().G);svMMt();mmPad();setTimeout(()=>{try{SV.map&&SV.map.invalidateSize();}catch(e){}},50);}
+  if(on)mmMapH(true);if(bt)bt.hidden=on||!(svCtx()&&svCtx().G);svMMt();mmPad();setTimeout(()=>{try{SV.map&&SV.map.invalidateSize();}catch(e){}},50);}
 function svMMt(){const t=$('#svMMt');if(!t||!SV.mapOpen)return;const C=svCtx();if(!C)return;const i=Math.min(SV.sel,C.B.length-2);t.textContent=`${i+1}ステージ ${(+C.B[i]).toFixed(1)}〜${(+C.B[i+1]).toFixed(1)} ${svU()}`;}
 function pvMM(on){const w=$('#pvWrap');if(!w)return;w.classList.toggle('sv-mm',on);const bt=$('#pvMapBtn');
   let h=$('#pvMMh');if(!h){h=document.createElement('div');h.id='pvMMh';h.className='sv-mmh';w.prepend(h);}
-  h.innerHTML=on?'<span id="pvMMt"></span><button class="small" type="button" id="pvMMclose">地図を閉じる</button>':'';if(bt)bt.hidden=on;pvMMt();mmPad();setTimeout(()=>{try{PV.map&&PV.map.invalidateSize();}catch(e){}},50);}
+  h.innerHTML=on?'<span id="pvMMt"></span><button class="small" type="button" id="pvMMclose">地図を閉じる</button>':'';if(on)mmMapH(true);if(bt)bt.hidden=on;pvMMt();mmPad();setTimeout(()=>{try{PV.map&&PV.map.invalidateSize();}catch(e){}},50);}
 function pvMMt(){const t=$('#pvMMt');if(!t||!PV.mapOpen)return;const C=pvCtx();if(!C)return;const i=Math.min(PV.sel,C.B.length-2);t.textContent=`${(menu[i]&&menu[i].name)||''} ${(+C.B[i]).toFixed(1)}〜${(+C.B[i+1]).toFixed(1)} km`;}
 /* 入力欄へ移ったとき、固定表示の下に隠れないように */
+/* 地図の高さは、開いたときの画面の高さで一度だけ決める（スクロールでアドレスバーが出入りしても変えない） */
+let mmW=0;function mmMapH(force){if(!force&&mmW===window.innerWidth)return;mmW=window.innerWidth;const h=Math.max(130,Math.min(180,Math.round((window.screen&&screen.height?Math.min(screen.height,window.innerHeight+120):window.innerHeight)*0.22)));document.documentElement.style.setProperty('--mm-map-h',h+'px');}
 function mmPad(){setTimeout(()=>{const w=SV.mapOpen?$('#svWrap'):PV.mapOpen?$('#pvWrap'):null;document.documentElement.style.scrollPaddingTop=w?(w.getBoundingClientRect().height+12)+'px':'';},80);}
-window.addEventListener('resize',()=>{if(SV.mapOpen||PV.mapOpen)mmPad();});
+window.addEventListener('resize',()=>{if(!(SV.mapOpen||PV.mapOpen))return;if(mmW!==window.innerWidth){mmMapH(true);try{SV.map&&SV.map.invalidateSize();PV.map&&PV.map.invalidateSize();}catch(e){}}mmPad();});
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.id)return;if(t.id==='svMMclose')svMapClose();else if(t.id==='pvMMclose')pvMapClose();});
 {const _r=svRedraw;svRedraw=function(){const r=_r.apply(this,arguments);try{svMMt();}catch(e){}return r;};}
 {const _r=pvRedraw;pvRedraw=function(){const r=_r.apply(this,arguments);try{pvMMt();}catch(e){}return r;};}
