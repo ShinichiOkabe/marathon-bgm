@@ -161,6 +161,7 @@ section{display:flex;flex-direction:column;gap:12px}
 .rlog .geo-wx{margin-top:4px;font-size:.75rem}.rlog .wx-h{color:var(--warn);font-weight:700}.rlog .wx-t{color:var(--accent);font-weight:700}
 .rlog .geo-pop{font:13px/1.5 var(--f-body);color:#14202b}.rlog .geo-pop b{font-family:var(--f-num);font-size:15px}
 .rlog .lg{font-size:.72rem;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}.rlog .lg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px}
+.crs-prof .lg{font-size:.72rem;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}.crs-prof .lg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px}
 .ml.flash{animation:rpfl 1.2s ease-out}@keyframes rpfl{0%{background:var(--accent-soft)}100%{background:transparent}}button.ok{border-color:var(--accent);color:var(--accent);font-weight:700}
 .strat,.rp{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .sauto{display:inline-flex;align-items:center;gap:6px;font-size:.88rem}.sauto select{width:auto;padding:4px 6px}
@@ -497,6 +498,24 @@ body.hist .wrap>*:not(header):not(#histSec),body.hist #ioRow,body.hist #hashNote
 .rc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .rc-grid .f{display:flex;flex-direction:column;gap:3px;font-size:.78rem;color:var(--muted);font-weight:700;min-width:0}
 .rc-grid .f.wide{grid-column:1/-1}
+/* 2026-11-30a：戦略を高低差図で決める */
+.sv{margin:6px 0 4px}.sv-ov{position:sticky;top:0;z-index:4;background:var(--bg);padding:4px 0 2px;border-bottom:1px solid var(--line)}
+.sv-ov svg,.sv-z svg{width:100%;height:auto;display:block;touch-action:none;color:var(--ink);user-select:none;-webkit-user-select:none}
+.sv-zh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;font-size:.82rem;margin:6px 0 0}
+.sv-zh label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:400}.sv-zh select{width:auto!important;min-width:4.2em;min-height:32px;padding:2px 6px}
+.sv-lg{display:inline-flex;align-items:center;gap:3px;color:var(--muted);font-size:.75rem;flex-wrap:wrap}.sv-lg i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-left:5px}
+.sv-ctl .sv-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:.85rem;min-height:0;margin:4px 0}.sv-ctl .sv-row:empty{display:none}.sv-ctl .sv-b b{font-family:var(--f-num);font-size:1rem}
+.sv-ctl button{min-height:38px}
+.srow.sv-sel{background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:8px}
+.srow .sslope{grid-column:2/-1;font-size:.75rem;color:var(--muted);margin-top:-3px;font-variant-numeric:tabular-nums}
+.strat .srow input[data-spc]{width:100%;box-sizing:border-box;font-family:var(--f-num);font-size:1.05rem;text-align:center;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 2px!important;min-width:0}
+.strat .srow .sp{font-size:.85rem}
+.strat-big{position:sticky;bottom:0;z-index:4;background:var(--surface);justify-content:space-around!important;align-items:flex-end!important;gap:2px 12px!important;padding:8px 6px!important;border-top:2px solid var(--line);box-shadow:0 -4px 10px rgba(0,0,0,.08)}
+.strat-big .it{display:flex;flex-direction:column;align-items:center;gap:0}.strat-big .lb{font-size:.72rem!important}.strat-big .tm{font-size:1.5rem!important}.strat-big .v{font-size:1.1rem;font-weight:800;font-variant-numeric:tabular-nums}
+.strat-big .ok{color:var(--ok,#15803d)}.strat-big .ng{color:var(--warn)}
+body.kb-open .strat-big{padding:3px 6px!important}body.kb-open .strat-big .lb{display:none}body.kb-open .strat-big .tm{font-size:1.05rem!important}body.kb-open .strat-big .v{font-size:.9rem}
+.sv-mapw{margin:4px 0}
+
 /* 2026-11-27c：同じ行の入力欄の高さをそろえる（見出しが2行に折り返しても、入力欄が上下にずれない） */
 @supports (grid-template-rows:subgrid){.rc-grid>.f:not(.wide){display:grid;grid-template-rows:subgrid;grid-row:span 3;row-gap:3px;align-content:start}.rc-grid>.f:not(.wide)>*{align-self:start}.rc-grid>.f:not(.wide)>select{height:100%;max-height:44px}}
 .rc-grid input,.rc-grid select{font:inherit;font-size:1rem;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%;min-width:0}
@@ -851,7 +870,7 @@ body.live .recv{display:none}
   </section>
   </div>
   <div class="support"><p>寄付は任意です。寄付をしなくても、すべての機能を無料で使えます。</p><a class="support-btn" href="https://paypal.me/marathonBGM" target="_blank" rel="noopener">☕ このアプリを応援する（PayPal）</a><p class="support-mail">ご意見・ご要望：<a href="mailto:marathonbgm@mbr.nifty.com" data-notr>marathonbgm@mbr.nifty.com</a><br>可能な範囲内で機能改善に取り組んでいます。<br>メールの返信は原則行っていません。</p></div>
-  <p class="ver" data-notr translate="no">版 2026-11-29b</p>
+  <p class="ver" data-notr translate="no">版 2026-11-30a</p>
 </div>
 
 <div id="kcalPanel" class="kcal-panel" hidden role="dialog" aria-label="カロリー計算">
@@ -1095,6 +1114,8 @@ menu,2026-11-05,ジョグ,,,,,tm.J450x600</code></pre>
 <h3>屋内の練習の表示とお知らせ</h3><p>屋内の練習では、「全体の残り」の横に、時間で何％終わったかを表示します。GPSを使わないので、お知らせは10分ごとです（「10分たちました。推定1.4キロです。」と声で知らせ、画面にも推定の距離と残り時間を出します）。「音」タブの「10分毎にお知らせ」で切り替えられます（屋内ではバイブレーションは使いません）。屋外の練習と本番は、これまでどおり1 kmごとです。</p>
 <h3>コース（GPX）の案内</h3><p>「2. 本番」の「大会」タブの「コース（GPX・任意）」で、大会のコースのGPXファイルを登録できます（TCXも可）。点を間引いてこのスマホの中に保存するので、当日はオフラインで使えます。全長と大会の距離との差、曲がり角の数を表示し、大会の距離に合わせて伸び縮みさせて使います。保存した大会にも一緒に保存され、Dropboxで引き継げます。</p><ul><li><strong>コースに沿った距離</strong>：走っている間、GPSの位置をコースの線に重ね、コースに沿って何km地点かで距離を出します。人を避けて蛇行したりGPSが揺れたりしても距離が伸びないので、距離の確定はふだんは要りません。トンネルのあとなど、気になったときだけ確定してください。2回タップの1回目で「看板との差は約30メートルです」と読み上げます。</li><li><strong>コースから外れたとき</strong>：コースから60m以上離れた状態が15秒続くと「コースから外れています」、戻ると「コースに戻りました」と知らせます。</li><li><strong>ゴールまでの残り</strong>：1km毎のお知らせに「ゴールまで あと○キロです」を加えます。</li><li><strong>曲がり角</strong>：150m手前と直前に「160メートル先、右です」「まもなく右です」と知らせます。本番では「設定」タブでONにしたときだけ案内します。</li><li><strong>練習のコース</strong>：練習用のGPXは「メニュー」タブで登録し、「練習メニューの保存」で一緒に保存・読み込みできます（大会のコースとは別です）。屋外の練習で曲がり角とコース外れを案内します。</li><li><strong>地図で確認</strong>：「GPXを選ぶ」「外す」の隣の「地図で確認」で、コースの線、スタート・ゴール、1kmごとの印、曲がり角（矢印の向きが曲がる向き）を地図で確かめられます。地図はネットから読み込むので、電波があるときに走る前に確認します。走っている間は開けません。「設定」タブには、今のモードに合う項目だけが表示されます。</li><li><strong>高低差と距離のグラフ</strong>：地図の下に出ます。「区間の間隔」で1〜10kmを選び、「全体」と区間（10kmならS-10、10-20、…、40-G）を切り替えられます。オレンジの点線は全体の平均標高で、どの区間を表示しても出ます。区間を押すとその区間の地図を拡大します。グラフをなぞると、地図がその地点へ動きます。上り・下りの合計と標高の範囲も出ます。高さの情報がないGPXでは、距離の軸だけになります（なぞると地図は動きます）。</li><li><strong>走った記録からGPXを作る</strong>：出走前のGPXには手を加えません。走り終えたあと、「4. 実績」で記録を選ぶと、地図の隣にボタンが出ます。「GPSからGPXを作る」は、GPSの記録からおおよそのコースのGPXを作ります（飛んだ点を除いてならし、間引きます）。「GPXの形＋GPSの高さで作る」は、高さのないコースのGPXで走り、コースの9割以上を走った記録のときだけ出て、コースの形に走ったときのGPSの高度（目安）を付けます。本番は完走した記録だけが対象で、途中でやめた記録からは作りません。記録が分かれたときは「分かれた記録を1つにまとめる」でまとめてから作れます。練習は、屋外の練習で保存した記録が対象です。作ったGPXは「大会」タブか「メニュー」タブの「GPXを選ぶ」で読み込めます。</li><li><strong>本番待機</strong>：GPSの位置がつかめたら、コースがあるか、スタート地点から離れていないかを確かめて知らせます。</li></ul><p>これらのON/OFFは「設定」タブ（以前の「音・合図」）の「コースの案内（GPX）」で切り替えます。<strong>走っている間は、ロック画面を2回フリック（指ですばやく払う）すると、曲がり角とコース外れの音声案内をON／OFFできます。</strong>ウルトラマラソンなど案内の少ない大会では、走りながらONにできます。切り替えはその回の走りだけで、次に走るときは「設定」タブのとおりに戻ります。ゴールまでの残りや1 kmごとのラップはそのままです。</p>
 <h3>目標タイムと戦略</h3><p>「大会」タブで目標タイムを変えても、戦略の時速と区間は変わりません（自分で変えた内容はそのまま残ります）。「戦略」タブの「目標」の表示と、ゴール予想が目標より速いか遅いかの色は、すぐに新しくなります。戦略を新しい目標に合わせたいときは、「自動で作る」を押し直してください。</p>
+<h3>屋外の練習メニュー（距離とペース）</h3><p>屋外の練習では、練習メニューの各ステージを「距離（km）とペース」で入れます（屋内は今までどおり「時間とペース」）。同じメニューを屋内で開くと、距離とペースから計算した時間で表示します（例：1.5km×6:10＝9.25分）。ペースを変えたときは、屋外では距離をそのままにして時間を計算し直します。練習のコース（GPX）を登録していると、ステージ一覧の上に高低差図が出て、本番の戦略と同じように区切り線の丸をつまんで動かす、「−0.1」「＋0.1」、「ここで分ける」でステージを決められます。区切りを動かすと前後のステージの距離が変わり、合計時間も変わります。区切りの位置は、そのペースで走ったときの予定の位置です。周回コース（スタートとゴールが60m以内）では、メニューがコースより長ければ2周め以降も続けて描きます。走っている間の曲がり角とコース外れの案内も、2周め以降まで続きます（周回のつなぎ目の曲がり角も案内します）。周回でないコースでは、コースの終わりまで描き、メニューの方が長いときはその差を表示します。画面の下には「合計時間」「合計距離」「平均ペース」が出ます。「地図で確認」でステージごとに色分けしたコースを地図で見られます。</p>
+<h3>高低差図で戦略を決める</h3><p>「戦略・記録」タブの「本番の戦略」の上に、コース全体の高低差図が出ます（画面をずらしても上に残ります）。全体図に触れると、その付近を下の拡大図に出します（「拡大の幅」で1〜10kmを選べます）。拡大図では、ステージごとに背景の色が変わり、区切り線の上の丸（番号）をつまむと0.1km単位で動かせます。丸を押して選ぶと「−0.1」「＋0.1」で微調整できます。図の上で触れた地点の「ここで分ける」で、そこにステージの区切りを入れます。各ステージはペース（分:秒/km）で入れ、「上り／下り／平均勾配」も表示します。関門を登録していれば、拡大図にこの戦略での通過予想と関門の時刻、余裕を出します（緑：15分以上、黄：5〜15分、赤：5分未満または間に合わない）。画面の下には「ゴール予想」「目標との差」「平均ペース」がいつも出ます。コースのGPXを登録していれば、「地図で確認」でステージごとに色分けしたコースを地図で見られます。高さのないコースやGPXがないときも、同じ画面で区切りを決められます（高低差の代わりに平らな線）。走っている間（スタートから終了まで）は、戦略は表示しません。</p>
 <h3>練習メニュー・戦略のステージの挿入</h3><p>各ステージの右上の「＋」を押すと、その上にステージを挿入します。練習メニューでは同じペースの10分のステージ、本番の戦略ではその区間を半分に分けたステージ（時速は同じ）が入ります。</p>
 <h3>スマホとパソコンで記録を合わせる</h3><p>アプリを開いたとき、ネットにつながっていてDropboxにまだ保存していない記録があれば、自動で保存します（走っている間と本番待機中は除く）。「4. 実績」を開いたときと、別のタブやアプリから戻ったときに、ほかの端末で変えた記録（公式記録・写真のURL・天気など）をDropboxから読み込み直します。保存し直すときもDropbox側の記録を確かめ、新しい公式記録などを古い記録で消さないようにしています。ネットにつながらず保存できなかった変更は、この端末に控えを残し、ページを閉じても消えません（「未保存の記録」の件数に入ります）。</p>
 <h3 id="h-pc">スマホの記録をパソコンで見る（Dropboxで連携）</h3>
@@ -1354,6 +1375,8 @@ menu,2026-11-05,Jog,,,,,tm.J450x600</code></pre>
 <h3>Carrying race settings and training menus over</h3><p>When saving to Dropbox, the race settings (race info and strategy), saved races, the training menu, saved training menus and the auto-generate settings are carried over between your phone and computer. They are matched when you open the app, come back from another app, go online or change a setting, keeping the newer one. Saved races and menus are matched one by one, so items saved separately on each device are both kept and deleted items do not come back. Nothing is matched while running or in race standby.</p>
 <h3>Indoor training display and notices</h3><p>In indoor training, the percentage of time completed is shown next to "Total left". Since GPS is not used, notices come every 10 minutes ("10 minutes elapsed. Estimated 1.4 kilometers.") with the estimated distance and time left on screen. Turn them on or off with "Announce every 10 min" on the Sound tab (no vibration indoors). Outdoor training and races still announce every 1 km.</p>
 <h3>Course guidance (GPX)</h3><p>On the Race tab of "2. Race", register the race course GPX (TCX also works) under "Course (GPX, optional)". It is thinned and stored on this phone, so it works offline on race day. The length, the difference from the race distance and the number of turns are shown, and the course is stretched to the race distance. It is saved with saved races and carried over via Dropbox.</p><ul><li><strong>Distance along the course</strong>: your GPS position is placed on the course line and the distance is measured along it, so weaving and GPS jitter do not add distance. Marker confirmation is usually not needed; the first double-tap reads out the gap to the marker.</li><li><strong>Off course</strong>: if you are more than 60 m from the course for 15 seconds you hear "You are off the course", and "You are back on the course" when you return.</li><li><strong>Distance to finish</strong>: added to each 1 km notice.</li><li><strong>Turns</strong>: announced about 150 m before and right at the turn; in races only when turned on in Settings.</li><li><strong>Training course</strong>: register a training GPX in the Menu tab; it is saved and loaded together with "Save training menu" (separate from the race course), and guides turns and off-course in outdoor training.</li><li><strong>Check on map</strong>: the "Check on map" button next to "Choose GPX" and "Remove" shows the course line, start/finish, a marker every km, and turns (the arrow points the way you turn). The map is loaded from the internet, so check it before running while you have a signal. It cannot be opened while running.</li><li><strong>Elevation and distance graph</strong>: shown under the map. Choose a section length of 1–10 km and switch between "All" and the sections (for 10 km: S-10, 10-20, ..., 40-G); a dashed orange line shows the average elevation of the whole course in every view; choosing a section zooms the map to it. Trace the graph to move the map to that point. Total climb/descent and elevation range are shown. GPX files without elevation show only the distance axis.</li><li><strong>Make a GPX from a run</strong>: the GPX you load before a race is never changed. After the run, choose it in "4. Records" and buttons appear next to the map. "Make GPX from GPS" makes an approximate course GPX from the GPS log (stray points removed, smoothed and thinned). "GPX shape + GPS elevation" appears only when you ran with a course GPX that has no elevation and covered at least 90% of the course; it adds the GPS altitude (approximate) to the course shape. For races, only finished runs qualify (not DNF); merge a split record first with "Merge a split record". For training, saved outdoor runs qualify. Load the GPX with "Choose GPX" on the Race tab or the Menu tab.</li><li><strong>Race standby</strong>: once GPS has a fix, it checks that the course is present and that you are near the start.</li></ul><p>Turn these on or off under "Course guidance (GPX)" on the Settings tab (formerly "Sound & cues"). <strong>While running, flick the lock screen twice to turn turn and off-course voice guidance on or off</strong> (handy in ultramarathons with few marshals). The switch lasts for that run only; distance to finish and 1 km laps are unchanged.</p>
+<h3>Outdoor training menu (distance and pace)</h3><p>For outdoor training, enter each stage of the training menu as distance (km) and pace (indoor stays time and pace). Opening the same menu indoors shows the time calculated from distance and pace (e.g. 1.5 km at 6:10 = 9.25 min). When you change the pace outdoors, the distance stays and the time is recalculated. With a training course GPX, an elevation graph appears above the stage list and you can set stages just like the race strategy (drag the divider circles, "−0.1" / "+0.1", "Split here"). Moving a divider changes the distances of the stages on both sides and the total time. Divider positions are where you would be at that pace. On a loop course (start and finish within 60 m) a longer menu continues onto the next laps; turn and off-course guidance also continues on every lap (including the turn where the loop joins); on other courses the graph ends at the end of the course and the extra distance is shown. "Total time", "Total distance" and "Average pace" are shown at the bottom, and "Check on map" shows the course colored by stage.</p>
+<h3>Plan the strategy on the elevation graph</h3><p>Above "Race strategy" on the Strategy tab, an elevation graph of the whole course is shown (it stays at the top while scrolling). Touch it to show that area in the zoomed graph below ("Zoom width" 1–10 km). In the zoomed graph each stage has its own background color; drag the numbered circle on a divider to move it in 0.1 km steps, or tap it and use "−0.1" / "+0.1". "Split here" adds a divider at the point you touched. Enter each stage as a pace (min:sec per km); climb, descent and average gradient are shown. If cutoffs are registered, the predicted passing time with this strategy, the cutoff time and the margin are shown (green: 15 min or more, yellow: 5–15 min, red: under 5 min or too late). "Predicted finish", "vs. target" and "Average pace" are always shown at the bottom. With a course GPX, "Check on map" shows the course colored by stage. Without elevation or GPX the same screen is used with a flat line. The strategy is hidden while running (from start until you finish).</p>
 <h3>Goal time and strategy</h3><p>Changing the goal time on the Race tab does not change the strategy speeds or sections (your edits are kept). The goal shown on the Strategy tab, and whether the predicted finish is ahead of or behind it, update right away. To fit the strategy to a new goal, press "Auto-create" again.</p>
 <h3>Inserting stages</h3><p>Tap "＋" at the top right of a stage to insert a stage above it: a 10-minute stage at the same pace in the training menu, or, in the race strategy, the section split in half (same speed).</p>
 <h3>Keeping phone and computer in step</h3><p>When you open the app while online, any logs not yet saved to Dropbox are saved automatically (except while running or in race standby). When you open "4. Results" or come back from another tab or app, records changed on another device (official results, photo URL, weather, etc.) are reloaded from Dropbox. Before saving again, the Dropbox copy is checked so that a newer official result is never erased by an older copy. Changes that could not be saved because you were offline are kept on this device, even if you close the page (they count as "Unsaved logs").</p>
@@ -1444,6 +1467,9 @@ function parsePace(str){str=String(str).trim().replace(/[：'’分]/g,':').repl
   else{const a=str.match(/^(\d{1,2})(?:[:.\s](\d{1,2}))?$/);if(!a)return null;m=+a[1];s=a[2]?+a[2]:0;}
   if(s>59)return null;const p=m*60+s;return p>=PMIN&&p<=PMAX?p:null;}
 const kmOf=s=>s.min*60/s.pace;
+/* 2026-11-30a：屋外の練習は「距離とペース」で入力（保存は今までどおり時間）。屋内は今までどおり「時間とペース」 */
+const pOut=()=>MODE==='practice'&&!!(typeof opt!=='undefined'&&opt.outdoor);
+const fmtMinS=m=>{const t=Math.round(m*60);return t>=3600?Math.floor(t/3600)+':'+String(Math.floor(t%3600/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'):Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
 
 const PRESETS={
   steady:{label:'一定速走',segs:[['ウォームアップ',420,10],['一定速走',300,30],['クールダウン',450,5]]},
@@ -1858,14 +1884,16 @@ function renderMenu(){
         <div class="pace-box"><button class="pstep" data-pstep="-5" aria-label="ペースを5秒早くする" title="5秒早く">早く</button>
         <input type="text" id="p-${s.id}" data-f="pace" value="${fmtPace(s.pace)}" inputmode="decimal" aria-label="1kmのペース 分:秒">
         <button class="pstep" data-pstep="5" aria-label="ペースを5秒遅くする" title="5秒遅く">遅く</button></div></div>
-      <div class="field"><label class="label" for="m-${s.id}">時間</label>
-        <div class="unit-row"><input type="number" id="m-${s.id}" data-f="min" value="${s.min}" min="0.5" max="300" step="0.5" inputmode="decimal"><span class="unit">分</span></div></div>
-      <div class="seg-info"><span>時速 <b data-kmh="${s.id}">${(3600/s.pace).toFixed(1)}</b> km</span><span>距離 <b data-km="${s.id}">${kmOf(s).toFixed(2)}</b> km</span></div>
+      ${pOut()?`<div class="field"><label class="label" for="k-${s.id}">距離</label>
+        <div class="unit-row"><input type="number" id="k-${s.id}" data-f="km" value="${+kmOf(s).toFixed(2)}" min="0.1" max="100" step="0.1" inputmode="decimal"><span class="unit">km</span></div></div>
+      <div class="seg-info"><span>時速 <b data-kmh="${s.id}">${(3600/s.pace).toFixed(1)}</b> km</span><span>時間 <b data-mn="${s.id}">${fmtMinS(s.min)}</b></span></div>`:`<div class="field"><label class="label" for="m-${s.id}">時間</label>
+        <div class="unit-row"><input type="number" id="m-${s.id}" data-f="min" value="${+(+s.min).toFixed(2)}" min="0.5" max="300" step="0.5" inputmode="decimal"><span class="unit">分</span></div></div>
+      <div class="seg-info"><span>時速 <b data-kmh="${s.id}">${(3600/s.pace).toFixed(1)}</b> km</span><span>距離 <b data-km="${s.id}">${kmOf(s).toFixed(2)}</b> km</span></div>`}
     </div>
   </div>`).join('');
   renderProfile();
 }
-function refreshRow(s){const km=document.querySelector(`[data-km="${s.id}"]`);if(km)km.textContent=kmOf(s).toFixed(2);
+function refreshRow(s){const km=document.querySelector(`[data-km="${s.id}"]`);if(km)km.textContent=kmOf(s).toFixed(2);const mn=document.querySelector(`[data-mn="${s.id}"]`);if(mn)mn.textContent=fmtMinS(s.min);
   const kh=document.querySelector(`[data-kmh="${s.id}"]`);if(kh)kh.textContent=(3600/s.pace).toFixed(1);
   const b=document.getElementById('b-'+s.id);if(b&&document.activeElement!==b)b.value=s.bpm;
   const md=document.querySelector(`[data-mode="${s.id}"]`);if(md)md.innerHTML=s.auto?'テンポはペースから自動':`<span class="manual">テンポを手動で設定中</span>　<button class="linkbtn" data-reauto="${s.id}">自動に戻す</button>`;}
@@ -1924,7 +1952,8 @@ $('#presets').addEventListener('click',e=>{
   if(R.running){R.seg=segAt(elapsed());stageChanged();}renderAll();});
 $('#menuList').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const id=e.target.closest('.row').dataset.id;const s=menu.find(x=>x.id===id);
   if(f==='name')s.name=e.target.value;
-  else if(f==='pace'){const p=parsePace(e.target.value);if(p==null)return;s.pace=p;if(s.auto)s.bpm=cadFromPace(p);}
+  else if(f==='pace'){const p=parsePace(e.target.value);if(p==null)return;const k0=kmOf(s);s.pace=p;if(s.auto)s.bpm=cadFromPace(p);if(pOut())s.min=Math.min(300,k0*p/60);}
+  else if(f==='km'){const v=parseFloat(e.target.value);if(!(v>0))return;s.min=Math.min(300,v*s.pace/60);}
   else{const v=parseFloat(e.target.value);if(!(v>0))return;
     if(f==='bpm'){if(v<100||v>240)return;s.bpm=Math.round(v);s.auto=false;}else s.min=Math.min(300,v);}
   refreshRow(s);menuChanged();});
@@ -1936,7 +1965,7 @@ $('#menuList').addEventListener('click',e=>{const t=e.target;const row=t.closest
   if(t.dataset.ins){const i=menu.indexOf(s);if(i<0)return;menu.splice(i,0,{id:gid(),name:'ステージ'+(menu.length+1),pace:s.pace,bpm:s.auto?cadFromPace(s.pace):s.bpm,auto:s.auto,min:10});
     activePreset='custom';saveMenu();if(R.running){R.seg=segAt(elapsed());stageChanged();}renderAll();
     setTimeout(()=>{const n=document.getElementById('n-'+menu[i].id);if(n){n.scrollIntoView({block:'center',behavior:'smooth'});}},50);return;}
-  if(t.dataset.pstep){s.pace=Math.min(PMAX,Math.max(PMIN,s.pace+(+t.dataset.pstep)));if(s.auto)s.bpm=cadFromPace(s.pace);
+  if(t.dataset.pstep){const k0=kmOf(s);s.pace=Math.min(PMAX,Math.max(PMIN,s.pace+(+t.dataset.pstep)));if(s.auto)s.bpm=cadFromPace(s.pace);if(pOut())s.min=Math.min(300,k0*s.pace/60);
     document.getElementById('p-'+s.id).value=fmtPace(s.pace);refreshRow(s);menuChanged();return;}
   if(t.dataset.reauto){s.auto=true;s.bpm=cadFromPace(s.pace);refreshRow(s);menuChanged();}});
 $('#btnAddSeg').addEventListener('click',()=>{const last=menu[menu.length-1];const pace=last?last.pace:390;
@@ -6892,7 +6921,8 @@ function crsGuide(S,m,acc,now,turnsOn,G,w){
     if(!m||m.dist>60){if(!S.offT)S.offT=now;S.backT=0;if(!S.off&&now-S.offT>15000){S.off=true;crsSayG('コースから外れています。','You are off the course.');crsToast('<div class="kk">コース外</div><div class="kl">コースから外れています</div>');}}
     else if(m.dist<40){S.offT=0;if(S.off){if(!S.backT)S.backT=now;if(now-S.backT>5000){S.off=false;S.backT=0;crsSayG('コースに戻りました。','You are back on the course.');}}}}
   if(!turnsOn||!m||S.off||S.d==null)return;
-  const T=G.turns,i=T.findIndex(t=>t.d>S.d+5);if(i<0)return;const t=T[i],ahead=t.d-S.d,nx=T[i+1];
+  let T=G.turns;if(w==='prac'&&crsLoop(G)){if(G.seam===undefined)G.seam=crsSeam(G);if(G.seam)T=T.concat([G.seam]);}
+  const i=T.findIndex(t=>t.d>S.d+5);if(i<0)return;const t=T[i],ahead=t.d-S.d,nx=T[i+1];
   const J={r:'右',l:'左',sr:'ななめ右',sl:'ななめ左',u:'折り返し'},E={r:'right',l:'left',sr:'slight right',sl:'slight left',u:'U-turn'};
   const both=nx&&nx.d-t.d<60&&t.k!=='u'&&nx.k!=='u';
   if(ahead<=160&&ahead>60&&!S.said[t.d+'f']){S.said[t.d+'f']=1;const m10=Math.round(ahead/10)*10;
@@ -6914,11 +6944,19 @@ function crsRace(pt,acc){crsActivate();if(!CRS.on||MODE!=='race'||!R.running||GP
   if(CRS.d==null||m.d>=CRS.d-30){if(CRS.d==null||m.d-CRS.d<=8*dtS+100){CRS.d=Math.max(CRS.d==null?m.d:CRS.d,m.d);CRS.lastT=now;}}
   const u=CRS.d*sc/1000/UK;CRS.lastU=u;if(CRS.atU==null)CRS.atU=u-GPS.dist;return Math.max(0,u-CRS.atU);}
 /* 屋外の練習：曲がり角とコース外れだけ（距離は今までどおりGPS） */
-function crsPrac(la,lo,acc){const G=pcGeom();if(!G||G.len<100)return;if(CRSP.gid!==G.id){Object.assign(CRSP,{gid:G.id,d:null,off:false,offT:0,backT:0,said:{},lastT:0});}
+function crsPrac(la,lo,acc){const G=pcGeom();if(!G||G.len<100)return;if(CRSP.gid!==G.id){Object.assign(CRSP,{gid:G.id,d:null,off:false,offT:0,backT:0,said:{},lastT:0,lap:1});}
   const now=Date.now(),S=CRSP;const dtS=S.lastT?Math.max(1,(now-S.lastT)/1000):60;
-  const m=acc<=35?(S.d==null?crsProject(G,la,lo,0,G.len):crsProject(G,la,lo,Math.max(0,S.d-(S.off?500:150)),S.d+(S.off?500:200)+8*dtS)):null;
-  const ok=m&&m.dist<=Math.max(60,acc*1.5);if(ok&&(S.d==null||(m.d>=S.d-30&&m.d-S.d<=8*dtS+100))){S.d=S.d==null?m.d:Math.max(S.d,m.d);S.lastT=now;}
+  let m=acc<=35?(S.d==null?crsProject(G,la,lo,0,G.len):crsProject(G,la,lo,Math.max(0,S.d-(S.off?500:150)),S.d+(S.off?500:200)+8*dtS)):null;
+  let ok=m&&m.dist<=Math.max(60,acc*1.5);if(ok&&(S.d==null||(m.d>=S.d-30&&m.d-S.d<=8*dtS+100))){S.d=S.d==null?m.d:Math.max(S.d,m.d);S.lastT=now;}
+  /* 2026-11-30a：周回コース（スタートとゴールが60m以内）。コースの終わり付近からスタート付近へ戻ったら次の周に入ったとみなし、曲がり角の案内をやり直す */
+  if(acc<=35&&S.d!=null&&S.d>G.len-250&&crsLoop(G)){const w=crsProject(G,la,lo,0,Math.min(300,G.len/3));if(w&&w.dist<=Math.max(60,acc*1.5)&&w.d<250&&(!ok||m.dist>w.dist+5||m.d>=G.len-30)){
+    S.d=w.d;S.said={};S.lap=(S.lap||1)+1;S.lastT=now;S.off=false;S.offT=0;S.backT=0;m=w;ok=true;}}
   crsGuide(S,ok?m:(m?{dist:m.dist}:null),acc,now,crsTurnsOn('prac'),G,'prac');}
+/* 周回コースのつなぎ目（ゴール→スタート）の曲がり角。練習のコースだけで使う */
+function crsSeam(G){try{const L=G.len,a=crsAt(G.pts,G.cum,Math.max(0,L-25)),b=crsAt(G.pts,G.cum,L),c=crsAt(G.pts,G.cum,Math.min(L,25));
+  let d=crsBear(G.pts[0],c)-crsBear(a,b);while(d>180)d-=360;while(d<-180)d+=360;const ad=Math.abs(d);if(ad<35)return null;
+  return {d:L,a:d,k:ad>=135?'u':ad>=60?(d>0?'r':'l'):(d>0?'sr':'sl')};}catch(e){return null;}}
+const crsLoop=G=>!!(G&&G.pts&&G.pts.length>2&&G.len>300&&hav({la:G.pts[0][0],lo:G.pts[0][1]},{la:G.pts[G.pts.length-1][0],lo:G.pts[G.pts.length-1][1]})<60);
 /* 本番待機：GPSの位置がつかめたら、コースとスタート地点を確かめて知らせる（1回） */
 function crsPre(pt){crsActivate();if(!RC.course||CRS.preSaid||!(RS.armed||RS.pre))return;CRS.preSaid=true;
   if(!CRS.on){crsSay('コースのデータが、このスマホにありません。距離はこれまでどおりGPSで測ります。','The course data is not on this phone. Distance will be measured by GPS as usual.');return;}
@@ -7372,6 +7410,267 @@ try{const D=I18N.D;[['途中でやめた記録からは、GPXを作りません�
 <script>
 /* 2026-11-29b：地図を淡くして、コースの線を目立たせる（明るい画面のとき）。日本は国土地理院の淡色地図、海外は色を薄める。線には白いふち */
 function mapDark(){try{const t=document.documentElement.getAttribute('data-theme');if(t==='dark')return true;if(t==='light')return false;return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);}catch(e){return false;}}
+</script>
+<script>
+/* ===================== 2026-11-30a：本番の戦略を、高低差図を見ながら決める =====================
+   ・戦略の画面の上に全体の高低差図（固定）。触れた所を下の拡大図に出す（幅は「拡大の幅」1〜10km）
+   ・拡大図：ステージの区切り線（上の丸をつまんで動かす、0.1km単位）、ステージごとに背景の色、触れた地点で「ここで分ける」
+   ・ステージはペース（分:秒/km）で入力（保存は今までどおり時速）。各ステージに坂の情報（上り・下り・平均勾配）
+   ・下に貼り付く帯：ゴール予想／目標との差／平均ペース
+   ・関門：この戦略での通過予想と関門の時刻、余裕（緑15分以上・黄5〜15分・赤5分未満）
+   ・「地図で確認」：ステージごとに色分けしたコース（コースのGPXがあるとき）
+   ・表示はコースの有無にかかわらず同じ（高さがなければ平らな線）。走っている間（スタートから終了まで）は戦略を表示しない */
+const SV={sel:0,bnd:null,c:null,cur:null,drag:null,mapOpen:false,map:null,lay:null,mapId:null};
+const svU=()=>UK>1.5?'mi':'km';
+const svM=()=>UK*1000;
+function svCtx(){const km=rcKm();if(!(km>0))return null;const G=RC.course&&RC.course.id?crsGeom(RC.course.id):null;const sc=G&&G.len>0?km*svM()/G.len:1;
+  const uOf=m=>m*sc/svM(),mOf=u=>u*svM()/sc;let E=null;if(G&&G.prof){const pr=G.prof,k=G.len/pr.L;E=pr.v.map((v,i)=>[uOf(i*pr.s*k),v]);}
+  const turns=G?G.turns.map(t=>({u:uOf(t.d),k:t.k})):[];const rows=stratRows();const B=[0];
+  rows.forEach((r,i)=>{if(i<rows.length-1)B.push(Math.min(km,Math.max(B[B.length-1],+r.to||0)));});B.push(km);
+  const cps=rcCps().filter(c=>c.km<=km+1e-6);return {km,G,uOf,mOf,E,turns,rows,B,cps};}
+const svStageAt=(C,u)=>{for(let i=0;i<C.B.length-1;i++)if(u<C.B[i+1]-1e-9)return i;return C.B.length-2;};
+function svTimeAt(u){const g=stratSegs(),ts=stratTotalSec();if(g.length&&ts){let t=0;for(const x of g){if(u<=x.to+1e-9)return t+Math.max(0,u-x.from)/x.spd*3600;t+=(x.to-x.from)/x.spd*3600;}return t;}const e=rcEff();return e?e*u:null;}
+const svEAt=(C,u)=>C.E?profEAt([C.E],u):null;
+function svSlope(C,a,b){if(!C.E)return null;let up=0,dn=0,prev=svEAt(C,a);C.E.forEach(p=>{if(p[0]>a&&p[0]<b){const d=p[1]-prev;if(d>0)up+=d;else dn-=d;prev=p[1];}});const eb=svEAt(C,b);{const d=eb-prev;if(d>0)up+=d;else dn-=d;}
+  const gr=(eb-svEAt(C,a))/Math.max(1,(b-a)*svM())*100;return {up,dn,gr};}
+function svCp(C){const w=(+RC.wave||0)*60;return C.cps.map(c=>{const t=svTimeAt(c.km);const pass=t!=null?w+t:null;const mg=pass!=null?c.sec-pass:null;
+  const col=mg==null?'var(--muted)':mg>=900?'#15803d':mg>=300?'#b45309':'var(--warn)';return {u:c.km,sec:c.sec,pass,mg,col};});}
+const svBandCol=(i,sel)=>sel?'var(--accent)':'var(--accent)';
+const svBandOp=(i,sel)=>sel?0.30:(i%2?0.05:0.13);
+/* ---- 全体図 ---- */
+function svOvRender(){const svg=$('#svOv svg');const C=svCtx();if(!svg||!C)return;const W=360,H=74,l=6,r=6,t=6,bt=14,X=u=>l+(W-l-r)*u/C.km;
+  let lo=0,hi=1,Y=()=>(H-bt+t)/2;if(C.E){const v=C.E.map(p=>p[1]);lo=Math.min(...v);hi=Math.max(...v);const sp=Math.max(10,hi-lo);lo-=sp*0.15;hi+=sp*0.1;Y=e=>t+(H-t-bt)*(hi-e)/(hi-lo);}
+  let g='';C.B.slice(0,-1).forEach((a,i)=>{const b=C.B[i+1];g+=`<rect x="${X(a)}" y="${t}" width="${Math.max(0,X(b)-X(a))}" height="${H-t-bt}" fill="${svBandCol(i,i===SV.sel)}" fill-opacity="${svBandOp(i,i===SV.sel)}"/>`;
+    if(X(b)-X(a)>12&&C.B.length>2)g+=`<text x="${(X(a)+X(b))/2}" y="${t+10}" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" fill-opacity=".7">${i+1}</text>`;});
+  if(C.E){const st=Math.max(1,Math.floor(C.E.length/300)),pts=C.E.filter((p,i)=>i%st===0||i===C.E.length-1).map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1));
+    g+=`<path d="M${X(0)},${H-bt} L${pts.join(' L')} L${X(C.km)},${H-bt} Z" fill="var(--accent)" fill-opacity=".18"/><path d="M${pts.join(' L')}" fill="none" stroke="var(--accent)" stroke-width="1.6"/>`;}
+  else g+=`<line x1="${X(0)}" x2="${X(C.km)}" y1="${Y()}" y2="${Y()}" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+  C.B.slice(1,-1).forEach(b=>{g+=`<line x1="${X(b)}" x2="${X(b)}" y1="${t}" y2="${H-bt}" stroke="currentColor" stroke-opacity=".55" stroke-width="1"/>`;});
+  svCp(C).forEach(c=>{g+=`<path d="M${X(c.u)-4},${H-bt+1} L${X(c.u)+4},${H-bt+1} L${X(c.u)},${H-bt-6} Z" fill="${c.col}"/>`;});
+  const [a,b]=svWin(C);g+=`<rect x="${X(a)}" y="${t-3}" width="${Math.max(2,X(b)-X(a))}" height="${H-t-bt+6}" fill="none" stroke="currentColor" stroke-width="1.6" rx="3"/>`;
+  for(let k=0;k<=C.km+1e-6;k+=C.km>60?20:C.km>25?10:5)g+=`<text x="${X(k)}" y="${H-3}" text-anchor="middle" font-size="9" fill="currentColor" fill-opacity=".6">${k}</text>`;
+  svg.innerHTML=g;}
+function svWin(C){const w=Math.min(PINT.v,C.km);if(SV.c==null)SV.c=w/2;let a=SV.c-w/2;a=Math.max(0,Math.min(C.km-w,a));return [a,a+w];}
+/* ---- 拡大図 ---- */
+function svZRender(){const svg=$('#svZ svg');const C=svCtx();if(!svg||!C)return;const [a,b]=svWin(C);const W=360,H=176,l=40,r=10,t=26,bt=20,X=u=>l+(W-l-r)*(u-a)/(b-a);SV.zX={a,b,l,r,W,H,t,bt};
+  let g='';C.B.slice(0,-1).forEach((x0,i)=>{const x1=C.B[i+1];if(x1<a||x0>b)return;const xa=X(Math.max(a,x0)),xb=X(Math.min(b,x1));g+=`<rect x="${xa}" y="${t}" width="${Math.max(0,xb-xa)}" height="${H-t-bt}" fill="${svBandCol(i,i===SV.sel)}" fill-opacity="${svBandOp(i,i===SV.sel)}"/>`;
+    if(xb-xa>58)g+=`<text x="${(xa+xb)/2}" y="${t+13}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" fill-opacity=".75">${C.B.length>2?(i+1)+'ステージ':''}</text>`;});
+  let Y=()=>(H-bt+t)/2;
+  if(C.E){const q=C.E.filter(p=>p[0]>=a-0.06&&p[0]<=b+0.06);let lo=Math.min(...q.map(p=>p[1])),hi=Math.max(...q.map(p=>p[1]));const sp=Math.max(10,hi-lo),s=sp>400?100:sp>160?50:sp>60?20:sp>24?10:5;lo=Math.floor((lo-s*0.3)/s)*s;hi=Math.ceil((hi+s*0.3)/s)*s;
+    Y=e=>t+(H-t-bt)*(hi-e)/(hi-lo);for(let v=lo;v<=hi;v+=s)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity=".1"/><text x="${l-5}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="currentColor" fill-opacity=".6">${v}m</text>`;
+    const ea=svEAt(C,a),eb=svEAt(C,b),pts=[[a,ea],...q.filter(p=>p[0]>a&&p[0]<b),[b,eb]].map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1));
+    g+=`<path d="M${X(a)},${H-bt} L${pts.join(' L')} L${X(b)},${H-bt} Z" fill="var(--accent)" fill-opacity=".16"/><path d="M${pts.join(' L')}" fill="none" stroke="var(--accent)" stroke-width="2"/>`;}
+  else g+=`<line x1="${l}" x2="${W-r}" y1="${Y()}" y2="${Y()}" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/><text x="${(l+W-r)/2}" y="${Y()+16}" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".55">${C.G?'このコースには高さの情報がありません':'コースのGPXを登録すると、高低差が出ます'}</text>`;
+  const span=b-a,stp=span>30?10:span>12?5:span>5?1:span>2?0.5:0.2;for(let k=Math.ceil(a/stp-1e-9)*stp;k<=b+1e-6;k+=stp){const kk=+k.toFixed(2);g+=`<text x="${X(kk)}" y="${H-5}" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".6">${kk}</text>`;}
+  C.turns.forEach(tn=>{if(tn.u<a||tn.u>b)return;g+=`<line x1="${X(tn.u)}" x2="${X(tn.u)}" y1="${t}" y2="${H-bt}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="2 3"/>`;});
+  const hf=C.km/2;if(hf>=a&&hf<=b)g+=`<line x1="${X(hf)}" x2="${X(hf)}" y1="${t}" y2="${H-bt}" stroke="var(--amber)" stroke-dasharray="4 3" stroke-width="1.3"/><text x="${X(hf)+3}" y="${H-bt-4}" font-size="9" fill="var(--amber)">中間点</text>`;
+  svCp(C).forEach(c=>{if(c.u<a||c.u>b)return;const x=X(c.u),right=x<W-110;g+=`<line x1="${x}" x2="${x}" y1="${t}" y2="${H-bt}" stroke="${c.col}" stroke-width="1.6"/>`;
+    const tx=right?x+4:x-4,an=right?'start':'end';g+=`<text x="${tx}" y="${t+28}" text-anchor="${an}" font-size="9.5" font-weight="700" fill="${c.col}">関門 ${fmtHM(c.sec/60)}</text>`+(c.pass!=null?`<text x="${tx}" y="${t+40}" text-anchor="${an}" font-size="9.5" fill="${c.col}">予想 ${fmtHM(c.pass/60)}</text><text x="${tx}" y="${t+52}" text-anchor="${an}" font-size="9.5" font-weight="700" fill="${c.col}">${c.mg>=0?'余裕 '+Math.floor(c.mg/60)+'分':'間に合わない（'+Math.ceil(-c.mg/60)+'分）'}</text>`:'');});
+  if(SV.cur!=null&&SV.cur>=a&&SV.cur<=b)g+=`<line x1="${X(SV.cur)}" x2="${X(SV.cur)}" y1="${t}" y2="${H-bt}" stroke="currentColor" stroke-width="1.2"/>`;
+  C.B.slice(1,-1).forEach((u,j)=>{if(u<a-1e-9||u>b+1e-9)return;const x=X(u),on=SV.bnd===j;g+=`<line x1="${x}" x2="${x}" y1="${t-6}" y2="${H-bt}" stroke="currentColor" stroke-width="${on?2.6:1.6}"/><circle cx="${x}" cy="${t-12}" r="${on?10:9}" fill="${on?'var(--accent)':'var(--surface)'}" stroke="${on?'var(--accent)':'currentColor'}" stroke-width="2"/><text x="${x}" y="${t-8.5}" text-anchor="middle" font-size="9" font-weight="800" fill="${on?'#fff':'currentColor'}">${j+1}</text>`;});
+  svg.innerHTML=g;svCtlRender(C);}
+function svCtlRender(C){const box=$('#svCtl');if(!box)return;C=C||svCtx();if(!C)return;const nb=C.B.length-2;if(SV.bnd!=null&&SV.bnd>=nb)SV.bnd=null;
+  const bs=SV.bnd!=null?`区切り${SV.bnd+1}：<b>${(+C.B[SV.bnd+1]).toFixed(1)} ${svU()}</b>`:(nb?'区切りの丸を押すか、つまんで動かします':'');
+  const cu=SV.cur!=null?`<button class="small" type="button" id="svSplit">ここで分ける（${SV.cur.toFixed(1)} ${svU()}）</button>`:'';
+  box.innerHTML=`<div class="sv-row"><span class="sv-b">${bs}</span>${SV.bnd!=null?'<button class="small" type="button" id="svM01">−0.1</button><button class="small" type="button" id="svP01">＋0.1</button>':''}</div><div class="sv-row">${cu}</div>`;}
+/* ---- 区切りを動かす ---- */
+function svSetB(j,u,save){const rows=stratRows(),C=svCtx();if(!rows[j]||!C)return;const lo=C.B[j]+0.1,hi=C.B[j+2]-0.1;if(hi<lo)return;u=Math.round(u*10)/10;u=Math.max(Math.ceil(lo*10-1e-6)/10,Math.min(Math.floor(hi*10+1e-6)/10,u));
+  rows[j].to=u;if(save)stratSave();const inp=document.getElementById('st-to-'+j);if(inp&&document.activeElement!==inp)inp.value=u;const fr=document.querySelector(`[data-sfr="${j+1}"]`);if(fr)fr.textContent=(+u.toFixed(2))+' ～';svSlopeUpd();svBigUpd();}
+function svRedraw(){svOvRender();svZRender();if(SV.mapOpen)svMapDraw(false);}
+function svAll(){if(!$('#svWrap'))return;const C=svCtx();$('#svWrap').hidden=!C;if(!C)return;
+  const ps=$('#svPint');if(ps&&+ps.value!==PINT.v)ps.value=PINT.v;$('#svMapBtn').hidden=!C.G;if(SV.mapOpen&&(!C.G||SV.mapId!==C.G.id))svMapClose();svRedraw();}
+/* ---- ステージの一覧（ペース入力・坂の情報） ---- */
+renderStrat=function(){const box=$('#stratList');if(!box)return;const rows=stratRows(),km=rcKm(),U=svU();let from=0;if(SV.sel>=Math.max(1,rows.length))SV.sel=0;
+  box.innerHTML=rows.length?`<div class="srow hd"><span></span><span class="hk">区間（${U}）</span><span>ペース</span><span>時速</span><span></span></div>`+rows.map((r,i)=>{const last=i===rows.length-1,to=last?km:+r.to||0;
+    const html=`<div class="srow${i===SV.sel?' sv-sel':''}" data-srow="${i}"><span class="sn">${i+1}ステージ</span><span class="fr" data-sfr="${i}">${i?(+from.toFixed(2))+' ～':'スタート ～'}</span>`+
+    (last?`<span class="gl" title="${+km.toFixed(3)} ${U}">ゴール</span>`:`<input type="number" id="st-to-${i}" data-sto="${i}" min="0.1" max="${km}" step="0.1" value="${r.to??''}" inputmode="decimal" aria-label="${i+1}ステージの終わり（${U}）">`)+
+    `<input type="text" id="st-pc-${i}" data-spc="${i}" value="${validSpd(r.spd)?fmtPace(3600/r.spd):''}" inputmode="numeric" autocomplete="off" placeholder="6:00" aria-label="${i+1}ステージのペース（分:秒/${U}）"><span class="sp" id="st-p-${i}">${validSpd(r.spd)?(+(+r.spd).toFixed(1)):''}</span>`+
+    `<span class="sact"><button class="ins" data-sins="${i}" aria-label="${i+1}ステージの上にステージを挿入（この区間を2つに分けます）" title="この上に挿入（区間を2つに分ける）">＋</button><button class="x" data-sdel="${i}" aria-label="${i+1}ステージを削除">×</button></span>`+
+    `<span class="sslope" id="st-sl-${i}"></span></div>`;from=last?km:to;return html;}).join(''):'<div class="sub">戦略はまだありません。下の「作る」で目標タイムから作るか、「＋ ステージを追加」で作ります。図の上で触れた地点の「ここで分ける」でも作れます。</div>';
+  const ts=stratTotalSec();svBigUpd();$('#stratSum').textContent=rows.length?(ts?'':'ペースと区間の終わりを入れると、ゴール予想を表示します。'):'';svSlopeUpd();try{svAll();}catch(e){console.error(e);}};
+function svSlopeUpd(){const C=svCtx();if(!C)return;C.B.slice(0,-1).forEach((a,i)=>{const el=document.getElementById('st-sl-'+i);if(!el)return;const s=svSlope(C,a,C.B[i+1]);
+  el.textContent=s?`上り +${Math.round(s.up)}m／下り −${Math.round(s.dn)}m／平均勾配 ${s.gr>=0?'+':''}${s.gr.toFixed(1)}％`:'上り —／下り —／平均勾配 —';});}
+/* ---- 下の帯 ---- */
+function svBigUpd(){const b=$('#stratBig');if(!b)return;const ts=stratTotalSec(),km=rcKm();if(!ts||!stratRows().length){b.hidden=true;b.innerHTML='';return;}
+  const d=RC.goal?ts-RC.goal:null,ad=Math.round(Math.abs(d||0)),ds=d==null?'—':(d>0?'+':d<0?'−':'±')+(ad>=3600?fmtHMS(ad):Math.floor(ad/60)+':'+String(ad%60).padStart(2,'0'));
+  b.innerHTML=`<span class="it"><span class="lb">ゴール予想</span><span class="tm${d==null?'':d<=0?' ok':' ng'}">${fmtHMS(ts)}</span></span><span class="it"><span class="lb">目標との差</span><span class="v${d==null?'':d<=0?' ok':' ng'}">${ds}</span></span><span class="it"><span class="lb">平均ペース</span><span class="v">${fmtPace(ts/km)}/${svU()}</span></span>`;b.hidden=false;}
+stratBigUpd=function(){svBigUpd();};
+/* ---- 地図で確認 ---- */
+const SVC=['#1d5bd8','#c2410c','#15803d'];
+async function svMapOpen(){const C=svCtx(),msg=t=>{$('#svMapMsg').textContent=t;};if(!C||!C.G)return;if(navigator.onLine===false){msg('電波があるときに、地図で確認できます。');return;}
+  msg('地図を読み込んでいます…');try{await loadLeaflet();}catch(e){msg('ネットにつながっていないため、地図を表示できません。');return;}msg('');
+  const box=$('#svMap');box.hidden=false;SV.mapOpen=true;$('#svMapBtn').textContent='地図を閉じる';const Lf=window.L;
+  if(SV.map&&SV.mapId!==C.G.id){try{SV.map.remove();}catch(e){}SV.map=null;}
+  if(!SV.map){SV.map=Lf.map(box,{preferCanvas:true});const s=C.G.pts[0];(inJapan(s[0],s[1])?Lf.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/'+(mapDark()?'std':'pale')+'/{z}/{x}/{y}.png',{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>'})
+    :Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:mapDark()?'':'tile-soft',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'})).addTo(SV.map);
+    SV.lay=Lf.layerGroup().addTo(SV.map);SV.mapId=C.G.id;svMapDraw(true);}else{SV.map.invalidateSize();svMapDraw(false);}}
+function svMapClose(){SV.mapOpen=false;const box=$('#svMap');if(box)box.hidden=true;const b=$('#svMapBtn');if(b)b.textContent='地図で確認';}
+function svMapDraw(fit){const Lf=window.L,C=svCtx();if(!Lf||!SV.map||!C||!C.G)return;SV.lay.clearLayers();const G=C.G;
+  const seg=(m0,m1)=>{const ll=[];for(let m=m0;m<m1;m+=Math.max(10,(m1-m0)/400))ll.push(crsAt(G.pts,G.cum,m));ll.push(crsAt(G.pts,G.cum,m1));return ll;};
+  const pin=(txt,fill,sz)=>{sz=sz||22;return Lf.divIcon({className:'',iconSize:[sz,sz],iconAnchor:[sz/2,sz/2],html:`<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true" style="filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))"><circle cx="${sz/2}" cy="${sz/2}" r="${sz/2-2}" fill="${fill}" stroke="#fff" stroke-width="2"/><text x="${sz/2}" y="${sz/2+3.5}" text-anchor="middle" font-size="10" font-weight="800" font-family="system-ui,sans-serif" fill="#fff">${txt}</text></svg>`});};
+  const all=[];C.B.slice(0,-1).forEach((a,i)=>{const ll=seg(C.mOf(a),Math.min(G.len,C.mOf(C.B[i+1])));all.push(...ll);if(!mapDark())Lf.polyline(ll,{color:'#fff',weight:10,opacity:.9,interactive:false}).addTo(SV.lay);
+    Lf.polyline(ll,{color:SVC[i%3],weight:i===SV.sel?7:5,opacity:.95}).bindTooltip(`${i+1}ステージ`,{sticky:true}).addTo(SV.lay);});
+  C.B.slice(1,-1).forEach((u,j)=>{Lf.marker(crsAt(G.pts,G.cum,C.mOf(u)),{icon:pin(j+2,SVC[(j+1)%3]),keyboard:false,zIndexOffset:300}).bindTooltip(`${j+2}ステージの始まり ${u.toFixed(1)} ${svU()}`,{direction:'top'}).addTo(SV.lay);});
+  svCp(C).forEach(c=>{Lf.marker(crsAt(G.pts,G.cum,C.mOf(c.u)),{icon:pin('関',c.col.startsWith('var')?'#b91c1c':c.col),keyboard:false,zIndexOffset:400}).bindTooltip(`関門 ${c.u} ${svU()}　${fmtHM(c.sec/60)}`+(c.pass!=null?`／予想 ${fmtHM(c.pass/60)}（${c.mg>=0?'余裕'+Math.floor(c.mg/60)+'分':'間に合わない'}）`:''),{direction:'top'}).addTo(SV.lay);});
+  Lf.marker(G.pts[G.pts.length-1],{icon:pin('G','#14202b'),keyboard:false,zIndexOffset:500}).addTo(SV.lay);Lf.marker(G.pts[0],{icon:pin('S','#15803d'),keyboard:false,zIndexOffset:600}).addTo(SV.lay);
+  if(fit)try{SV.map.fitBounds(Lf.latLngBounds(all),{padding:[20,20],maxZoom:16});}catch(e){}}
+/* ---- 画面を組み立てる ---- */
+(function(){const strat=document.querySelector('#stratSec .strat');if(!strat||$('#svWrap'))return;const h=strat.querySelector('.strat-h');
+  const sub=h&&h.querySelector('.sub');if(sub)sub.textContent='（任意）区間ごとにペースを決めると、その区間はそのペースに合わせたテンポで流します。上の図で区切りを決め、下の一覧でペースを入れます。区切りの丸をつまんで動かすか、図の上で触れた地点の「ここで分ける」で区間を分けられます。';
+  const w=document.createElement('div');w.id='svWrap';w.className='sv';
+  w.innerHTML=`<div id="svOv" class="sv-ov" title="触れた所を下に拡大します"><svg viewBox="0 0 360 74" role="img" aria-label="コース全体の高低差とステージ"></svg></div>
+   <div class="sv-zh"><label>拡大の幅 <select id="svPint" aria-label="拡大の幅">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}">${n}</option>`).join('')}</select> ${svU()}</label><span class="sv-lg"><i style="background:var(--amber)"></i>中間点<i style="background:#15803d"></i><i style="background:#b45309"></i><i style="background:var(--warn)"></i>関門（余裕）</span></div>
+   <div id="svZ" class="sv-z"><svg viewBox="0 0 360 176" role="img" aria-label="拡大した高低差とステージの区切り"></svg></div><div id="svCtl" class="sv-ctl"></div>`;
+  h.after(w);const st=$('#stratSum');const mb=document.createElement('div');mb.className='sv-mapw';mb.innerHTML=`<div class="ctrls"><button class="small" type="button" id="svMapBtn" hidden>地図で確認</button><span class="sub" id="svMapMsg"></span></div><div class="crs-map" id="svMap" hidden></div>`;st.after(mb);
+  const note=document.createElement('div');note.className='sub sv-runnote';note.id='svRunNote';note.hidden=true;note.textContent='走っている間は、戦略は表示しません（終了すると表示します）。';strat.before(note);})();
+/* 全体図：触れた・なぞった所を拡大 */
+{const ov=$('#svOv svg');const mv=e=>{const C=svCtx();if(!C)return;const rc=ov.getBoundingClientRect();if(!rc.width)return;const u=Math.max(0,Math.min(C.km,(e.clientX-rc.left)/rc.width*360/348*C.km-6/348*C.km));SV.c=u;svOvRender();svZRender();};
+  ov.addEventListener('pointerdown',e=>{try{ov.setPointerCapture(e.pointerId);}catch(_){}mv(e);});ov.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse'&&e.buttons)mv(e);});}
+/* 拡大図：丸（区切り）をつまんで動かす／触れた地点を選ぶ */
+{const z=$('#svZ svg');const uAt=e=>{const rc=z.getBoundingClientRect(),q=SV.zX;if(!rc.width||!q)return null;const x=(e.clientX-rc.left)/rc.width*q.W;return {u:q.a+(x-q.l)/(q.W-q.l-q.r)*(q.b-q.a),x,y:(e.clientY-rc.top)/rc.height*q.H};};
+  z.addEventListener('pointerdown',e=>{const C=svCtx(),p=uAt(e);if(!C||!p)return;const q=SV.zX,X=u=>q.l+(q.W-q.l-q.r)*(u-q.a)/(q.b-q.a);let best=null;
+    C.B.slice(1,-1).forEach((u,j)=>{if(u<q.a-1e-9||u>q.b+1e-9)return;const dx=Math.abs(X(u)-p.x),near=p.y<q.t+4?16:9;if(dx<=near&&(!best||dx<best.dx))best={j,dx};});
+    try{z.setPointerCapture(e.pointerId);}catch(_){}
+    if(best){SV.drag={j:best.j,id:e.pointerId};SV.bnd=best.j;SV.sel=best.j;SV.cur=null;svRowSel();svRedraw();e.preventDefault();return;}
+    SV.drag=null;SV.cur=Math.max(0,Math.min(C.km,Math.round(p.u*10)/10));SV.sel=svStageAt(C,SV.cur);svRowSel();svRedraw();});
+  z.addEventListener('pointermove',e=>{if(!SV.drag||SV.drag.id!==e.pointerId)return;const C=svCtx(),p=uAt(e);if(!C||!p)return;const q=SV.zX,w=q.b-q.a;
+    if(p.u>q.b-w*0.04&&q.b<C.km){SV.c=Math.min(C.km-w/2,(SV.c==null?w/2:SV.c)+w*0.02);}else if(p.u<q.a+w*0.04&&q.a>0){SV.c=Math.max(w/2,(SV.c==null?w/2:SV.c)-w*0.02);}
+    svSetB(SV.drag.j,p.u,false);svOvRender();svZRender();if(SV.mapOpen)svMapDraw(false);e.preventDefault();});
+  const end=e=>{if(SV.drag&&SV.drag.id===e.pointerId){SV.drag=null;stratSave();$('#rcSum').innerHTML=rcSummary();renderRun();}};z.addEventListener('pointerup',end);z.addEventListener('pointercancel',end);}
+function svRowSel(){document.querySelectorAll('#stratList .srow[data-srow]').forEach(r=>r.classList.toggle('sv-sel',+r.dataset.srow===SV.sel));}
+function svAfterEdit(){stratSave();svBigUpd();$('#rcSum').innerHTML=rcSummary();renderRun();svSlopeUpd();svRedraw();}
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.id)return;
+  if(t.id==='svM01'||t.id==='svP01'){const C=svCtx();if(!C||SV.bnd==null)return;svSetB(SV.bnd,C.B[SV.bnd+1]+(t.id==='svP01'?0.1:-0.1),true);const u=svCtx().B[SV.bnd+1];const [a,b]=svWin(svCtx());if(u<a||u>b)SV.c=u;svAfterEdit();}
+  else if(t.id==='svSplit'){const C=svCtx();if(!C||SV.cur==null)return;const u=SV.cur;if(C.B.some(x=>Math.abs(x-u)<0.1-1e-9)){$('#stratMsg').textContent='区切りの近く（0.1'+svU()+'以内）では分けられません。';return;}$('#stratMsg').textContent='';
+    const rows=stratRows();if(!rows.length){const v=rcEff()?Math.round(3600/rcEff()*1000)/1000:8;RC.strat=[{to:u,spd:v},{to:null,spd:v}];SV.sel=0;SV.bnd=0;}
+    else{const i=svStageAt(C,u),r=rows[i];rows.splice(i,0,{to:u,spd:r.spd});RC.strat=rows;SV.sel=i+1;SV.bnd=i;}
+    SV.cur=null;stratSave();renderStrat();$('#rcSum').innerHTML=rcSummary();renderRun();}
+  else if(t.id==='svMapBtn'){if(SV.mapOpen)svMapClose();else svMapOpen();}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='svPint'){PINT.v=+e.target.value;svRedraw();}});
+/* ペースの入力 */
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset||{};if(d.spc!=null){const i=+d.spc,r=stratRows()[i];if(!r)return;const p=parsePace(t.value);if(p==null)return;const v=3600/p;if(!validSpd(v))return;r.spd=Math.round(v*1000)/1000;const sp=$('#st-p-'+i);if(sp)sp.textContent=+v.toFixed(1);svAfterEdit();}
+  else if(d.sto!=null){setTimeout(()=>{if(stratTotalSec())$('#stratSum').textContent='';svSlopeUpd();svRedraw();const fr=document.querySelector(`[data-sfr="${+d.sto+1}"]`);const r=stratRows()[+d.sto];if(fr&&r&&r.to)fr.textContent=(+(+r.to).toFixed(2))+' ～';},0);}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};if(d.spc!=null){const p=parsePace(t.value);const r=stratRows()[+d.spc];if(p!=null)t.value=fmtPace(p);else if(r&&validSpd(r.spd))t.value=fmtPace(3600/r.spd);}});
+document.addEventListener('focusin',e=>{const t=e.target,d=t.dataset||{};const i=d.spc!=null?+d.spc:d.sto!=null?+d.sto:null;if(i==null)return;SV.sel=i;SV.bnd=i<stratRows().length-1?i:(i>0?i-1:null);const C=svCtx();if(C){const a0=C.B[i],b0=C.B[i+1],[a,b]=svWin(C);if(b0<a||a0>b)SV.c=(a0+b0)/2;}svRowSel();svRedraw();});
+document.addEventListener('click',e=>{const sn=e.target.closest&&e.target.closest('#stratList .srow[data-srow] .sn');if(!sn)return;const i=+sn.parentNode.dataset.srow;SV.sel=i;SV.bnd=i<stratRows().length-1?i:(i>0?i-1:null);const C=svCtx();if(C){SV.c=(C.B[i]+C.B[i+1])/2;}svRowSel();svRedraw();});
+/* キーボードが出ている間は、下の帯を小さく */
+try{if(window.visualViewport){const f=()=>document.body.classList.toggle('kb-open',visualViewport.height<window.innerHeight*0.78);visualViewport.addEventListener('resize',f);}}catch(e){}
+/* 走っている間（スタートから終了まで）は戦略を表示しない */
+function svRunVis(){const run=MODE==='race'&&!!R.running;const s=document.querySelector('#stratSec .strat'),n=$('#svRunNote');if(s&&s.hidden!==run){s.hidden=run;if(!run)try{renderStrat();}catch(e){}}if(n)n.hidden=!run;if(run&&SV.mapOpen)svMapClose();}
+setInterval(svRunVis,1000);try{svRunVis();renderStrat();}catch(e){console.error(e);}
+try{const D=I18N.D;[['拡大の幅','Zoom width'],['ここで分ける','Split here'],['地図で確認','Check on map'],['ゴール予想','Predicted finish'],['目標との差','vs. target'],['平均ペース','Average pace'],['関門（余裕）','Cutoff (margin)'],
+ ['走っている間は、戦略は表示しません（終了すると表示します）。','The strategy is hidden while running (shown again when you finish).'],['区切りの丸を押すか、つまんで動かします','Tap a divider circle or drag it']].forEach(([j,e])=>D.set(j,[e,e,e,e]));}catch(e){}
+</script>
+<script>
+/* ===================== 2026-11-30a：屋外の練習で、練習のコース（GPX）の高低差図を見ながらステージを決める =====================
+   ・屋外の練習で、練習のコースを登録しているときだけ（屋内は今までどおり）
+   ・ステージの区切り＝各ステージの距離の合計。区切りを動かすと前後のステージの距離が変わり、合計時間も変わる
+   ・周回コース（スタートとゴールが60m以内）は、メニューがコースより長ければ2周め以降も続けて描く。周回でなければGPXの終わりまで
+   ・下の帯：合計時間／合計距離／平均ペース */
+const PV={sel:0,bnd:null,c:null,cur:null,drag:null,mapOpen:false,map:null,lay:null,mapId:null};
+function pvCtx(){if(!pOut()||(window.FREE&&FREE.on))return null;const G=pcGeom();if(!G||G.len<100)return null;const L=G.len/svM();
+  const loop=hav({la:G.pts[0][0],lo:G.pts[0][1]},{la:G.pts[G.pts.length-1][0],lo:G.pts[G.pts.length-1][1]})<60;
+  const B=[0];menu.forEach(s=>B.push(B[B.length-1]+kmOf(s)));const total=B[B.length-1];const ax=loop?Math.max(total,L):L;
+  let E=null;if(G.prof){const pr=G.prof,k=G.len/pr.L,base=pr.v.map((v,i)=>[i*pr.s*k/svM(),v]);E=[];for(let off=0;off<ax+1e-9;off+=L){base.forEach(p=>{const u=p[0]+off;if(u<=ax+1e-9&&(!E.length||u>E[E.length-1][0]))E.push([u,p[1]]);});if(!loop)break;}}
+  const turns=[];for(let off=0;off<ax+1e-9;off+=L){G.turns.forEach(t=>{const u=t.d/svM()+off;if(u<=ax)turns.push({u,k:t.k});});if(!loop)break;}
+  return {G,L,loop,B,total,ax,E,turns,over:!loop&&total>L+0.01?total-L:0,mOf:u=>{let m=u*svM();if(loop)m=m%G.len;return Math.min(G.len,m);}};}
+const pvStageAt=(C,u)=>{for(let i=0;i<C.B.length-1;i++)if(u<C.B[i+1]-1e-9)return i;return C.B.length-2;};
+const pvEAt=(C,u)=>C.E?profEAt([C.E],u):null;
+function pvWin(C){const w=Math.min(PINT.v,C.ax);if(PV.c==null)PV.c=w/2;let a=PV.c-w/2;a=Math.max(0,Math.min(C.ax-w,a));return [a,a+w];}
+function pvOvRender(){const svg=$('#pvOv svg');const C=pvCtx();if(!svg||!C)return;const W=360,H=74,l=6,r=6,t=6,bt=14,X=u=>l+(W-l-r)*u/C.ax;
+  let Y=()=>(H-bt+t)/2;if(C.E){const v=C.E.map(p=>p[1]);let lo=Math.min(...v),hi=Math.max(...v);const sp=Math.max(10,hi-lo);lo-=sp*0.15;hi+=sp*0.1;Y=e=>t+(H-t-bt)*(hi-e)/(hi-lo);}
+  let g='';C.B.slice(0,-1).forEach((a,i)=>{const b=Math.min(C.ax,C.B[i+1]);if(a>=C.ax)return;g+=`<rect x="${X(a)}" y="${t}" width="${Math.max(0,X(b)-X(a))}" height="${H-t-bt}" fill="var(--accent)" fill-opacity="${svBandOp(i,i===PV.sel)}"/>`;
+    if(X(b)-X(a)>12&&C.B.length>2)g+=`<text x="${(X(a)+X(b))/2}" y="${t+10}" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" fill-opacity=".7">${i+1}</text>`;});
+  if(C.E){const st=Math.max(1,Math.floor(C.E.length/300)),pts=C.E.filter((p,i)=>i%st===0||i===C.E.length-1).map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1));
+    g+=`<path d="M${X(0)},${H-bt} L${pts.join(' L')} L${X(C.E[C.E.length-1][0])},${H-bt} Z" fill="var(--accent)" fill-opacity=".18"/><path d="M${pts.join(' L')}" fill="none" stroke="var(--accent)" stroke-width="1.6"/>`;}
+  else g+=`<line x1="${X(0)}" x2="${X(C.ax)}" y1="${Y()}" y2="${Y()}" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+  C.B.slice(1,-1).forEach(b=>{if(b<C.ax)g+=`<line x1="${X(b)}" x2="${X(b)}" y1="${t}" y2="${H-bt}" stroke="currentColor" stroke-opacity=".55"/>`;});
+  if(C.loop)for(let k=1;k*C.L<C.ax-1e-6;k++)g+=`<line x1="${X(k*C.L)}" x2="${X(k*C.L)}" y1="${t}" y2="${H-bt}" stroke="var(--amber)" stroke-dasharray="3 3"/>`;
+  if(C.total<C.ax-1e-6)g+=`<rect x="${X(C.total)}" y="${t}" width="${X(C.ax)-X(C.total)}" height="${H-t-bt}" fill="currentColor" fill-opacity=".08"/>`;
+  const [a,b]=pvWin(C);g+=`<rect x="${X(a)}" y="${t-3}" width="${Math.max(2,X(b)-X(a))}" height="${H-t-bt+6}" fill="none" stroke="currentColor" stroke-width="1.6" rx="3"/>`;
+  const stp=C.ax>60?20:C.ax>25?10:C.ax>8?2:1;for(let k=0;k<=C.ax+1e-6;k+=stp)g+=`<text x="${X(k)}" y="${H-3}" text-anchor="middle" font-size="9" fill="currentColor" fill-opacity=".6">${k}</text>`;svg.innerHTML=g;}
+function pvZRender(){const svg=$('#pvZ svg');const C=pvCtx();if(!svg||!C)return;const [a,b]=pvWin(C);const W=360,H=176,l=40,r=10,t=26,bt=20,X=u=>l+(W-l-r)*(u-a)/(b-a);PV.zX={a,b,l,r,W,H,t,bt};
+  let g='';C.B.slice(0,-1).forEach((x0,i)=>{const x1=C.B[i+1];if(x1<a||x0>b)return;const xa=X(Math.max(a,x0)),xb=X(Math.min(b,x1));g+=`<rect x="${xa}" y="${t}" width="${Math.max(0,xb-xa)}" height="${H-t-bt}" fill="var(--accent)" fill-opacity="${svBandOp(i,i===PV.sel)}"/>`;
+    if(xb-xa>58)g+=`<text x="${(xa+xb)/2}" y="${t+13}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" fill-opacity=".75">${esc((menu[i]&&menu[i].name)||'')}</text>`;});
+  let Y=()=>(H-bt+t)/2;
+  if(C.E){const q=C.E.filter(p=>p[0]>=a-0.06&&p[0]<=b+0.06);if(q.length){let lo=Math.min(...q.map(p=>p[1])),hi=Math.max(...q.map(p=>p[1]));const sp=Math.max(10,hi-lo),s=sp>400?100:sp>160?50:sp>60?20:sp>24?10:5;lo=Math.floor((lo-s*0.3)/s)*s;hi=Math.ceil((hi+s*0.3)/s)*s;
+    Y=e=>t+(H-t-bt)*(hi-e)/(hi-lo);for(let v=lo;v<=hi;v+=s)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity=".1"/><text x="${l-5}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="currentColor" fill-opacity=".6">${v}m</text>`;
+    const ea=pvEAt(C,a),eb=pvEAt(C,b),P=[...(ea!=null?[[a,ea]]:[]),...q.filter(p=>p[0]>a&&p[0]<b),...(eb!=null?[[b,eb]]:[])],pts=P.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1));
+    if(P.length>1)g+=`<path d="M${X(P[0][0])},${H-bt} L${pts.join(' L')} L${X(P[P.length-1][0])},${H-bt} Z" fill="var(--accent)" fill-opacity=".16"/><path d="M${pts.join(' L')}" fill="none" stroke="var(--accent)" stroke-width="2"/>`;}}
+  else g+=`<line x1="${l}" x2="${W-r}" y1="${Y()}" y2="${Y()}" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/><text x="${(l+W-r)/2}" y="${Y()+16}" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".55">このコースには高さの情報がありません</text>`;
+  const span=b-a,stp=span>30?10:span>12?5:span>5?1:span>2?0.5:0.2;for(let k=Math.ceil(a/stp-1e-9)*stp;k<=b+1e-6;k+=stp){const kk=+k.toFixed(2);g+=`<text x="${X(kk)}" y="${H-5}" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".6">${kk}</text>`;}
+  C.turns.forEach(tn=>{if(tn.u<a||tn.u>b)return;g+=`<line x1="${X(tn.u)}" x2="${X(tn.u)}" y1="${t}" y2="${H-bt}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="2 3"/>`;});
+  if(C.loop)for(let k=1;k*C.L<C.ax-1e-6;k++){const u=k*C.L;if(u>=a&&u<=b)g+=`<line x1="${X(u)}" x2="${X(u)}" y1="${t}" y2="${H-bt}" stroke="var(--amber)" stroke-dasharray="4 3" stroke-width="1.3"/><text x="${X(u)+3}" y="${H-bt-4}" font-size="9" fill="var(--amber)">${k+1}周め</text>`;}
+  if(C.total>=a&&C.total<=b&&C.total<C.ax-1e-6){g+=`<rect x="${X(C.total)}" y="${t}" width="${X(b)-X(C.total)}" height="${H-t-bt}" fill="currentColor" fill-opacity=".08"/><text x="${X(C.total)+3}" y="${t+40}" font-size="9.5" font-weight="700" fill="currentColor" fill-opacity=".7">メニューの終わり</text>`;}
+  if(PV.cur!=null&&PV.cur>=a&&PV.cur<=b)g+=`<line x1="${X(PV.cur)}" x2="${X(PV.cur)}" y1="${t}" y2="${H-bt}" stroke="currentColor" stroke-width="1.2"/>`;
+  C.B.slice(1,-1).forEach((u,j)=>{if(u<a-1e-9||u>b+1e-9)return;const x=X(u),on=PV.bnd===j;g+=`<line x1="${x}" x2="${x}" y1="${t-6}" y2="${H-bt}" stroke="currentColor" stroke-width="${on?2.6:1.6}"/><circle cx="${x}" cy="${t-12}" r="${on?10:9}" fill="${on?'var(--accent)':'var(--surface)'}" stroke="${on?'var(--accent)':'currentColor'}" stroke-width="2"/><text x="${x}" y="${t-8.5}" text-anchor="middle" font-size="9" font-weight="800" fill="${on?'#fff':'currentColor'}">${j+1}</text>`;});
+  svg.innerHTML=g;pvCtlRender(C);}
+function pvCtlRender(C){const box=$('#pvCtl');if(!box)return;C=C||pvCtx();if(!C)return;const nb=C.B.length-2;if(PV.bnd!=null&&PV.bnd>=nb)PV.bnd=null;
+  const bs=PV.bnd!=null?`区切り${PV.bnd+1}：<b>${(+C.B[PV.bnd+1]).toFixed(1)} km</b>`:(nb?'区切りの丸を押すか、つまんで動かします':'');
+  box.innerHTML=`<div class="sv-row"><span class="sv-b">${bs}</span>${PV.bnd!=null?'<button class="small" type="button" id="pvM01">−0.1</button><button class="small" type="button" id="pvP01">＋0.1</button>':''}</div><div class="sv-row">${PV.cur!=null?`<button class="small" type="button" id="pvSplit">ここで分ける（${PV.cur.toFixed(1)} km）</button>`:''}</div>`+
+    (C.over>0?`<div class="sub" style="color:var(--warn)">メニューがコースより ${C.over.toFixed(2)} km 長くなっています（コースの終わりより先は図と地図に出ず、曲がり角の案内もコースの終わりまでです）。</div>`:'');}
+function pvBigUpd(){const b=$('#pvBig');if(!b)return;const C=pvCtx();if(!C){b.hidden=true;return;}const tm=menu.reduce((a,s)=>a+(+s.min||0),0)*60,km=C.total;
+  b.innerHTML=`<span class="it"><span class="lb">合計時間</span><span class="tm">${fmtHMS(tm)}</span></span><span class="it"><span class="lb">合計距離</span><span class="v">${km.toFixed(2)} km</span></span><span class="it"><span class="lb">平均ペース</span><span class="v">${km>0?fmtPace(tm/km):'—'}/km</span></span>`;b.hidden=false;}
+function pvSetB(j,u){const C=pvCtx();if(!C||!menu[j]||!menu[j+1])return;const lo=C.B[j]+0.1,hi=C.B[j+2]-0.1;if(hi<lo)return;u=Math.round(u*10)/10;u=Math.max(Math.ceil(lo*10-1e-6)/10,Math.min(Math.floor(hi*10+1e-6)/10,u));
+  const s1=menu[j],s2=menu[j+1],k1=u-C.B[j],k2=C.B[j+2]-u;s1.min=Math.min(300,k1*s1.pace/60);s2.min=Math.min(300,k2*s2.pace/60);
+  [s1,s2].forEach(s=>{const k=document.getElementById('k-'+s.id);if(k&&document.activeElement!==k)k.value=+kmOf(s).toFixed(2);refreshRow(s);});pvBigUpd();}
+function pvRedraw(){pvOvRender();pvZRender();pvBigUpd();if(PV.mapOpen)pvMapDraw(false);}
+function pvAll(){const w=$('#pvWrap');if(!w)return;const C=pvCtx();w.hidden=!C;$('#pvBig').hidden=!C;if(!C){if(PV.mapOpen)pvMapClose();return;}if(PV.mapOpen&&PV.mapId!==C.G.id)pvMapClose();const ps=$('#pvPint');if(ps&&+ps.value!==PINT.v)ps.value=PINT.v;
+  if(PV.sel>=menu.length)PV.sel=0;pvRowSel();pvRedraw();}
+function pvRowSel(){document.querySelectorAll('#menuList .row').forEach((r,i)=>r.classList.toggle('sv-sel',i===PV.sel&&!!pvCtx()));}
+async function pvMapOpen(){const C=pvCtx(),msg=t=>{$('#pvMapMsg').textContent=t;};if(!C)return;if(navigator.onLine===false){msg('電波があるときに、地図で確認できます。');return;}
+  msg('地図を読み込んでいます…');try{await loadLeaflet();}catch(e){msg('ネットにつながっていないため、地図を表示できません。');return;}msg('');
+  const box=$('#pvMap');box.hidden=false;PV.mapOpen=true;$('#pvMapBtn').textContent='地図を閉じる';const Lf=window.L;
+  if(PV.map&&PV.mapId!==C.G.id){try{PV.map.remove();}catch(e){}PV.map=null;}
+  if(!PV.map){PV.map=Lf.map(box,{preferCanvas:true});const s=C.G.pts[0];(inJapan(s[0],s[1])?Lf.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/'+(mapDark()?'std':'pale')+'/{z}/{x}/{y}.png',{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>'})
+    :Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:mapDark()?'':'tile-soft',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'})).addTo(PV.map);
+    PV.lay=Lf.layerGroup().addTo(PV.map);PV.mapId=C.G.id;pvMapDraw(true);}else{PV.map.invalidateSize();pvMapDraw(false);}}
+function pvMapClose(){PV.mapOpen=false;const box=$('#pvMap');if(box)box.hidden=true;const b=$('#pvMapBtn');if(b)b.textContent='地図で確認';}
+function pvMapDraw(fit){const Lf=window.L,C=pvCtx();if(!Lf||!PV.map||!C)return;PV.lay.clearLayers();const G=C.G;
+  const seg=(u0,u1)=>{const out=[];let cur=[];const n=Math.max(2,Math.ceil((u1-u0)*svM()/15));let pm=null;for(let i=0;i<=n;i++){const u=u0+(u1-u0)*i/n,m=C.mOf(u);if(pm!=null&&m<pm-1){if(cur.length>1)out.push(cur);cur=[];}cur.push(crsAt(G.pts,G.cum,m));pm=m;}if(cur.length>1)out.push(cur);return out;};
+  const pin=(txt,fill)=>Lf.divIcon({className:'',iconSize:[22,22],iconAnchor:[11,11],html:`<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" style="filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))"><circle cx="11" cy="11" r="9" fill="${fill}" stroke="#fff" stroke-width="2"/><text x="11" y="14.5" text-anchor="middle" font-size="10" font-weight="800" font-family="system-ui,sans-serif" fill="#fff">${txt}</text></svg>`});
+  const all=[];C.B.slice(0,-1).forEach((a,i)=>{const b=Math.min(C.ax,C.B[i+1]);if(a>=C.ax)return;seg(a,b).forEach(ll=>{all.push(...ll);if(!mapDark())Lf.polyline(ll,{color:'#fff',weight:10,opacity:.9,interactive:false}).addTo(PV.lay);
+    Lf.polyline(ll,{color:SVC[i%3],weight:i===PV.sel?7:5,opacity:.95}).bindTooltip(esc((menu[i]&&menu[i].name)||`${i+1}`),{sticky:true}).addTo(PV.lay);});});
+  C.B.slice(1,-1).forEach((u,j)=>{if(u<C.ax)Lf.marker(crsAt(G.pts,G.cum,C.mOf(u)),{icon:pin(j+2,SVC[(j+1)%3]),keyboard:false,zIndexOffset:300}).bindTooltip(`${j+2}. ${esc((menu[j+1]&&menu[j+1].name)||'')} ${u.toFixed(1)} km`,{direction:'top'}).addTo(PV.lay);});
+  if(C.total<C.ax-1e-6)Lf.marker(crsAt(G.pts,G.cum,C.mOf(C.total)),{icon:pin('終','#14202b'),keyboard:false,zIndexOffset:500}).bindTooltip('メニューの終わり',{direction:'top'}).addTo(PV.lay);
+  Lf.marker(G.pts[0],{icon:pin('S','#15803d'),keyboard:false,zIndexOffset:600}).addTo(PV.lay);
+  if(fit&&all.length)try{PV.map.fitBounds(Lf.latLngBounds(all),{padding:[20,20],maxZoom:16});}catch(e){}}
+/* 画面を組み立てる（「メニュー」タブのステージ一覧の上） */
+(function(){const ml=$('#menuList');if(!ml||$('#pvWrap'))return;const w=document.createElement('div');w.id='pvWrap';w.className='sv';w.hidden=true;
+  w.innerHTML=`<div class="sub">練習のコースの高低差を見ながら、ステージの区切りを決められます（屋外の練習で、練習のコースを登録しているとき）。区切りの位置は、そのペースで走ったときの予定の位置です。</div>
+   <div id="pvOv" class="sv-ov"><svg viewBox="0 0 360 74" role="img" aria-label="練習のコースの高低差とステージ"></svg></div>
+   <div class="sv-zh"><label>拡大の幅 <select id="pvPint" aria-label="拡大の幅">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}">${n}</option>`).join('')}</select> km</label><span class="sv-lg"><i style="background:var(--amber)"></i>周回の境目</span></div>
+   <div id="pvZ" class="sv-z"><svg viewBox="0 0 360 176" role="img" aria-label="拡大した高低差とステージの区切り"></svg></div><div id="pvCtl" class="sv-ctl"></div>
+   <div class="ctrls"><button class="small" type="button" id="pvMapBtn">地図で確認</button><span class="sub" id="pvMapMsg"></span></div><div class="crs-map" id="pvMap" hidden></div>`;
+  ml.before(w);const big=document.createElement('div');big.className='strat-big';big.id='pvBig';big.hidden=true;const add=$('#btnAddSeg');(add&&add.parentNode?add.parentNode:ml).after(big);})();
+{const ov=$('#pvOv svg');const mv=e=>{const C=pvCtx();if(!C)return;const rc=ov.getBoundingClientRect();if(!rc.width)return;PV.c=Math.max(0,Math.min(C.ax,((e.clientX-rc.left)/rc.width*360-6)/348*C.ax));pvOvRender();pvZRender();};
+  ov.addEventListener('pointerdown',e=>{try{ov.setPointerCapture(e.pointerId);}catch(_){}mv(e);});ov.addEventListener('pointermove',e=>{if(e.buttons)mv(e);});}
+{const z=$('#pvZ svg');const uAt=e=>{const rc=z.getBoundingClientRect(),q=PV.zX;if(!rc.width||!q)return null;const x=(e.clientX-rc.left)/rc.width*q.W;return {u:q.a+(x-q.l)/(q.W-q.l-q.r)*(q.b-q.a),x,y:(e.clientY-rc.top)/rc.height*q.H};};
+  z.addEventListener('pointerdown',e=>{const C=pvCtx(),p=uAt(e);if(!C||!p)return;const q=PV.zX,X=u=>q.l+(q.W-q.l-q.r)*(u-q.a)/(q.b-q.a);let best=null;
+    C.B.slice(1,-1).forEach((u,j)=>{if(u<q.a-1e-9||u>q.b+1e-9)return;const dx=Math.abs(X(u)-p.x),near=p.y<q.t+4?16:9;if(dx<=near&&(!best||dx<best.dx))best={j,dx};});
+    try{z.setPointerCapture(e.pointerId);}catch(_){}
+    if(best){PV.drag={j:best.j,id:e.pointerId};PV.bnd=best.j;PV.sel=best.j;PV.cur=null;pvRowSel();pvRedraw();e.preventDefault();return;}
+    PV.drag=null;PV.cur=Math.max(0,Math.min(C.total,Math.round(p.u*10)/10));PV.sel=pvStageAt(C,PV.cur);pvRowSel();pvRedraw();});
+  z.addEventListener('pointermove',e=>{if(!PV.drag||PV.drag.id!==e.pointerId)return;const C=pvCtx(),p=uAt(e);if(!C||!p)return;const q=PV.zX,w=q.b-q.a;
+    if(p.u>q.b-w*0.04&&q.b<C.ax)PV.c=Math.min(C.ax-w/2,(PV.c==null?w/2:PV.c)+w*0.02);else if(p.u<q.a+w*0.04&&q.a>0)PV.c=Math.max(w/2,(PV.c==null?w/2:PV.c)-w*0.02);
+    pvSetB(PV.drag.j,p.u);pvOvRender();pvZRender();if(PV.mapOpen)pvMapDraw(false);e.preventDefault();});
+  const end=e=>{if(PV.drag&&PV.drag.id===e.pointerId){PV.drag=null;menuChanged();}};z.addEventListener('pointerup',end);z.addEventListener('pointercancel',end);}
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.id)return;
+  if(t.id==='pvM01'||t.id==='pvP01'){const C=pvCtx();if(!C||PV.bnd==null)return;pvSetB(PV.bnd,C.B[PV.bnd+1]+(t.id==='pvP01'?0.1:-0.1));const C2=pvCtx(),u=C2.B[PV.bnd+1],[a,b]=pvWin(C2);if(u<a||u>b)PV.c=u;menuChanged();pvRedraw();}
+  else if(t.id==='pvSplit'){const C=pvCtx();if(!C||PV.cur==null)return;const u=PV.cur;if(C.B.some(x=>Math.abs(x-u)<0.1-1e-9)){$('#pvMapMsg').textContent='区切りの近く（0.1km以内）では分けられません。';return;}
+    const i=pvStageAt(C,u),s=menu[i];const k1=u-C.B[i],k2=C.B[i+1]-u;const ns={id:gid(),name:s.name,pace:s.pace,bpm:s.bpm,auto:s.auto,min:Math.min(300,k1*s.pace/60)};s.min=Math.min(300,k2*s.pace/60);
+    menu.splice(i,0,ns);PV.sel=i+1;PV.bnd=i;PV.cur=null;activePreset='custom';saveMenu();renderAll();}
+  else if(t.id==='pvMapBtn'){if(PV.mapOpen)pvMapClose();else pvMapOpen();}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='pvPint'){PINT.v=+e.target.value;pvRedraw();}});
+$('#menuList').addEventListener('focusin',e=>{const row=e.target.closest('.row');if(!row||!pvCtx())return;const i=menu.findIndex(x=>x.id===row.dataset.id);if(i<0)return;PV.sel=i;PV.bnd=i<menu.length-1?i:(i>0?i-1:null);
+  const C=pvCtx(),a0=C.B[i],b0=C.B[i+1],[a,b]=pvWin(C);if(b0<a||a0>b)PV.c=(a0+Math.min(b0,C.ax))/2;pvRowSel();pvRedraw();});
+$('#menuList').addEventListener('input',()=>{if(pvCtx())setTimeout(pvRedraw,0);});
+{const _rm=renderMenu;renderMenu=function(){const r=_rm.apply(this,arguments);try{pvAll();}catch(e){console.error(e);}return r;};}
+{const _rp=renderProfile;renderProfile=function(){const r=_rp.apply(this,arguments);try{if(pvCtx()){pvBigUpd();}}catch(e){}return r;};}
+{const _pi=pcrsInfo;pcrsInfo=function(){const r=_pi.apply(this,arguments);try{pvAll();}catch(e){}return r;};}
+try{pvAll();}catch(e){console.error(e);}
+try{const D=I18N.D;[['合計時間','Total time'],['合計距離','Total distance'],['周回の境目','Lap line'],['メニューの終わり','End of menu'],
+ ['練習のコースの高低差を見ながら、ステージの区切りを決められます（屋外の練習で、練習のコースを登録しているとき）。区切りの位置は、そのペースで走ったときの予定の位置です。','Set the stage dividers while looking at the training course elevation (outdoor training with a training course). The dividers show where you would be at that pace.']].forEach(([j,e])=>D.set(j,[e,e,e,e]));}catch(e){}
 </script>
 </body>
 </html>
