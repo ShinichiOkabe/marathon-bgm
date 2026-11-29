@@ -507,6 +507,9 @@ body.hist .wrap>*:not(header):not(#histSec),body.hist #ioRow,body.hist #hashNote
 .sv-ctl .sv-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:.85rem;min-height:0;margin:4px 0}.sv-ctl .sv-row:empty{display:none}.sv-ctl .sv-b b{font-family:var(--f-num);font-size:1rem}
 .sv-ctl button{min-height:38px}
 .srow.sv-sel{background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:8px}
+#menuList .row.sv-sel{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent)}
+/* 地図を開いている間：最後のステージも固定表示のすぐ下までスクロールできるように、一覧の下に余白 */
+body.mm-on #stratList,body.mm-on #menuList{padding-bottom:var(--mm-tail,0px)}
 .srow .sslope{grid-column:2/-1;font-size:.75rem;color:var(--muted);margin-top:-3px;font-variant-numeric:tabular-nums}
 .strat .srow input[data-spc]{width:100%;box-sizing:border-box;font-family:var(--f-num);font-size:1.05rem;text-align:center;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 2px!important;min-width:0}
 .strat .srow .sp{font-size:.85rem}
@@ -7443,7 +7446,7 @@ function svSlope(C,a,b){if(!C.E)return null;let up=0,dn=0,prev=svEAt(C,a);C.E.fo
 function svCp(C){const w=(+RC.wave||0)*60;return C.cps.map(c=>{const t=svTimeAt(c.km);const pass=t!=null?w+t:null;const mg=pass!=null?c.sec-pass:null;
   const col=mg==null?'var(--muted)':mg>=900?'#15803d':mg>=300?'#b45309':'var(--warn)';return {u:c.km,sec:c.sec,pass,mg,col};});}
 const svBandCol=(i,sel)=>sel?'var(--accent)':'var(--accent)';
-const svBandOp=(i,sel)=>sel?0.30:(i%2?0.05:0.13);
+const svBandOp=(i,sel)=>sel?0.32:(i%2?0.04:0.07);
 /* ---- 全体図 ---- */
 function svOvRender(){const svg=$('#svOv svg');const C=svCtx();if(!svg||!C)return;const W=360,H=74,l=6,r=6,t=6,bt=14,X=u=>l+(W-l-r)*u/C.km;
   let lo=0,hi=1,Y=()=>(H-bt+t)/2;if(C.E){const v=C.E.map(p=>p[1]);lo=Math.min(...v);hi=Math.max(...v);const sp=Math.max(10,hi-lo);lo-=sp*0.15;hi+=sp*0.1;Y=e=>t+(H-t-bt)*(hi-e)/(hi-lo);}
@@ -7698,7 +7701,8 @@ function pvMMt(){const t=$('#pvMMt');if(!t||!PV.mapOpen)return;const C=pvCtx();i
 /* 入力欄へ移ったとき、固定表示の下に隠れないように */
 /* 地図の高さは、開いたときの画面の高さで一度だけ決める（スクロールでアドレスバーが出入りしても変えない） */
 let mmW=0;function mmMapH(force){if(!force&&mmW===window.innerWidth)return;mmW=window.innerWidth;const h=Math.max(190,Math.min(270,Math.round((window.screen&&screen.height?Math.min(screen.height,window.innerHeight+120):window.innerHeight)*0.30)));document.documentElement.style.setProperty('--mm-map-h',h+'px');}
-function mmPad(){setTimeout(()=>{const w=SV.mapOpen?$('#svWrap'):PV.mapOpen?$('#pvWrap'):null;document.documentElement.style.scrollPaddingTop=w?(w.getBoundingClientRect().height+12)+'px':'';},80);}
+function mmPad(){setTimeout(()=>{const w=SV.mapOpen?$('#svWrap'):PV.mapOpen?$('#pvWrap'):null;const de=document.documentElement;de.style.scrollPaddingTop=w?(w.getBoundingClientRect().height+12)+'px':'';document.body.classList.toggle('mm-on',!!w);
+  if(w){const rows=SV.mapOpen?document.querySelectorAll('#stratList .srow[data-srow]'):document.querySelectorAll('#menuList .row');const last=rows[rows.length-1];const lh=last?last.getBoundingClientRect().height:80;de.style.setProperty('--mm-tail',Math.max(0,window.innerHeight-w.getBoundingClientRect().height-lh-110)+'px');}else de.style.setProperty('--mm-tail','0px');},80);}
 window.addEventListener('resize',()=>{if(!(SV.mapOpen||PV.mapOpen))return;if(mmW!==window.innerWidth){mmMapH(true);try{SV.map&&SV.map.invalidateSize();PV.map&&PV.map.invalidateSize();}catch(e){}}mmPad();});
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.id)return;if(t.id==='svMMclose')svMapClose();else if(t.id==='pvMMclose')pvMapClose();});
 {const _r=svRedraw;svRedraw=function(){const r=_r.apply(this,arguments);try{svMMt();}catch(e){}return r;};}
