@@ -156,7 +156,8 @@ section{display:flex;flex-direction:column;gap:12px}
 .rlog tr.pass td{background:var(--ml-bg);color:var(--ml-ink)}.rlog td.pn{text-align:left;font-family:var(--f-body);font-weight:700;white-space:normal;line-height:1.35;min-width:7em}.rlog td.pn>span:first-child,.rlog td.pn .cpm>b,.rlog td.pn .cp-close,.rlog td.pn .cp-note{white-space:nowrap}.rlog td.pn .cpm{display:inline}
 .rlog .geo-half{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0;font-size:.85rem}.rlog .geo-half b{font-family:var(--f-num);font-size:1.05rem;margin-left:4px}.rlog .geo-half .d{font-family:var(--f-num)}.rlog .geo-half .d.late{color:var(--warn)}
 .rlog .geo-ro{font-family:var(--f-num);font-size:.8rem;color:var(--muted);min-height:1.2em}
-.rlog #geoMap{height:320px;border:1px solid var(--line);border-radius:10px;margin:6px 0;overflow:hidden;background:var(--bg)}
+.rlog .leaflet-tile.tile-soft,.tile-soft .leaflet-tile{filter:saturate(.45) brightness(1.06) contrast(.9)}
+#geoMap{height:320px;border:1px solid var(--line);border-radius:10px;margin:6px 0;overflow:hidden;background:var(--bg)}
 .rlog .geo-wx{margin-top:4px;font-size:.75rem}.rlog .wx-h{color:var(--warn);font-weight:700}.rlog .wx-t{color:var(--accent);font-weight:700}
 .rlog .geo-pop{font:13px/1.5 var(--f-body);color:#14202b}.rlog .geo-pop b{font-family:var(--f-num);font-size:15px}
 .rlog .lg{font-size:.72rem;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}.rlog .lg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px}
@@ -765,7 +766,7 @@ body.live .recv{display:none}
       <div id="logGeo" class="geo">
         <div id="geoHalf" class="geo-half"></div>
         <div id="geoElev"></div>
-        <div class="ctrls" id="geoMapCtl" hidden><button class="small" type="button" id="geoMapBtn">地図を表示</button><button class="small" type="button" id="geoMkGpx" hidden>コースのGPXを作る</button><span class="sub" id="geoMapMsg"></span></div>
+        <div class="ctrls" id="geoMapCtl" hidden><button class="small" type="button" id="geoMapBtn">地図を表示</button><button class="small" type="button" id="geoMkGpx" hidden>GPSからGPXを作る</button><button class="small" type="button" id="geoMkGpx2" hidden>GPXの形＋GPSの高さで作る</button><span class="sub" id="geoMapMsg"></span><span class="sub" id="geoMkNote" hidden></span></div>
         <div id="geoMap" hidden></div><div id="geoProf" class="crs-prof" hidden></div>
       </div>
       <div class="tw" id="logTable"></div>
@@ -850,7 +851,7 @@ body.live .recv{display:none}
   </section>
   </div>
   <div class="support"><p>寄付は任意です。寄付をしなくても、すべての機能を無料で使えます。</p><a class="support-btn" href="https://paypal.me/marathonBGM" target="_blank" rel="noopener">☕ このアプリを応援する（PayPal）</a><p class="support-mail">ご意見・ご要望：<a href="mailto:marathonbgm@mbr.nifty.com" data-notr>marathonbgm@mbr.nifty.com</a><br>可能な範囲内で機能改善に取り組んでいます。<br>メールの返信は原則行っていません。</p></div>
-  <p class="ver" data-notr translate="no">版 2026-11-27e</p>
+  <p class="ver" data-notr translate="no">版 2026-11-29b</p>
 </div>
 
 <div id="kcalPanel" class="kcal-panel" hidden role="dialog" aria-label="カロリー計算">
@@ -1092,7 +1093,7 @@ menu,2026-11-05,ジョグ,,,,,tm.J450x600</code></pre>
 <ul><li><strong>「サインインの有効期限が切れました」と出た</strong>：「サインイン」を押して、もう一度ログインしてください。保存できていなかった記録はスマホに残っていて、サインインすると保存されます。</li><li><strong>「Dropbox（準備中）」と出て選べない</strong>：お使いの版のアプリでは、まだDropboxが使えません。利用者の方が何かを設定する必要はありません。画面の上に「新しい版があります」と出たら、新しい版にしてください。</li><li><strong>Dropboxをやめたい</strong>：「サインアウト」を押し、「保存先」を「なし（この端末だけ）」に戻します。Dropboxに保存した記録は消えずに残ります。このアプリへのアクセスの許可は、Dropboxのウェブサイトの「設定」にある接続済みのアプリの一覧からも取り消せます。</li><li><strong>記録には走った場所が入っています</strong>：GPSをONにしていた区間の位置が記録に含まれます。Dropboxのフォルダをほかの人と共有するときは気をつけてください。</li></ul>
 <h3>本番の設定・練習メニューの引き継ぎ</h3><p>保存先がDropboxのときは、本番の設定（大会の情報・戦略）、保存した大会、練習メニュー、保存した練習メニュー、自動生成の設定を、スマホとパソコンで引き継ぎます。アプリを開いたとき、ほかのアプリから戻ったとき、ネットにつながったとき、設定を変えたときに合わせ、新しいほうを残します。保存した大会と練習メニューは1件ずつ合わせるので、両方の端末で別々に保存したものはどちらも残り、削除したものは戻りません。走っている間と本番待機中は合わせません。</p>
 <h3>屋内の練習の表示とお知らせ</h3><p>屋内の練習では、「全体の残り」の横に、時間で何％終わったかを表示します。GPSを使わないので、お知らせは10分ごとです（「10分たちました。推定1.4キロです。」と声で知らせ、画面にも推定の距離と残り時間を出します）。「音」タブの「10分毎にお知らせ」で切り替えられます（屋内ではバイブレーションは使いません）。屋外の練習と本番は、これまでどおり1 kmごとです。</p>
-<h3>コース（GPX）の案内</h3><p>「2. 本番」の「大会」タブの「コース（GPX・任意）」で、大会のコースのGPXファイルを登録できます（TCXも可）。点を間引いてこのスマホの中に保存するので、当日はオフラインで使えます。全長と大会の距離との差、曲がり角の数を表示し、大会の距離に合わせて伸び縮みさせて使います。保存した大会にも一緒に保存され、Dropboxで引き継げます。</p><ul><li><strong>コースに沿った距離</strong>：走っている間、GPSの位置をコースの線に重ね、コースに沿って何km地点かで距離を出します。人を避けて蛇行したりGPSが揺れたりしても距離が伸びないので、距離の確定はふだんは要りません。トンネルのあとなど、気になったときだけ確定してください。2回タップの1回目で「看板との差は約30メートルです」と読み上げます。</li><li><strong>コースから外れたとき</strong>：コースから60m以上離れた状態が15秒続くと「コースから外れています」、戻ると「コースに戻りました」と知らせます。</li><li><strong>ゴールまでの残り</strong>：1km毎のお知らせに「ゴールまで あと○キロです」を加えます。</li><li><strong>曲がり角</strong>：150m手前と直前に「160メートル先、右です」「まもなく右です」と知らせます。本番では「設定」タブでONにしたときだけ案内します。</li><li><strong>練習のコース</strong>：練習用のGPXは「メニュー」タブで登録し、「練習メニューの保存」で一緒に保存・読み込みできます（大会のコースとは別です）。屋外の練習で曲がり角とコース外れを案内します。</li><li><strong>地図で確認</strong>：「GPXを選ぶ」「外す」の隣の「地図で確認」で、コースの線、スタート・ゴール、1kmごとの印、曲がり角（矢印の向きが曲がる向き）を地図で確かめられます。地図はネットから読み込むので、電波があるときに走る前に確認します。走っている間は開けません。「設定」タブには、今のモードに合う項目だけが表示されます。</li><li><strong>高低差と距離のグラフ</strong>：地図の下に出ます。「区間の間隔」で1〜10kmを選び、「全体」と区間（10kmならS-10、10-20、…、40-G）を切り替えられます。オレンジの点線は全体の平均標高で、どの区間を表示しても出ます。区間を押すとその区間の地図を拡大します。グラフをなぞると、地図がその地点へ動きます。上り・下りの合計と標高の範囲も出ます。高さの情報がないGPXでは、距離の軸だけになります（なぞると地図は動きます）。</li><li><strong>走った記録からコースのGPXを作る</strong>：「4. 実績」で記録を選び、地図の隣の「コースのGPXを作る」を押すと、GPSの記録からおおよそのコースのGPXファイルを作ります（飛んだ点を除いてならし、間引きます）。「大会」タブか「メニュー」タブの「GPXを選ぶ」で登録できます。元のGPXがある記録（GPX・TCXファイルから取り込んだ記録、コースのGPXを登録して走った記録）には、ボタンは出ません。</li><li><strong>本番待機</strong>：GPSの位置がつかめたら、コースがあるか、スタート地点から離れていないかを確かめて知らせます。</li></ul><p>これらのON/OFFは「設定」タブ（以前の「音・合図」）の「コースの案内（GPX）」で切り替えます。<strong>走っている間は、ロック画面を2回フリック（指ですばやく払う）すると、曲がり角とコース外れの音声案内をON／OFFできます。</strong>ウルトラマラソンなど案内の少ない大会では、走りながらONにできます。切り替えはその回の走りだけで、次に走るときは「設定」タブのとおりに戻ります。ゴールまでの残りや1 kmごとのラップはそのままです。</p>
+<h3>コース（GPX）の案内</h3><p>「2. 本番」の「大会」タブの「コース（GPX・任意）」で、大会のコースのGPXファイルを登録できます（TCXも可）。点を間引いてこのスマホの中に保存するので、当日はオフラインで使えます。全長と大会の距離との差、曲がり角の数を表示し、大会の距離に合わせて伸び縮みさせて使います。保存した大会にも一緒に保存され、Dropboxで引き継げます。</p><ul><li><strong>コースに沿った距離</strong>：走っている間、GPSの位置をコースの線に重ね、コースに沿って何km地点かで距離を出します。人を避けて蛇行したりGPSが揺れたりしても距離が伸びないので、距離の確定はふだんは要りません。トンネルのあとなど、気になったときだけ確定してください。2回タップの1回目で「看板との差は約30メートルです」と読み上げます。</li><li><strong>コースから外れたとき</strong>：コースから60m以上離れた状態が15秒続くと「コースから外れています」、戻ると「コースに戻りました」と知らせます。</li><li><strong>ゴールまでの残り</strong>：1km毎のお知らせに「ゴールまで あと○キロです」を加えます。</li><li><strong>曲がり角</strong>：150m手前と直前に「160メートル先、右です」「まもなく右です」と知らせます。本番では「設定」タブでONにしたときだけ案内します。</li><li><strong>練習のコース</strong>：練習用のGPXは「メニュー」タブで登録し、「練習メニューの保存」で一緒に保存・読み込みできます（大会のコースとは別です）。屋外の練習で曲がり角とコース外れを案内します。</li><li><strong>地図で確認</strong>：「GPXを選ぶ」「外す」の隣の「地図で確認」で、コースの線、スタート・ゴール、1kmごとの印、曲がり角（矢印の向きが曲がる向き）を地図で確かめられます。地図はネットから読み込むので、電波があるときに走る前に確認します。走っている間は開けません。「設定」タブには、今のモードに合う項目だけが表示されます。</li><li><strong>高低差と距離のグラフ</strong>：地図の下に出ます。「区間の間隔」で1〜10kmを選び、「全体」と区間（10kmならS-10、10-20、…、40-G）を切り替えられます。オレンジの点線は全体の平均標高で、どの区間を表示しても出ます。区間を押すとその区間の地図を拡大します。グラフをなぞると、地図がその地点へ動きます。上り・下りの合計と標高の範囲も出ます。高さの情報がないGPXでは、距離の軸だけになります（なぞると地図は動きます）。</li><li><strong>走った記録からGPXを作る</strong>：出走前のGPXには手を加えません。走り終えたあと、「4. 実績」で記録を選ぶと、地図の隣にボタンが出ます。「GPSからGPXを作る」は、GPSの記録からおおよそのコースのGPXを作ります（飛んだ点を除いてならし、間引きます）。「GPXの形＋GPSの高さで作る」は、高さのないコースのGPXで走り、コースの9割以上を走った記録のときだけ出て、コースの形に走ったときのGPSの高度（目安）を付けます。本番は完走した記録だけが対象で、途中でやめた記録からは作りません。記録が分かれたときは「分かれた記録を1つにまとめる」でまとめてから作れます。練習は、屋外の練習で保存した記録が対象です。作ったGPXは「大会」タブか「メニュー」タブの「GPXを選ぶ」で読み込めます。</li><li><strong>本番待機</strong>：GPSの位置がつかめたら、コースがあるか、スタート地点から離れていないかを確かめて知らせます。</li></ul><p>これらのON/OFFは「設定」タブ（以前の「音・合図」）の「コースの案内（GPX）」で切り替えます。<strong>走っている間は、ロック画面を2回フリック（指ですばやく払う）すると、曲がり角とコース外れの音声案内をON／OFFできます。</strong>ウルトラマラソンなど案内の少ない大会では、走りながらONにできます。切り替えはその回の走りだけで、次に走るときは「設定」タブのとおりに戻ります。ゴールまでの残りや1 kmごとのラップはそのままです。</p>
 <h3>目標タイムと戦略</h3><p>「大会」タブで目標タイムを変えても、戦略の時速と区間は変わりません（自分で変えた内容はそのまま残ります）。「戦略」タブの「目標」の表示と、ゴール予想が目標より速いか遅いかの色は、すぐに新しくなります。戦略を新しい目標に合わせたいときは、「自動で作る」を押し直してください。</p>
 <h3>練習メニュー・戦略のステージの挿入</h3><p>各ステージの右上の「＋」を押すと、その上にステージを挿入します。練習メニューでは同じペースの10分のステージ、本番の戦略ではその区間を半分に分けたステージ（時速は同じ）が入ります。</p>
 <h3>スマホとパソコンで記録を合わせる</h3><p>アプリを開いたとき、ネットにつながっていてDropboxにまだ保存していない記録があれば、自動で保存します（走っている間と本番待機中は除く）。「4. 実績」を開いたときと、別のタブやアプリから戻ったときに、ほかの端末で変えた記録（公式記録・写真のURL・天気など）をDropboxから読み込み直します。保存し直すときもDropbox側の記録を確かめ、新しい公式記録などを古い記録で消さないようにしています。ネットにつながらず保存できなかった変更は、この端末に控えを残し、ページを閉じても消えません（「未保存の記録」の件数に入ります）。</p>
@@ -1352,7 +1353,7 @@ menu,2026-11-05,Jog,,,,,tm.J450x600</code></pre>
 <ul><li><strong>"Your sign-in has expired."</strong>: press "Sign in" and log in again. Logs that weren't saved are still on your phone and are saved once you sign in.</li><li><strong>"Dropbox (coming soon)" can't be chosen</strong>: your version of the app can't use Dropbox yet. There is nothing you need to set up. When "A new version is available" appears at the top, update to it.</li><li><strong>To stop using Dropbox</strong>: press "Sign out" and set "Save to" back to "None (this device only)". Logs already saved in Dropbox stay there. You can also remove this app's access from the list of connected apps in your Dropbox settings on the Dropbox website.</li><li><strong>Logs contain where you ran</strong>: positions from the sections where GPS was on are included. Take care when sharing your Dropbox folder with others.</li></ul>
 <h3>Carrying race settings and training menus over</h3><p>When saving to Dropbox, the race settings (race info and strategy), saved races, the training menu, saved training menus and the auto-generate settings are carried over between your phone and computer. They are matched when you open the app, come back from another app, go online or change a setting, keeping the newer one. Saved races and menus are matched one by one, so items saved separately on each device are both kept and deleted items do not come back. Nothing is matched while running or in race standby.</p>
 <h3>Indoor training display and notices</h3><p>In indoor training, the percentage of time completed is shown next to "Total left". Since GPS is not used, notices come every 10 minutes ("10 minutes elapsed. Estimated 1.4 kilometers.") with the estimated distance and time left on screen. Turn them on or off with "Announce every 10 min" on the Sound tab (no vibration indoors). Outdoor training and races still announce every 1 km.</p>
-<h3>Course guidance (GPX)</h3><p>On the Race tab of "2. Race", register the race course GPX (TCX also works) under "Course (GPX, optional)". It is thinned and stored on this phone, so it works offline on race day. The length, the difference from the race distance and the number of turns are shown, and the course is stretched to the race distance. It is saved with saved races and carried over via Dropbox.</p><ul><li><strong>Distance along the course</strong>: your GPS position is placed on the course line and the distance is measured along it, so weaving and GPS jitter do not add distance. Marker confirmation is usually not needed; the first double-tap reads out the gap to the marker.</li><li><strong>Off course</strong>: if you are more than 60 m from the course for 15 seconds you hear "You are off the course", and "You are back on the course" when you return.</li><li><strong>Distance to finish</strong>: added to each 1 km notice.</li><li><strong>Turns</strong>: announced about 150 m before and right at the turn; in races only when turned on in Settings.</li><li><strong>Training course</strong>: register a training GPX in the Menu tab; it is saved and loaded together with "Save training menu" (separate from the race course), and guides turns and off-course in outdoor training.</li><li><strong>Check on map</strong>: the "Check on map" button next to "Choose GPX" and "Remove" shows the course line, start/finish, a marker every km, and turns (the arrow points the way you turn). The map is loaded from the internet, so check it before running while you have a signal. It cannot be opened while running.</li><li><strong>Elevation and distance graph</strong>: shown under the map. Choose a section length of 1–10 km and switch between "All" and the sections (for 10 km: S-10, 10-20, ..., 40-G); a dashed orange line shows the average elevation of the whole course in every view; choosing a section zooms the map to it. Trace the graph to move the map to that point. Total climb/descent and elevation range are shown. GPX files without elevation show only the distance axis.</li><li><strong>Make a course GPX from a run</strong>: in "4. Records", choose a run and press "Make course GPX" next to the map to create an approximate course GPX file from the GPS log (stray points removed, smoothed and thinned). Register it with "Choose GPX" on the Race tab or the Menu tab. The button does not appear for runs that already have an original GPX (runs imported from GPX/TCX files, or runs made with a registered course GPX).</li><li><strong>Race standby</strong>: once GPS has a fix, it checks that the course is present and that you are near the start.</li></ul><p>Turn these on or off under "Course guidance (GPX)" on the Settings tab (formerly "Sound & cues"). <strong>While running, flick the lock screen twice to turn turn and off-course voice guidance on or off</strong> (handy in ultramarathons with few marshals). The switch lasts for that run only; distance to finish and 1 km laps are unchanged.</p>
+<h3>Course guidance (GPX)</h3><p>On the Race tab of "2. Race", register the race course GPX (TCX also works) under "Course (GPX, optional)". It is thinned and stored on this phone, so it works offline on race day. The length, the difference from the race distance and the number of turns are shown, and the course is stretched to the race distance. It is saved with saved races and carried over via Dropbox.</p><ul><li><strong>Distance along the course</strong>: your GPS position is placed on the course line and the distance is measured along it, so weaving and GPS jitter do not add distance. Marker confirmation is usually not needed; the first double-tap reads out the gap to the marker.</li><li><strong>Off course</strong>: if you are more than 60 m from the course for 15 seconds you hear "You are off the course", and "You are back on the course" when you return.</li><li><strong>Distance to finish</strong>: added to each 1 km notice.</li><li><strong>Turns</strong>: announced about 150 m before and right at the turn; in races only when turned on in Settings.</li><li><strong>Training course</strong>: register a training GPX in the Menu tab; it is saved and loaded together with "Save training menu" (separate from the race course), and guides turns and off-course in outdoor training.</li><li><strong>Check on map</strong>: the "Check on map" button next to "Choose GPX" and "Remove" shows the course line, start/finish, a marker every km, and turns (the arrow points the way you turn). The map is loaded from the internet, so check it before running while you have a signal. It cannot be opened while running.</li><li><strong>Elevation and distance graph</strong>: shown under the map. Choose a section length of 1–10 km and switch between "All" and the sections (for 10 km: S-10, 10-20, ..., 40-G); a dashed orange line shows the average elevation of the whole course in every view; choosing a section zooms the map to it. Trace the graph to move the map to that point. Total climb/descent and elevation range are shown. GPX files without elevation show only the distance axis.</li><li><strong>Make a GPX from a run</strong>: the GPX you load before a race is never changed. After the run, choose it in "4. Records" and buttons appear next to the map. "Make GPX from GPS" makes an approximate course GPX from the GPS log (stray points removed, smoothed and thinned). "GPX shape + GPS elevation" appears only when you ran with a course GPX that has no elevation and covered at least 90% of the course; it adds the GPS altitude (approximate) to the course shape. For races, only finished runs qualify (not DNF); merge a split record first with "Merge a split record". For training, saved outdoor runs qualify. Load the GPX with "Choose GPX" on the Race tab or the Menu tab.</li><li><strong>Race standby</strong>: once GPS has a fix, it checks that the course is present and that you are near the start.</li></ul><p>Turn these on or off under "Course guidance (GPX)" on the Settings tab (formerly "Sound & cues"). <strong>While running, flick the lock screen twice to turn turn and off-course voice guidance on or off</strong> (handy in ultramarathons with few marshals). The switch lasts for that run only; distance to finish and 1 km laps are unchanged.</p>
 <h3>Goal time and strategy</h3><p>Changing the goal time on the Race tab does not change the strategy speeds or sections (your edits are kept). The goal shown on the Strategy tab, and whether the predicted finish is ahead of or behind it, update right away. To fit the strategy to a new goal, press "Auto-create" again.</p>
 <h3>Inserting stages</h3><p>Tap "＋" at the top right of a stage to insert a stage above it: a 10-minute stage at the same pace in the training menu, or, in the race strategy, the section split in half (same speed).</p>
 <h3>Keeping phone and computer in step</h3><p>When you open the app while online, any logs not yet saved to Dropbox are saved automatically (except while running or in race standby). When you open "4. Results" or come back from another tab or app, records changed on another device (official results, photo URL, weather, etc.) are reloaded from Dropbox. Before saving again, the Dropbox copy is checked so that a newer official result is never erased by an older copy. Changes that could not be saved because you were offline are kept on this device, even if you close the page (they count as "Unsaved logs").</p>
@@ -2969,8 +2970,8 @@ async function mapOpen(d){const msg=$('#geoMapMsg'),box=$('#geoMap');msg.textCon
   try{await loadLeaflet();}catch(e){msg.textContent='ネットにつながっていないため、地図を表示できません';return;}
   msg.textContent='';box.hidden=false;MAPV.open=true;$('#geoMapBtn').textContent='地図を閉じる';const Lf=window.L;
   if(!MAPV.map){MAPV.map=Lf.map(box,{preferCanvas:true});try{MAPV.map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');}catch(e){}const s=geoStart(d)||{la:35.68,lo:139.76},jp=inJapan(s.la,s.lo);
-    (jp?Lf.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>'})
-       :Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'})).addTo(MAPV.map);
+    (jp?Lf.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/'+(mapDark()?'std':'pale')+'/{z}/{x}/{y}.png',{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>'})
+       :Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:mapDark()?'':'tile-soft',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'})).addTo(MAPV.map);
     MAPV.lay=Lf.layerGroup().addTo(MAPV.map);}
   else MAPV.map.invalidateSize();
   mapDraw(d,true);}
@@ -2980,7 +2981,7 @@ function popHtml(d,x,prevKm,title){const o=wxRow(d,x,prevKm),w=o.w,P=[`<b>${titl
   if(w)P.push(`<span>${wxLabel(w.wc)}</span> ${w.tc.toFixed(1)}℃　${windHtml(o)}`);return `<div class="geo-pop">${P.join('<br>')}</div>`;}
 function mapDraw(d,fit){const Lf=window.L,m=MAPV.map;if(!Lf||!m||!MAPV.lay)return;MAPV.lay.clearLayers();try{cmpMap(d);}catch(e){}
   const cs=getComputedStyle(document.documentElement),cv=(n,f)=>cs.getPropertyValue(n).trim()||f;const all=[];
-  geoSegs((d.geo&&d.geo.trk)||[],d.geo&&d.geo.gap).forEach(s=>{const ll=s.map(p=>[p[1],p[2]]);Lf.polyline(ll,{color:cv('--accent','#1d5bd8'),weight:4,opacity:.9}).addTo(MAPV.lay);all.push(...ll);});
+  geoSegs((d.geo&&d.geo.trk)||[],d.geo&&d.geo.gap).forEach(s=>{const ll=s.map(p=>[p[1],p[2]]);if(!mapDark())Lf.polyline(ll,{color:'#fff',weight:8,opacity:.9,interactive:false}).addTo(MAPV.lay);Lf.polyline(ll,{color:cv('--accent','#1d5bd8'),weight:4,opacity:.95}).addTo(MAPV.lay);all.push(...ll);});
   /* 1km毎の地点：数字入りの丸（S＝スタート、G＝ゴール）。数字が多いときは5km毎に数字を入れる */
   const pin=(txt,fill)=>{const n=String(txt).length,r=txt===''?6:n>2?12:10,w=r*2+4;return Lf.divIcon({className:'',iconSize:[w,w],iconAnchor:[w/2,w/2],
     html:`<svg width="${w}" height="${w}" viewBox="0 0 ${w} ${w}" aria-hidden="true" style="filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))"><circle cx="${w/2}" cy="${w/2}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="2"/>${txt!==''?`<text x="${w/2}" y="${w/2+3.5}" text-anchor="middle" font-size="${n>2?9:10}" font-weight="700" font-family="system-ui,sans-serif" fill="#fff">${txt}</text>`:''}</svg>`});};
@@ -7061,13 +7062,13 @@ async function cmapOpen(w){const M=CMAP[w],E=cmapEls(w),g=cmapGeom(w);if(!g)retu
   if(M.map&&M.id!==g.id){try{M.map.remove();}catch(e){}M.map=null;}
   if(!M.map){M.map=Lf.map(E.box,{preferCanvas:true});try{M.map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');}catch(e){}
     const s=g.pts[0],jp=inJapan(s[0],s[1]);
-    (jp?Lf.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>'})
-       :Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'})).addTo(M.map);
+    (jp?Lf.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/'+(mapDark()?'std':'pale')+'/{z}/{x}/{y}.png',{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>'})
+       :Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:mapDark()?'':'tile-soft',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'})).addTo(M.map);
     M.lay=Lf.layerGroup().addTo(M.map);M.id=g.id;cmapDraw(w,g,true);}
   else{M.map.invalidateSize();cmapDraw(w,g,false);}}
 function cmapDraw(w,g,fit){const Lf=window.L,M=CMAP[w];if(!Lf||!M.map)return;M.lay.clearLayers();
   const cs=getComputedStyle(document.documentElement),cv=(n,f)=>cs.getPropertyValue(n).trim()||f,en=cmapEn();
-  const ll=g.pts.map(p=>[p[0],p[1]]);Lf.polyline(ll,{color:cv('--accent','#1d5bd8'),weight:5,opacity:.85}).addTo(M.lay);
+  const ll=g.pts.map(p=>[p[0],p[1]]);if(!mapDark())Lf.polyline(ll,{color:'#fff',weight:9,opacity:.9,interactive:false}).addTo(M.lay);Lf.polyline(ll,{color:cv('--accent','#1d5bd8'),weight:5,opacity:.95}).addTo(M.lay);
   /* コースの長さ（m）→ 表示の距離（km／マイル）。本番は大会の距離に合わせる */
   const sc=w==='race'?crsScale():1,uOf=m=>m*sc/1000/UK,mOf=u=>u*1000*UK/sc,unit=UK>1.5?(en?'mi':'マイル'):'km',total=uOf(g.len);
   const pin=(txt,fill)=>{const n=String(txt).length,r=n>2?12:10,ww=r*2+4;return Lf.divIcon({className:'',iconSize:[ww,ww],iconAnchor:[ww/2,ww/2],
@@ -7177,14 +7178,14 @@ function gpxCourseOf(d){const raw=crsFromRecord(d);if(raw.length<10)return null;
   return {nm,n:P.length,xml:`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Marathon BGM" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${x(nm)}</name><desc>GPSの記録から作ったおおよそのコース</desc></metadata>\n<trk><name>${x(nm)}</name><type>running</type>\n<trkseg>\n`+
     P.map(p=>`<trkpt lat="${p[0].toFixed(6)}" lon="${p[1].toFixed(6)}">${p[2]!=null?`<ele>${p[2].toFixed(1)}</ele>`:''}</trkpt>`).join('\n')+'\n</trkseg>\n</trk>\n</gpx>\n'};}
 $('#geoMkGpx').addEventListener('click',()=>{const msg=t=>{const m=$('#geoMapMsg');if(m)m.textContent=t;};const d=logData();if(!d)return;
-  if(geoOrig(d)){msg('この記録には元のGPXがあるため、作りません。');return;}
+  {const ok=gpxOk(d);if(!ok.ok){msg(ok.why||'この記録からは、GPXを作りません。');return;}}
   const g=gpxCourseOf(d);if(!g){msg('この記録には、コースを作れるだけのGPSの点がありません。');return;}
   const t=new Date(d.startAt||Date.now()),fn=`course-${t.getFullYear()}${String(t.getMonth()+1).padStart(2,'0')}${String(t.getDate()).padStart(2,'0')}-${(d.name||(kindOf(d)==='prac'?'training':'race')).replace(/[\\/:*?"<>|\s]+/g,'_')}.gpx`;
   window.__lastGpx=g.xml;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([g.xml],{type:'application/gpx+xml'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
   msg(`コースのGPX「${fn}」を作りました（${g.n}点）。GPSの記録から作ったおおよそのコースです。「大会」タブか「メニュー」タブの「GPXを選ぶ」で登録できます。`);});
-{const _g=geoRender;geoRender=function(d){const r=_g.apply(this,arguments);try{const b=$('#geoMkGpx');if(b)b.hidden=!d||!!geoOrig(d)||((d.geo&&d.geo.trk)||[]).length<10;}catch(e){}return r;};}
-try{const D=I18N.D;[['コースのGPXを作る','Make course GPX'],['この記録には元のGPXがあるため、作りません。','This run already has an original GPX, so none is made.'],
+{const _g=geoRender;geoRender=function(d){const r=_g.apply(this,arguments);try{gpxBtns(d);}catch(e){console.error(e);}return r;};}
+try{const D=I18N.D;[['GPSからGPXを作る','Make GPX from GPS'],['GPXの形＋GPSの高さで作る','GPX shape + GPS elevation'],['この記録には元のGPXがあるため、作りません。','This run already has an original GPX, so none is made.'],
  ['この記録には、コースを作れるだけのGPSの点がありません。','This run does not have enough GPS points to make a course.']].forEach(([j,e])=>D.set(j,[e,e,e,e]));}catch(e){}
 </script>
 <script>
@@ -7309,6 +7310,68 @@ function logProfSeg(d,a,b,fit,si){const Lf=window.L;if(!Lf||!MAPV.map||!MAPV.ope
 {const _md=mapDraw;mapDraw=function(d,fit){const r=_md.apply(this,arguments);try{const st=PST.log;if(st&&st.seg>0&&st.gid===d.id){const s=profSegs(logProfData(d).total,PINT.v,cmapEn())[st.seg];if(s)logProfSeg(d,s[0],s[1],!!fit,st.seg);}}catch(e){}return r;};}
 try{const D=I18N.D;[['区間の間隔','Section'],['高低差','Elevation'],['ペース','Pace'],['上ほど速い','faster is higher'],['GPSの高度・目安','GPS altitude, approx.'],
  ['オレンジの点線は全体の平均です。グラフをなぞると、地図がその地点へ動きます。','Dashed orange line: average for the whole run. Trace a graph to move the map.']].forEach(([j,e])=>D.set(j,[e,e,e,e]));}catch(e){}
+</script>
+<script>
+/* ===================== 2026-11-29a：完走後に、GPSの記録からGPXを作る =====================
+   ・出走前のGPXは加工しない。作るのは走り終えた記録から（GPSの記録があるときだけ）
+   ・本番：完走した記録だけ。途中でやめた記録（DNF）からは作らない。分かれた記録は「分かれた記録を1つにまとめる」でまとめてから
+   ・練習：屋外の練習で保存した記録（GPSあり）
+   ・作り方：①GPSから作る（いつでも）②GPXの形＋GPSの高さ（高さのないコースのGPXで走り、コースの9割以上を走った記録だけ）
+   ・GPX・TCXファイルから取り込んだ記録は対象外（元のファイルがあるため） */
+const sameDay=(a,b)=>{const x=new Date(a),y=new Date(b);return x.getFullYear()===y.getFullYear()&&x.getMonth()===y.getMonth()&&x.getDate()===y.getDate();};
+function recSplitPending(d){if(kindOf(d)!=='race')return false;const o=(raceLogs||[]).filter(x=>x!==d&&x.id!==d.id&&kindOf(x)==='race'&&sameDay(x.startAt,d.startAt)&&(x.log||[]).length);
+  return o.length>0&&(rlStat(d)!=='finish'||o.some(x=>rlStat(x)!=='finish'));}
+function gpxOk(d){if(!d)return {ok:false};if(d.live)return {ok:false,why:'走っている間は作れません。'};
+  if(d.gpx)return {ok:false,why:'この記録はファイルから取り込んだものなので、元のファイルをお使いください。'};
+  if(((d.geo&&d.geo.trk)||[]).length<10)return {ok:false,why:''};
+  if(kindOf(d)==='race'){if(recSplitPending(d))return {ok:false,why:'記録が分かれています。「分かれた記録を1つにまとめる」でまとめて完走になると、GPXを作れます。'};
+    if(rlStat(d)!=='finish')return {ok:false,why:'途中でやめた記録からは、GPXを作りません。'};}
+  return {ok:true};}
+/* 走ったときに使ったコース（この端末にデータがあるもの） */
+function recCourse(d){let id=d&&d.geo&&d.geo.crs&&d.geo.crs.id;
+  if(!id&&d&&kindOf(d)==='race'&&d.geo&&!('crs' in d.geo)&&RC.course&&(RC.name||'')&&(d.name||'')===RC.name)id=RC.course.id;
+  return id?crsGeom(id):null;}
+/* GPSの点をコースに重ね、コースに沿った位置ごとの高さを求める。cover＝コースのうち走った割合 */
+const RCH={};
+function recCourseElev(d,G){const key=d.id+'|'+G.id;if(RCH[key])return RCH[key];
+  const T=((d.geo&&d.geo.trk)||[]).filter(p=>isFinite(p[1])&&isFinite(p[2])&&!(p[1]===0&&p[2]===0));const L=G.len,M=[];let last=null,miss=0;
+  T.forEach(p=>{const from=last==null?0:Math.max(0,last-300),to=last==null?Math.min(L,3000+miss*50):Math.min(L,last+2000+miss*50);
+    const m=crsProject(G,p[1],p[2],from,to);if(m&&m.dist<=60){last=m.d;miss=0;if(p[3]!=null&&isFinite(p[3]))M.push([m.d,+p[3]]);}else miss++;});
+  const B=100,nb=Math.max(1,Math.ceil(L/B)),cov=new Uint8Array(nb);M.forEach(x=>{cov[Math.min(nb-1,Math.floor(x[0]/B))]=1;});
+  const cover=cov.reduce((s,v)=>s+v,0)/nb;
+  const S=50,n=Math.floor(L/S)+1,sum=new Float64Array(n),cnt=new Uint16Array(n);
+  M.forEach(x=>{const i=Math.round(x[0]/S);for(let k=Math.max(0,i-1);k<=Math.min(n-1,i+1);k++){sum[k]+=x[1];cnt[k]++;}});
+  let V=[];for(let i=0;i<n;i++)V.push(cnt[i]?sum[i]/cnt[i]:null);
+  const idx=V.map((v,i)=>v!=null?i:-1).filter(i=>i>=0);
+  if(idx.length<2){return RCH[key]={cover,v:null};}
+  V=V.map((v,i)=>{if(v!=null)return v;let a=-1,b=-1;for(const j of idx){if(j<i)a=j;else{b=j;break;}}if(a<0)return V[b];if(b<0)return V[a];return V[a]+(V[b]-V[a])*(i-a)/(b-a);});
+  const sm=V.map((v,i)=>{let s=0,c=0;for(let k=Math.max(0,i-2);k<=Math.min(V.length-1,i+2);k++){s+=V[k];c++;}return s/c;});
+  return RCH[key]={cover,v:sm,s:S};}
+function gpxShapeElevOf(d,G,E){const x=t=>String(t).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
+  const eAt=m=>{const i=m/E.s,a=Math.max(0,Math.min(E.v.length-1,Math.floor(i))),b=Math.min(E.v.length-1,a+1),t=Math.max(0,Math.min(1,i-a));return E.v[a]+(E.v[b]-E.v[a])*t;};
+  /* コースの点（形はそのまま）に、高さのため50m毎の点を足す */
+  const P=G.pts,C=G.cum,out=[];for(let i=0;i<P.length;i++){out.push([P[i][0],P[i][1],C[i]]);if(i<P.length-1){const seg=C[i+1]-C[i],k=Math.floor(seg/50);for(let j=1;j<=k;j++){const t=j*50/seg;if(t>=0.999)break;out.push([P[i][0]+(P[i+1][0]-P[i][0])*t,P[i][1]+(P[i+1][1]-P[i][1])*t,C[i]+seg*t]);}}}
+  const t=new Date(d.startAt||Date.now()),dt=`${t.getFullYear()}/${t.getMonth()+1}/${t.getDate()}`,nm=`${G.name||d.name||'コース'}（高さ：${dt}の記録から）`;
+  return {nm,n:out.length,xml:`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Marathon BGM" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${x(nm)}</name><desc>コースのGPXの形に、走ったときのGPSの高度（目安）を付けたもの</desc></metadata>\n<trk><name>${x(nm)}</name><type>running</type>\n<trkseg>\n`+
+    out.map(p=>`<trkpt lat="${p[0].toFixed(6)}" lon="${p[1].toFixed(6)}"><ele>${eAt(p[2]).toFixed(1)}</ele></trkpt>`).join('\n')+'\n</trkseg>\n</trk>\n</gpx>\n'};}
+function gpxBtns(d){const b1=$('#geoMkGpx'),b2=$('#geoMkGpx2'),nt=$('#geoMkNote');if(!b1)return;b1.hidden=true;if(b2)b2.hidden=true;if(nt){nt.hidden=true;nt.textContent='';}
+  if(!d)return;const ok=gpxOk(d);if(!ok.ok){if(ok.why&&nt&&((d.geo&&d.geo.trk)||[]).length>=10&&!d.gpx){nt.textContent=ok.why;nt.hidden=false;}return;}
+  b1.hidden=false;const G=recCourse(d);if(G&&!G.prof&&b2){const E=recCourseElev(d,G);if(E.v&&E.cover>=0.9)b2.hidden=false;
+    else if(nt){nt.textContent=E.v?`走ったのはコースの${Math.round(E.cover*100)}％のため、「GPXの形＋GPSの高さ」は作れません（9割以上が必要です）。`:'GPSの高度が記録されていないため、「GPXの形＋GPSの高さ」は作れません。';nt.hidden=false;}}}
+function gpxDl(fn,xml){window.__lastGpx=xml;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([xml],{type:'application/gpx+xml'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
+$('#geoMkGpx2').addEventListener('click',()=>{const msg=t=>{const m=$('#geoMapMsg');if(m)m.textContent=t;};const d=logData();if(!d)return;
+  const ok=gpxOk(d);if(!ok.ok){msg(ok.why||'');return;}const G=recCourse(d);if(!G){msg('走ったときのコースのデータが、この端末にありません。');return;}
+  if(G.prof){msg('このコースには、もう高さの情報があります。');return;}const E=recCourseElev(d,G);if(!E.v||E.cover<0.9){msg('コースの9割以上を走った記録が必要です。');return;}
+  const g=gpxShapeElevOf(d,G,E),t=new Date(d.startAt||Date.now());
+  const fn=`course-${t.getFullYear()}${String(t.getMonth()+1).padStart(2,'0')}${String(t.getDate()).padStart(2,'0')}-${(G.name||d.name||'course').replace(/[\\/:*?"<>|\s]+/g,'_')}-ele.gpx`;
+  gpxDl(fn,g.xml);msg(`GPX「${fn}」を作りました（コースの形に、走ったときのGPSの高度を付けました。高さは目安です）。${kindOf(d)==='race'?'「大会」':'「メニュー」'}タブの「GPXを選ぶ」で読み込み直すと、高低差のグラフが出ます。`);});
+try{const D=I18N.D;[['途中でやめた記録からは、GPXを作りません。','No GPX is made from a run you did not finish.'],
+ ['記録が分かれています。「分かれた記録を1つにまとめる」でまとめて完走になると、GPXを作れます。','This run is split. Merge it with "Merge a split record"; once it is a finish, a GPX can be made.'],
+ ['GPSの高度が記録されていないため、「GPXの形＋GPSの高さ」は作れません。','No GPS altitude was recorded, so "GPX shape + GPS elevation" cannot be made.']].forEach(([j,e])=>D.set(j,[e,e,e,e]));}catch(e){}
+</script>
+<script>
+/* 2026-11-29b：地図を淡くして、コースの線を目立たせる（明るい画面のとき）。日本は国土地理院の淡色地図、海外は色を薄める。線には白いふち */
+function mapDark(){try{const t=document.documentElement.getAttribute('data-theme');if(t==='dark')return true;if(t==='light')return false;return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);}catch(e){return false;}}
 </script>
 </body>
 </html>
