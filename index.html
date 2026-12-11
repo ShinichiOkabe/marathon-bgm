@@ -1599,9 +1599,17 @@ function UC(s,say){if(!MI||typeof s!=='string'||!s)return s;let o=s;
   return o;}
 </script>
 <script>
+/* 2026-12-12a：アプリに戻れなかったとき（アプリが古く、戻り口がない） */
+(function(){try{if(window.NATIVE_APP||new URLSearchParams(location.search).get('appfail')!=='1')return;history.replaceState(null,'',location.pathname);
+  const show=()=>{try{const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#fff;color:#111;font:17px/1.7 sans-serif;padding:36px 20px;box-sizing:border-box;overflow:auto';
+    d.innerHTML='<p style="font-weight:700;font-size:19px">アプリ（マラソンBGM）を開けませんでした</p><p>スマホに入っているアプリに、Dropboxから戻るための入口がまだありません。AndroidManifest.xml に追記したあとに作ったAPKを入れ直してから、アプリでもう一度「サインイン」を押してください。</p><p style="color:#555;font-size:15px">The app could not be opened. Install the APK built after editing AndroidManifest.xml, then press "Sign in" in the app again.</p><p><button style="margin-top:10px;padding:12px 20px;border-radius:10px;border:0;background:#1d4ed8;color:#fff;font-weight:700;font-size:16px">閉じる</button></p>';
+    d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d);}catch(e){}};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',show);else show();}catch(e){}})();
 /* 2026-12-12a：アプリ版のサインインの戻り（stateが「app.」で始まる）。このページはブラウザで開いているので、アプリへ渡す */
 (function(){try{if(window.NATIVE_APP)return;const q=new URLSearchParams(location.search),st=q.get('state')||'';if(st.indexOf('app.')!==0||!(q.get('code')||q.get('error')))return;
-  const to='io.github.shinichiokabe.marathonbgm://oauth?'+q.toString();window.__APP_OAUTH=to;
+  const PK='io.github.shinichiokabe.marathonbgm',fb=location.origin+location.pathname+'?appfail=1';
+  /* Androidのブラウザ（Chrome）は「intent:」の形のほうが確実にアプリを開ける。開けないときは fb（このページ）に戻り、理由を出す */
+  const to=/Android/i.test(navigator.userAgent)?'intent://oauth?'+q.toString()+'#Intent;scheme='+PK+';package='+PK+';S.browser_fallback_url='+encodeURIComponent(fb)+';end':PK+'://oauth?'+q.toString();window.__APP_OAUTH=to;
   const show=()=>{try{document.title='マラソンBGM';document.body.innerHTML='<div style="font:18px/1.7 sans-serif;padding:40px 20px;text-align:center;color:#111;background:#fff;min-height:100vh;box-sizing:border-box"><p>Dropboxのサインインができました。<br>アプリに戻ります。</p><p><a href="'+to+'" style="display:inline-block;margin-top:14px;padding:14px 22px;border-radius:12px;background:#1d4ed8;color:#fff;text-decoration:none;font-weight:700">マラソンBGM（アプリ）に戻る</a></p><p style="font-size:14px;color:#555">自動で戻らないときは、上のボタンを押してください。<br>Sign-in done. Tap the button to return to the app.</p></div>';}catch(e){}};
   history.replaceState(null,'',location.pathname);location.href=to;
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',show);else show();
