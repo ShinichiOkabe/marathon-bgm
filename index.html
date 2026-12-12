@@ -55,11 +55,27 @@ try{var TTS=plug('TextToSpeech');if(TTS){
   try{Object.defineProperty(window,'speechSynthesis',{value:S,configurable:true,writable:true});}catch(e){window.speechSynthesis=S;}
 }}catch(e){}
 })();</script>
+<script>/* ==== アプリ版（2026-12-12a）：裏に回ると、画面の中の時計（setTimeout・setInterval）がほとんど止まり、音声案内が前面に戻るまで待たされる。
+   音楽再生サービスが1秒ごとに送る合図（tick）で、時間の来た時計を代わりに動かす。ブラウザでは何もしない ==== */
+(function(){if(!window.NATIVE_APP)return;var oST=window.setTimeout,oCT=window.clearTimeout,oSI=window.setInterval,oCI=window.clearInterval,T={},n=0;
+  function run(e){try{e.f.apply(window,e.a);}catch(er){setTimeout(function(){throw er;},0);}}
+  window.setTimeout=function(f,ms){if(typeof f!=='function')return oST.apply(window,arguments);var a=[].slice.call(arguments,2),id=++n,d=Math.max(0,+ms||0);
+    var e={f:f,a:a,due:Date.now()+d,iv:0};e.h=oST(function(){if(T[id]){delete T[id];run(e);}},d);T[id]=e;return id;};
+  window.clearTimeout=function(id){var e=T[id];if(e){delete T[id];oCT(e.h);oCI(e.h);}else{try{oCT(id);}catch(x){}}};
+  window.setInterval=function(f,ms){if(typeof f!=='function')return oSI.apply(window,arguments);var a=[].slice.call(arguments,2),id=++n,d=Math.max(10,+ms||0);
+    var e={f:f,a:a,due:Date.now()+d,iv:d};e.h=oSI(function(){if(T[id]){e.due=Date.now()+d;run(e);}},d);T[id]=e;return id;};
+  window.clearInterval=window.clearTimeout;
+  /* 裏にいる間だけ、遅れている時計を動かす（前面ではふだんどおり） */
+  window.__pump=function(){if(!document.hidden)return;var now=Date.now(),ids=Object.keys(T),k=0;
+    for(var i=0;i<ids.length;i++){var id=ids[i],e=T[id];if(!e||e.due>now)continue;
+      if(e.iv){if(e.iv<200)continue;/* 細かい時計（30ミリ秒など）は裏では動かさない */e.due=now+e.iv;run(e);}else{delete T[id];oCT(e.h);run(e);}
+      if(++k>200)break;}};
+})();</script>
 <script>/* ==== アプリ版：アプリ版では、曲とドラムをスマホの「音楽再生サービス」（BgAudio）で鳴らす。ブラウザでは何もしない ==== */
 (function(){window.NA_HEAD='開始';var C=window.Capacitor;if(!window.NATIVE_APP||!C||(!C.registerPlugin&&!C.Plugins)){window.NA_HEAD='条件で中止 NATIVE='+window.NATIVE_APP+' rp='+!!(C&&C.registerPlugin);return;}
 try{if(C.isPluginAvailable&&!C.isPluginAvailable('BgAudio')){window.BA_MISSING=true;window.NA_HEAD='部品なしで中止';setTimeout(function(){try{natNote('音楽再生サービス（BgAudio）の部品が見つかりません。これまでどおりの鳴らし方で動きます');}catch(e){}},1500);return;}}catch(e){}
 var BA=null;try{if(C.Plugins&&C.Plugins.BgAudio)BA=C.Plugins.BgAudio;else if(C.registerPlugin)BA=C.registerPlugin('BgAudio');}catch(e){window.NA_ERR='registerPlugin: '+(e&&e.message||e);}if(!BA){try{BA=C.Plugins&&C.Plugins.BgAudio;}catch(e){}}if(!BA){window.NA_ERR=(window.NA_ERR||'')+'／Pluginsにもなし';return;}window.BA=BA;window.NA_HEAD='BA取得';
-var NLOG=window.NLOG=(function(){try{return JSON.parse(localStorage.getItem('cbgm-nlog')||'[]');}catch(e){return [];}})();NLOG.push('---- 起動 ----');window.nlog=function(m){try{var d=new Date();NLOG.push(d.toTimeString().slice(0,8)+(document.hidden?' [裏] ':' ')+m);if(NLOG.length>120)NLOG.shift();try{localStorage.setItem('cbgm-nlog',JSON.stringify(NLOG));}catch(e){}}catch(e){}};
+var NLOG=window.NLOG=[];NLOG.push('---- 起動 ----');window.nlog=function(m){try{var d=new Date();NLOG.push(d.toTimeString().slice(0,8)+(document.hidden?' [裏] ':' ')+m);if(NLOG.length>120)NLOG.shift();}catch(e){}};/* 公開版では保存しない（画面にも出さない） */try{localStorage.removeItem('cbgm-nlog');}catch(e){}
 function who(){try{var st=String(new Error().stack||'').split('\n').slice(3,6).map(function(l){var m=/at (\S+)/.exec(l);return m?m[1]:'';}).filter(Boolean);return st.join('<');}catch(e){return '';}}
 document.addEventListener('visibilitychange',function(){nlog(document.hidden?'裏に回った':'前面に戻った');});
 function q(p){try{return Promise.resolve(p);}catch(e){return Promise.reject(e);}}
@@ -70,8 +86,12 @@ function b64(blob){return new Promise(function(res,rej){var r=new FileReader();r
 async function keyOf(blob){var head=await blob.slice(0,262144).arrayBuffer(),h='';try{var d=await crypto.subtle.digest('SHA-1',head);h=Array.from(new Uint8Array(d)).slice(0,8).map(function(x){return x.toString(16).padStart(2,'0');}).join('');}catch(e){h=String(head.byteLength);}
   var t=(blob.type||'').split('/')[1]||'bin';t=t.replace(/[^a-z0-9]/gi,'').slice(0,5)||'bin';return 'a_'+h+'_'+blob.size+'.'+t;}
 async function writeBlob(name,blob){var CH=393216;for(var i=0,n=0;i<blob.size;i+=CH,n++){await call('write',{name:name,data:await b64(blob.slice(i,i+CH)),append:n>0});}}
-window.naPrepare=function(url){if(cache[url])return cache[url];cache[url]=(async function(){var blob=await (await fetch(url)).blob(),name=await keyOf(blob);
-  var ex=await call('exists',{name:name}).catch(function(){return{};});if(!(ex&&ex.exists&&ex.size===blob.size))await writeBlob(name,blob);return name;})();
+/* 2026-12-12a：曲の一覧にある曲は、そのファイルそのものと曲の番号（id）で名前を付ける（アドレスから読み直さないので取り違えない） */
+function songOf(url){try{return (typeof songs!=='undefined'&&Array.isArray(songs)?songs:[]).find(function(x){return x&&x.url===url&&x.file&&x.id!=null;})||null;}catch(e){return null;}}
+function extOf(b){var t=((b&&b.type)||'').split('/')[1]||'bin';return t.replace(/[^a-z0-9]/gi,'').slice(0,5)||'bin';}
+window.naPrepare=function(url){if(cache[url])return cache[url];cache[url]=(async function(){var so=songOf(url),blob,name;
+  if(so){blob=so.file;name='s_'+String(so.id).replace(/[^A-Za-z0-9]/g,'').slice(0,40)+'_'+blob.size+'.'+extOf(blob);}else{blob=await (await fetch(url)).blob();name=await keyOf(blob);}
+  var ex=await call('exists',{name:name}).catch(function(){return{};});if(!(ex&&ex.exists&&ex.size===blob.size))await writeBlob(name,blob);(window.naNames=window.naNames||{})[url]=name;return name;})();
   cache[url].catch(function(){delete cache[url];});return cache[url];};
 window.naPrepareBlob=async function(name,blob){var ex=await call('exists',{name:name}).catch(function(){return{};});if(!(ex&&ex.exists&&ex.size===blob.size))await writeBlob(name,blob);return name;};
 /* <audio> と同じ使い方ができる代わりの部品 */
@@ -94,18 +114,24 @@ Object.defineProperty(P,'duration',{get:function(){return this._dur;}});
 Object.defineProperty(P,'readyState',{get:function(){return this._name?4:0;}});
 Object.defineProperty(P,'currentTime',{get:function(){var t=this._paused?this._pos:this._pos+(Date.now()-this._at)/1000*this._rate;return isFinite(this._dur)?Math.min(t,this._dur):t;},
   set:function(t){this._pos=Math.max(0,+t||0);this._at=Date.now();this._ended=false;if(this._name)call('seek',{ms:Math.round(this._pos*1000)}).catch(function(){});}});
-Object.defineProperty(P,'playbackRate',{get:function(){return this._rate;},set:function(r){r=+r||1;if(!this._paused){this._pos=this.currentTime;this._at=Date.now();}this._rate=r;call('setSpeed',{speed:r}).catch(function(){});}});
+Object.defineProperty(P,'playbackRate',{get:function(){return this._rate;},set:function(r){r=+r||1;if(Math.abs(r-this._rate)<0.0005)return;if(!this._paused){this._pos=this.currentTime;this._at=Date.now();}this._rate=r;
+    /* 2026-12-12a：速さを細かく何度も変えると音が割れるので、0.5秒に1回までにまとめて送る */
+    var self=this,now=Date.now();clearTimeout(this._rt);var go=function(){self._rtAt=Date.now();if(Math.abs(self._rate-(self._rtSent||0))<0.002)return;self._rtSent=self._rate;call('setSpeed',{speed:self._rate}).catch(function(){});};
+    if(now-(this._rtAt||0)>=500)go();else this._rt=setTimeout(go,500-(now-(this._rtAt||0)));}});
 P._applyVol=function(){call('setVolume',{volume:this._muted?0:this._vol}).catch(function(){});};
 Object.defineProperty(P,'volume',{get:function(){return this._vol;},set:function(v){v=Math.max(0,Math.min(1,+v||0));if(v===this._vol)return;this._vol=v;this._applyVol();}});
 Object.defineProperty(P,'muted',{get:function(){return this._muted;},set:function(m){this._muted=!!m;this._applyVol();}});
 P.play=function(){var self=this;nlog('曲を再生（呼び出し元：'+who()+'）');if(!this._src)return Promise.reject(new Error('no src'));if(this._need||!this._loadP)this._load(this._src);
   return this._loadP.then(function(ok){if(!ok)throw new Error('load failed: '+(window.naLastErr||''));if(window.ND&&window.ND.on)window.ndStop(true);
-    return call('play',{speed:self._rate,volume:self._muted?0:self._vol});}).then(function(){self._at=Date.now();var was=self._paused;self._paused=false;self._ended=false;self._idle=0;if(was)self._emit('play');self._emit('playing');});};
+    self._rtSent=self._rate;self._rtAt=Date.now();return call('play',{speed:self._rate,volume:self._muted?0:self._vol});}).then(function(){self._at=Date.now();var was=self._paused;self._paused=false;self._ended=false;self._idle=0;if(was)self._emit('play');self._emit('playing');});};
 P.pause=function(){if(this._paused)return;nlog('曲を一時停止（呼び出し元：'+who()+'）');this._pos=this.currentTime;this._at=Date.now();this._paused=true;this._idle=Date.now();call('pause').catch(function(){});this._emit('pause');};
 window.NAudioCls=NAudioCls;
 /* ネイティブからの知らせ */
 try{BA.addListener('focus',function(d){nlog('音声フォーカス：'+(d&&d.state));});}catch(e){}
 try{BA.addListener('ended',function(){nlog('曲が終わった');var a=window.naMain;if(!a||(window.ND&&window.ND.on))return;a._pos=isFinite(a._dur)?a._dur:a._pos;a._at=Date.now();a._paused=true;a._ended=true;a._emit('timeupdate');a._emit('pause');a._emit('ended');});}catch(e){}
+try{BA.addListener('advanced',function(d){nlog('次の曲へ（スマホ側）');var a=window.naMain;if(!a||!d||!d.name)return;var url=null,nm=window.naNames||{};for(var k in nm){if(nm[k]===d.name){url=k;break;}}
+  ++a._tok;a._src=url||a._src;a._name=d.name;a._advName=d.name;a._loadP=Promise.resolve(true);a._need=false;a._dur=d.duration>0?d.duration/1000:NaN;a._pos=0;a._at=Date.now();a._paused=false;a._ended=false;a._idle=0;
+  a._emit('loadedmetadata');a._emit('advanced');a._emit('playing');});}catch(e){}
 try{BA.addListener('error',function(d){window.naLastErr='player error '+(d&&d.what);nlog('再生エラー '+(d&&d.what)+'/'+(d&&d.extra));var a=window.naMain;if(a)a._emit('error');});}catch(e){}
 })();</script>
 
@@ -1970,7 +1996,11 @@ function applyRate(ramp){const target=curRate();clearInterval(rampT);ramping=fal
 function nextIndex(from){const n=songs.length;if(!n)return 0;const seg=R.seg;
   if(MODE!=='practice'&&opt.shuffle){const c=songs.map((s,i)=>i).filter(i=>used(songs[i])&&i!==from);if(c.length)return c[Math.floor(Math.random()*c.length)];}
   const tests=[s=>eligible(s,seg)&&s.bpm,s=>eligible(s,seg),s=>used(s)&&s.bpm,s=>used(s),()=>true];
-  for(const ok of tests){for(let k=1;k<=n;k++){const i=(((from+k)%n)+n)%n;if(ok(songs[i]))return i;}}return 0;}
+  /* 2026-12-12a：今の曲は最後に回す（ほかに流せる曲があるのに同じ曲を繰り返さない）。BPMの分かる曲が1曲しかないときは、BPMにこだわらず順番に流す */
+  const cur=from>=0&&from<n,lim=cur?n-1:n;
+  for(let t=0;t<tests.length;t++){const ok=tests[t];if((t===0||t===2)&&songs.filter(ok).length<2)continue;
+    for(let k=1;k<=lim;k++){const i=(((from+k)%n)+n)%n;if(ok(songs[i]))return i;}}
+  return cur&&used(songs[from])?from:0;}
 function firstIndex(){return nextIndex(-1);}
 function stageChanged(){if(!R.running)return;const s=songs[R.song];
   if(s&&!eligible(s,R.seg)&&songs.some(x=>eligible(x,R.seg))){playSong(nextIndex(R.song));if(R.paused)audio.pause();}else applyRate(true);}
@@ -8717,10 +8747,10 @@ try{const D=I18N.D,set=(j,a)=>Map.prototype.set.call(D,j,a);
   {const _d=duck;duck=function(on){const r=_d.apply(this,arguments);try{ndTick();}catch(e){}return r;};}
   /* 走っていないのに止まったままの音楽再生サービスは30秒で終える（通知が残らないように） */
   function idleCheck(){try{const busy=R.running||RS.pre||RS.armed;const a=window.naMain;if(!busy&&a&&a._paused&&a._idle&&Date.now()-a._idle>30000&&a._name){a._idle=0;a._invalidate();BA.stop();}}catch(e){}}
-  let tk=0,lastPl=null,stall=0;function onTick(d){tk++;
+  let tk=0,lastPl=null,stall=0;function onTick(d){tk++;try{window.__pump&&window.__pump();}catch(e){}
     try{const pl=!!(d&&d.playing);if(pl!==lastPl){nlog('スマホ側の再生：'+(pl?'再生中':'停止')+'（フォーカス '+(d&&d.focus)+'・サービス '+(d&&d.service)+'）');lastPl=pl;}
       const a=window.naMain,want=ND.on||(a&&!a._paused&&!a._ended);
-      if(want&&d&&!pl&&d.duration>0&&(ND.on||d.position<d.duration-800)){if(++stall>=2){stall=0;nlog('止まっていたので再開します');BA.play({speed:ND.on?(ND.c||BASE)/BASE:(a?a._rate:1),volume:ND.on?ND.v:(a?(a._muted?0:a._vol):1)}).catch(e=>nlog('再開できない：'+(e&&e.message||e)));}}else stall=0;}catch(e){}try{const a=window.naMain;if(a&&!a._paused&&!ND.on&&d&&d.playing){a._pos=d.position/1000;a._at=Date.now();a._emit('timeupdate');}}catch(e){}
+      if(want&&d&&!pl&&d.duration>0&&(ND.on||(d.position>1000&&d.position<d.duration-3000))){if(++stall>=2){stall=0;nlog('止まっていたので再開します');BA.play({speed:ND.on?(ND.c||BASE)/BASE:(a?a._rate:1),volume:ND.on?ND.v:(a?(a._muted?0:a._vol):1)}).catch(e=>nlog('再開できない：'+(e&&e.message||e)));}}else stall=0;}catch(e){}try{const a=window.naMain;if(a&&!a._paused&&!ND.on&&d&&d.playing){a._pos=d.position/1000;a._at=Date.now();a._emit('timeupdate');}}catch(e){}
     try{if(!(window.naMain&&!naMain._paused&&!ND.on))tick();}catch(e){}ndTick();idleCheck();
     try{if(typeof pill==='function'){}}catch(e){}}
   try{BA.addListener('tick',onTick);BA.startTicker({ms:1000});}catch(e){}
@@ -8853,6 +8883,24 @@ window.gbShow=gbShow;window.gbHide=gbHide;
 try{const _u=goalUndo;goalUndo=function(){const r=_u.apply(this,arguments);try{if(R.running)gbHide();}catch(e){}return r;};}catch(e){}
 
 }catch(e){window.IB_ERR=e&&e.message;}})();
+</script>
+<script>
+/* ==== アプリ版（2026-12-12a）：次に流す曲を、先にスマホ側（音楽再生サービス）へ渡しておく。
+   裏で画面の処理が止まっていても、曲が終わればスマホ側が続けて次の曲を流す。前面に戻ると画面の曲名も合わせる ==== */
+(function(){if(!window.NATIVE_APP||!window.BA)return;try{const BA=window.BA;const nameOf=s=>s&&s.url&&(window.naNames||{})[s.url];let busy=false,lastIn='';
+  function live(){return ((R.running&&!R.paused)||(MODE==='race'&&RS.pre&&!R.running))&&!(window.ND&&ND.on)&&songs.length>0;}
+  /* 使う曲を、順に先にスマホ側へ写しておく（2回目からは写さない） */
+  async function prefetch(){if(busy)return;busy=true;try{for(const s of songs.filter(used)){if(nameOf(s))continue;if(!live())break;try{await naPrepare(s.url);}catch(e){}}}finally{busy=false;}refresh(true);}
+  function refresh(force){try{const inKey=[live(),R.song,R.seg,songs.length,!!opt.shuffle,Object.keys(window.naNames||{}).length].join('|');if(!force&&inKey===lastIn)return;lastIn=inKey;
+    const names=[];if(live()){let i=R.song;for(let k=0;k<12;k++){i=nextIndex(i);const nm=nameOf(songs[i]);if(!nm)break;names.push(nm);}}
+    if(typeof BA.setQueue!=='function'){if(!refresh.warned){refresh.warned=1;nlog('次の曲の受け渡しができません（BgAudioPlugin.java が古い）');}return;}
+    Promise.resolve(BA.setQueue({names})).then(r=>{let nx='';try{let i=R.song;const a=[];for(let k=0;k<2;k++){i=nextIndex(i);a.push((i+1)+'曲目');}nx='（次は '+a.join('→')+'、BPMの分かる曲 '+songs.filter(x=>used(x)&&x.bpm).length+'/'+songs.filter(used).length+'）';}catch(e){}nlog('次の曲の順番を渡した：'+names.length+'曲'+nx+(names[0]?'／次のファイル '+names[0]:''));}).catch(e=>nlog('次の曲の順番を渡せない：'+(e&&e.message||e)));}catch(e){}}
+  /* スマホ側が次の曲に進んだ：画面の曲名と速さを合わせる */
+  audio.addEventListener('advanced',()=>{try{/* 曲のファイル名から、今の曲の一覧の何曲目かを探す（同じ曲の古いアドレスが残っていても取り違えない） */
+    let i=songs.findIndex(s=>nameOf(s)===audio._advName);if(i<0)i=songs.findIndex(s=>s.url===audio.src);if(i>=0){R.song=i;audio._src=songs[i].url;}nlog('今の曲：'+(i+1)+'曲目（'+((songs[i]||{}).name||'?')+'）／ファイル '+audio._advName);lastSrcAt=Date.now();renderSongs();renderRun();applyRate(false);}catch(e){}refresh(true);});
+  audio.addEventListener('playing',()=>{refresh(true);if(!busy)prefetch();});
+  setInterval(()=>refresh(false),3000);
+}catch(e){}})();
 </script>
 </body>
 </html>
