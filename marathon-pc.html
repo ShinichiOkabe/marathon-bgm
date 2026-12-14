@@ -274,6 +274,8 @@ td.nxt{font-size:12px;color:var(--acc);white-space:nowrap}.ok{color:var(--ok);fo
 .app.rc .sync{font-size:0;justify-content:center;margin-top:auto}
 
 .setbar .bgmst{color:#9be7b0;font-size:12px}.setbar .bgmst.up{color:#ffb38a}
+
+.setbar .drbox{display:inline-flex;align-items:center;gap:6px;margin-left:6px;padding-left:10px;border-left:1px solid rgba(255,255,255,.25)}.setbar .drst{font-size:12px;font-weight:600}.setbar .drst.up{color:#ffb38a}.setbar .drst.ok{color:#9be7b0}.setbar .drbox .btn[disabled]{opacity:.4;cursor:default}
 svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;font-size:12px;fill:var(--mute)}
 </style>
 </head>
@@ -482,7 +484,7 @@ function strategy(p){let co=p.courseId?course(p.courseId):null;{const Dn=num(p.d
 const clock=(start,sec)=>{const s=tsec(start||'');if(s==null)return '';const v=(s*60+sec)%86400;return Math.floor(v/3600)+':'+pad(Math.floor(v%3600/60))};
 /* ---------- render shell ---------- */
 const obs=[];
-function render(){_render();fixTimes()}function _render(){obs.forEach(o=>o.disconnect());obs.length=0;
+function render(){if(UI.v!=='strat'&&DR&&!drDirty()){DR=null;drSave()}_render();fixTimes()}function _render(){obs.forEach(o=>o.disconnect());obs.length=0;
   document.querySelectorAll('.nav').forEach(b=>b.setAttribute('aria-current',b.dataset.v===UI.v));
   if(UI.v==='list')UI.v='money';({race:renderRace,money:renderMoney,strat:renderStrat,prac:renderPrac,rec:renderRec})[UI.v]();{const vp=$('.vizpin.on');document.documentElement.style.setProperty('--pinh',(vp?vp.offsetHeight+8:0)+'px')}try{localStorage.setItem('marathonBoardUI',JSON.stringify({v:UI.v,plan:UI.plan}))}catch(e){}}
 function draw(el,fn){if(!el)return;const f=()=>fn(el.clientWidth,el.clientHeight);const o=new ResizeObserver(f);o.observe(el);obs.push(o)}
@@ -584,7 +586,7 @@ const pinBtn=()=>`<button class="btn tg sm" data-act="pin" aria-pressed="${UI.pi
 /* ---------- 2. race strategy: race + pace settings + course stay on top ---------- */
 function renderStrat(){const {plans,p}=curPlan();
   if(!p){$('#main').innerHTML=`<div class="bar"><h2>本番レース戦略</h2>${allBtn()}</div>`+emptyBox('これからの大会がありません','「大会一覧」や「本番レース情報」で大会を追加すると、ここでペース戦略を立てられます。');return}
-  {const q0=get('plans',p.id);if(q0&&tsec(q0.goal)&&!(q0.stages||[]).some(q=>tsec(q.pace)>0)){recalcStages(q0);put('plans',p.id,q0);Object.assign(p,q0)}}const st=strategy(p),co=st.co,r=R(p.id),d=daysTo(p.date);const half=st.segs.filter(s=>s.b<=st.D/2+1).reduce((a,s)=>a+s.t,0);
+  {const q0=get('plans',p.id);if(q0&&tsec(q0.goal)&&!(q0.stages||[]).some(q=>tsec(q.pace)>0)){recalcStages(q0);put('plans',p.id,q0);Object.assign(p,q0)}}drBegin(p.id);const st=strategy(p),co=st.co,r=R(p.id),d=daysTo(p.date);const half=st.segs.filter(s=>s.b<=st.D/2+1).reduce((a,s)=>a+s.t,0);
   const sel=`<select id="planSel" class="bigsel">${plans.map(x=>`<option value="${esc(x.id)}" ${x.id===p.id?'selected':''}>${esc(x.name||'(無題)')}（${esc(fd(x.date)||'日付未定')}）</option>`).join('')}</select>`;
   const head=`<div class="tophead"><div class="nm"><span class="note">本番レース戦略</span>${sel}<span class="note">${esc(fd(p.date))}（${dow(p.date)}） ${esc(p.start?'スタート '+p.start:'スタート時刻未入力')} ・ 制限 ${esc(p.limit||'-')} ${badge(r)}</span></div>
     <div class="kv"><span>本番まで</span><b class="acc">${d==null?'-':d>=0?d+'日':'終了'}</b></div><div class="kv"><span>予想タイム</span><b id="hGoal">${hms(st.goal)}</b></div><div class="kv"><span>平均ペース</span><b id="hAvg">${ms(st.avg)}/km</b></div><div class="kv"><span>前半 / 後半</span><b id="hHalf">${hms(half)} / ${hms(st.goal-half)}</b></div><div class="kv"><span>関門の最小余裕</span><b id="hGate">-</b></div>
@@ -593,7 +595,7 @@ function renderStrat(){const {plans,p}=curPlan();
     <label>目標タイム<input id="p_goal" data-f="goal" value="${esc(p.goal||'')}" placeholder="3:30:00" style="width:100px"></label>
     <label title="プラス＝後半を速く（ネガティブスプリット）、マイナス＝後半を遅く、0＝イーブン。ペース空欄のステージに使います">前後半のペース差<input id="p_neg" data-f="neg" type="number" step="0.5" value="${esc(p.neg??1)}" style="width:70px">%</label>
     <label title="混雑するスタート直後の1kmを何秒遅く見積もるか">1km目の余裕<input id="p_first" data-f="first" type="number" value="${esc(p.first??5)}" style="width:64px">秒</label>
-    <span class="note" id="stWarn2"></span><span class="note bgmst" id="bgmSt"></span><button class="btn sm" data-act="resetManual" title="目標タイム・前後半のペース差・1km目の余裕から、全ステージのペースを計算し直します">目標タイムから再計算</button><span class="tbtns" style="margin-left:auto">${allBtn().replace('btn tg','btn tg sm').replace('過去・落選の大会も表示','過去も表示')}${pinBtn()}<button class="btn sm" data-act="gpx">GPX読込</button><button class="btn sm" data-act="csvSplit">スプリットCSV</button></span></div>`;
+    <span class="note" id="stWarn2"></span><button class="btn sm" data-act="resetManual" title="目標タイム・前後半のペース差・1km目の余裕から、全ステージのペースを計算し直します">目標タイムから再計算</button><span class="drbox"><span id="drSt" class="drst"></span><button class="btn sm pri" data-act="drApply" disabled>戦略を反映する</button><button class="btn sm" data-act="drRevert" disabled>戻す</button></span><span class="tbtns" style="margin-left:auto">${allBtn().replace('btn tg','btn tg sm').replace('過去・落選の大会も表示','過去も表示')}${pinBtn()}<button class="btn sm" data-act="gpx">GPX読込</button><button class="btn sm" data-act="csvSplit">スプリットCSV</button></span></div>`;
   let h=pinWrap(head+setbar+'<div id="reBanner" class="rebanner" hidden></div>');
   const pin=UI.pin!==false?' pin':'';
   h+=`<div class="sgrid${pin}"><div class="panel smap"><div class="ph"><h3>コース${co?' ・ '+esc(co.name):''}</h3></div><div class="secbar" id="secBar"></div><div class="fig" id="map"></div></div><div class="sright">
@@ -809,7 +811,7 @@ function raceDyn(){const p=planOf(UI.plan);if(!p)return;const st=strategy(p);con
     const kmN=0;const kh=$('#kmHead');if(kh)kh.innerHTML=kmN?`<span class="note">手入力 ${kmN}か所 ・ 予想 ${hms(st.goal)}（目標${st.goal-st.target>=0?'+':'−'}${ms(Math.abs(st.goal-st.target))}）</span><button class="btn sm" data-act="kmReset">1kmの手入力を消す</button>`:'<span class="note">ステージのペースから計算</span>';
     const kmSc=$('#splitKm').scrollTop;
     $('#splitKm').innerHTML=`<table><thead><tr><th>km</th><th class="n">勾配</th><th class="n">標高</th><th class="n">1kmのペース</th><th class="n">通過</th><th class="n">時刻</th><th>ステージ</th><th>関門</th></tr></thead><tbody>${st.segs.map((s,i)=>{const sgn=st.stg.find(q=>q.from*1000<=s.a+1&&q.from*1000>s.a-999);const cps=GC.filter(g=>g.d>s.a&&g.d<=s.b).map(g=>(g.name||'関門')+' '+(g.close||'')+' '+marTxt(g.mar)).join(' / ');return `<tr class="${st.stg.some(q=>q.to*1000>s.a&&q.to*1000<=s.b+1)?'five':''}"><td>${(s.b/1000).toFixed(s.b%1000?3:0)}</td><td class="n ${s.gr>0.3?'up':s.gr<-0.3?'dn':''}">${co?(s.gr>0?'+':'')+s.gr.toFixed(1)+'%':'-'}</td><td class="n">${co?Math.round(s.e1)+'m':'-'}</td><td class="n"><b>${ms(s.pace)}</b></td><td class="n">${hms(s.cum)}</td><td class="n">${esc(clock(p.start,s.cum))}</td><td>${sgn?esc(sgn.name||sgn.to.toFixed(1)+'kmまで'):''}</td><td>${esc(cps)}</td></tr>`}).join('')}</tbody></table>`;$('#splitKm').scrollTop=kmSc}
-  {const bn=$('#reBanner');if(bn){const man=0;const g=tsec(p.goal);const cg=num(p.calcGoal);bn.innerHTML=man&&g&&cg&&Math.abs(g-cg)>=1?`<span>目標タイムが ${hms(cg)} → ${hms(g)} に変わりました。手入力したペースはそのままです。</span><button class="btn sm pri" data-act="rescale">手入力のペースも比例して再計算</button><button class="btn sm" data-act="resetManual">手入力を消して目標タイムから再計算</button>`:'';bn.hidden=!bn.innerHTML}}
+  {const bn=$('#reBanner');if(bn){const man=0;const g=tsec(p.goal);const cg=num(p.calcGoal);bn.innerHTML=man&&g&&cg&&Math.abs(g-cg)>=1?`<span>目標タイムが ${hms(cg)} → ${hms(g)} に変わりました。手入力したペースはそのままです。</span><button class="btn sm pri" data-act="rescale">手入力のペースも比例して再計算</button><button class="btn sm" data-act="resetManual">手入力を消して目標タイムから再計算</button><span class="drbox"><span id="drSt" class="drst"></span><button class="btn sm pri" data-act="drApply" disabled>戦略を反映する</button><button class="btn sm" data-act="drRevert" disabled>戻す</button></span>`:'';bn.hidden=!bn.innerHTML}}
   obs.forEach(o=>o.disconnect());obs.length=0;
   if(!$('#map'))return;
   const Dk=st.D/1000;const stg=st.stg;const ZL=UI.zl||5;
@@ -995,7 +997,7 @@ function act(a){const p=UI.plan&&get('plans',UI.plan);
   if(a==='delCourse'){confirmDo('このコース（GPX）を削除しますか？使っている他の大会からも外れます。',()=>{const cid=p.courseId;del('courses',cid);Object.keys(S.strat).forEach(id=>{const o=get('strat',id);if(o.courseId===cid){o.courseId='';put('strat',id,o)}});render()});return}
   if(a==='kmReset'){p.kmp={};put('plans',UI.plan,p);raceDyn();toast('1kmの手入力を消しました');return}
   if(a==='rescale'){const g=tsec(p.goal),cg=num(p.calcGoal);if(!(g>0&&cg>0))return;const r=g/cg;Object.keys(p.kmp||{}).forEach(k=>p.kmp[k]=scaleP(p.kmp[k],r));p.calcGoal=g;put('plans',UI.plan,p);render();toast('手入力のペースを '+(r>1?'+':'')+((r-1)*100).toFixed(1)+'% で計算し直しました');return}
-  if(a==='resetManual'){confirmDo('目標タイム・前後半のペース差・1km目の余裕から、全ステージのペースを計算し直しますか？（ステージの区切りと名前は残ります）',()=>{const q=get('plans',UI.plan);q.kmp={};recalcStages(q);put('plans',UI.plan,q);render();toast('目標タイムから計算し直しました')});return}
+  if(a==='drApply'){drApply();return}if(a==='drRevert'){drRevert();return}if(a==='resetManual'){(()=>{const q=get('plans',UI.plan);q.kmp={};recalcStages(q);put('plans',UI.plan,q);render();toast('目標タイムから計算し直しました（「戦略を反映する」で確定）')})();return}
   if(a==='addStage'){const D=strategy(p).D/1000;p.stages=stagesOf(p,D*1000).map(({k,def,...r})=>r);const last=p.stages.length>1?num(p.stages[p.stages.length-2].to):0;const nt=+Math.min(D-0.1,last+5).toFixed(1);p.stages.push({to:nt,name:'',pace:''});p.stages.sort((a,b)=>num(a.to)-num(b.to));put('plans',UI.plan,p);render();return}
   if(a==='pin'){UI.pin=UI.pin===false;try{localStorage.setItem('marathonBoardPin',UI.pin?'1':'0')}catch(e){}render();return}
   if(a==='addGate'){p.gates=gatesOf(p).map(g=>({...g}));const last=p.gates.length?num(p.gates[p.gates.length-1].km):0;p.gates.push({km:+Math.min(strategy(p).D/1000-0.1,last+10).toFixed(1),close:''});put('plans',UI.plan,p);render();return}
@@ -1113,10 +1115,10 @@ async function dbxPut(path,text,rev){const mode=rev&&rev[0]==='h'?{'.tag':'overw
 let applying=false,busy=false,again=false;
 const KC=['races','travel','trainm'],PC=['strat','courses','practices'];
 const fileOf=(c,id)=>KC.includes(c)||(c==='kv'&&id!=='pcset')?'k':PC.includes(c)||(c==='kv'&&id==='pcset')?'p':null;
-function markDirty(c,id){if(applying)return;const f=fileOf(c,String(id));if(!f)return;SY.dirty[f]=true;sySave();if(dbxOn()){dbxState('保存待ち…');clearTimeout(markDirty['t'+f]);markDirty['t'+f]=setTimeout(()=>push(f),1500)}else dbxState()}
-function kanriObj(){const o=JSON.parse(exportJson());delete o.pc;delete o.exported;delete o.source;o.saved=new Date().toISOString();return o}
+function markDirty(c,id){if(applying)return;if(drHold(c,id))return;const f=fileOf(c,String(id));if(!f)return;SY.dirty[f]=true;sySave();if(dbxOn()){dbxState('保存待ち…');clearTimeout(markDirty['t'+f]);markDirty['t'+f]=setTimeout(()=>push(f),1500)}else dbxState()}
+function kanriObj(){const o=JSON.parse(exportJson());try{drKanri(o)}catch(e){}delete o.pc;delete o.exported;delete o.source;o.saved=new Date().toISOString();return o}
 const stripAll=m=>Object.fromEntries(Object.entries(m||{}).map(([k,v])=>[k,strip(v)]));
-function pcObj(){return {app:'marathon-board-pc',v:1,saved:new Date().toISOString(),strat:stripAll(S.strat),courses:stripAll(S.courses),practices:stripAll(S.practices),pcset:S.kv.pcset?strip(S.kv.pcset):{}}}
+function pcObj(){return {app:'marathon-board-pc',v:1,saved:new Date().toISOString(),strat:stripAll(drCommitted(S.strat)),courses:stripAll(S.courses),practices:stripAll(S.practices),pcset:S.kv.pcset?strip(S.kv.pcset):{}}}
 function applyKanri(o){applying=true;try{S.races={};(o.races||[]).forEach(r=>{if(r&&r.id!=null)S.races[String(r.id)]={...r}});
   S.travel={};(o.travel||[]).forEach((t,i)=>{const {id,...x}=t;S.travel['t'+(id??i+1)]=x});
   S.trainm={};(o.train||[]).forEach((t,i)=>{const {id,...x}=t;x._k='k'+(id??i+1);const ym=trainYm(x);(S.trainm[ym]=S.trainm[ym]||{items:[]}).items.push(x)});
@@ -1129,13 +1131,12 @@ function pick3(f){return new Promise(res=>{modal(`<h3>どちらのデータを�
   const done=v=>{closeModal();res(v)};$('#p3n').onclick=()=>done(null);$('#p3l').onclick=()=>done('local');$('#p3r').onclick=()=>done('remote');$('#modalRoot .modal').onclick=e=>{if(e.target.classList.contains('modal'))done(null)}})}
 /* スマートフォンのマラソンBGMが読む本番レース戦略（kanri/bgm-strat.json）：大会名・日付で照合し、目標タイムとステージ（終わりのkm・時速）を渡す */
 const BF='/kanri/bgm-strat.json';let bgmSent=false;
-function bgmObj(){const races=[];Object.keys(S.strat).forEach(id=>{const r=R(id),p=planOf(id);if(!r||!p||!r.d)return;const st=strategy(p);if(!st.stg.length)return;
+function bgmObj(){const races=[];Object.keys(S.strat).forEach(id=>{const r=R(id),p=drPlan(id);if(!r||!p||!r.d)return;const st=strategy(p);if(!st.stg.length)return;
     const rows=st.stg.map((q,i,a)=>{const ps=tsec(q.pace)>0?tsec(q.pace):q.avgPace;return {to:i===a.length-1?null:+q.to.toFixed(3),spd:3600/ps,pace:ms(ps),name:q.name||''}}).filter(x=>x.spd>=3&&x.spd<=30);
-    if(!rows.length)return;races.push({id:String(id),name:r.name||'',date:r.d,start:r.start||'',km:+(st.D/1000).toFixed(3),goal:Math.round(tsec(p.goal)||0),predict:Math.round(st.goal),strat:rows,updated:+(S.strat[String(id)]||{}).updated||0})});
+    if(!rows.length)return;races.push({id:String(id),name:r.name||'',date:r.d,start:r.start||'',km:+(st.D/1000).toFixed(3),goal:Math.round(tsec(p.goal)||0),predict:Math.round(st.goal),strat:rows,updated:+(drCommitted(S.strat)[String(id)]||{}).updated||0})});
   return {app:'marathon-board-pc',v:1,saved:new Date().toISOString(),races}}
 let bgmAt=0,bgmErr=false;
-function bgmStUpd(){const el=document.getElementById('bgmSt');if(!el)return;if(!dbxOn()){el.textContent='スマートフォンへ送るには Dropbox につなぎます';el.className='note';return}
-  const d=bgmAt?new Date(bgmAt):null;el.textContent=bgmErr?'スマートフォンへ送れませんでした':SY.dirty.p?'スマートフォンへ送信中…':d?'スマートフォンへ送信済み '+pad(d.getHours())+':'+pad(d.getMinutes()):'';el.className='note bgmst'+(bgmErr?' up':'')}
+function bgmStUpd(){try{drUpd()}catch(e){}}
 async function putBgm(){bgmSent=true;const was=bgmAt;try{await dbxPut(BF,JSON.stringify(bgmObj()),'h');bgmAt=Date.now();bgmErr=false;if(was&&UI.v==='strat')toast('戦略をスマートフォン（マラソンBGM）へ送りました')}catch(e){bgmSent=false;bgmErr=true}bgmStUpd()}
 async function up(f,rev){const r=await dbxPut(f==='k'?KF:PF,JSON.stringify(f==='k'?kanriObj():pcObj()),rev);if(r&&r.conflict)throw 'conflict';SY.rev[f]=r.rev;SY.dirty[f]=false;sySave();if(f==='p')putBgm()}
 async function pull(){if(!dbxOn()||busy)return;busy=true;dbxState('同期中…');let changed=false;
@@ -1215,7 +1216,7 @@ function recalcStages(p){const st0=strategy(p),D=st0.D,Dk=+(D/1000).toFixed(3);l
   const st=strategy({...p,stages:a.map(q=>({...q,pace:''})),kmp:{}});a.forEach(q=>{const m=st.stg.find(x=>Math.abs(x.to-Math.min(num(q.to),Dk))<1e-6);q.pace=m?ms(m.avgPace):'';delete q.adj});
   {const T=tsec(p.goal)||st.target;for(let it=0;it<60;it++){const s2=strategy({...p,stages:a,kmp:{}});const df=s2.goal-T;const L=s2.stg.map(x=>({q:a.find(y=>Math.abs(Math.min(num(y.to),Dk)-x.to)<1e-6),l:x.to-x.from})).filter(x=>x.q&&tsec(x.q.pace)>0&&x.l<=2*Math.abs(df)+1e-9).sort((x,y)=>y.l-x.l);if(Math.abs(df)<0.5||!L.length)break;const q=L[0].q;q.pace=ms(tsec(q.pace)-Math.sign(df))}}
   p.stages=a;if(!Object.keys(p.kmp||{}).length)p.calcGoal=tsec(p.goal)||st.target;return p}
-document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.st!=null&&t.dataset.k==='pace'&&!t.value.trim()){setTimeout(render,0);return}if(!t||!PSET[t.id])return;askPset(t);return;const p=get('plans',UI.plan);if(!p||!tsec(p.goal)&&t.id==='p_goal')return;recalcStages(p);put('plans',UI.plan,p);render();toast('目標タイムから各ステージのペースを計算しました')});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.st!=null&&t.dataset.k==='pace'&&!t.value.trim()){setTimeout(render,0);return}if(!t||!PSET[t.id])return;return;const p=get('plans',UI.plan);if(!p||!tsec(p.goal)&&t.id==='p_goal')return;recalcStages(p);put('plans',UI.plan,p);render();toast('目標タイムから各ステージのペースを計算しました')});
 const PSET={p_goal:['goal','目標タイム'],p_neg:['neg','前後半のペース差'],p_first:['first','1km目の余裕']};const PSOLD={};
 document.addEventListener('focusin',e=>{const t=e.target;if(!t||!PSET[t.id])return;const p=get('plans',UI.plan);if(p)PSOLD[t.id]={plan:UI.plan,v:p[PSET[t.id][0]]}});
 function askPset(t){const o=PSOLD[t.id];if(!o||o.plan!==UI.plan)return;const [k,lb]=PSET[t.id];const p=get('plans',UI.plan);if(!p)return;const nv=p[k];
@@ -1226,23 +1227,39 @@ function askPset(t){const o=PSOLD[t.id];if(!o||o.plan!==UI.plan)return;const [k,
   $('#psY').onclick=()=>{done=true;closeModal();const q=get('plans',UI.plan);recalcStages(q);put('plans',UI.plan,q);delete PSOLD[t.id];render();toast(lb+'を変えて、全ステージのペースを計算し直しました')};
   $('#psN').onclick=()=>{closeModal();revert()};
   $('#modalRoot .modal').onclick=e=>{if(e.target.classList.contains('modal')){closeModal();revert()}}}
-/* ステージを変えたら、変更するかを確認する。変更しないときは元に戻す */
-const STOLD={};const stSnap=()=>{const q=get('plans',UI.plan);return {plan:UI.plan,has:!!(q&&q.stages),stages:q&&q.stages?JSON.parse(JSON.stringify(q.stages)):null,tot:strategy(planOf(UI.plan)).goal}};
-function askStage(sn,desc){if(!sn||sn.plan!==UI.plan)return;const p=planOf(UI.plan);if(!p)return;const st=strategy(p);const q=get('plans',UI.plan);if(JSON.stringify(q.stages||null)===JSON.stringify(sn.stages))return;
-  const df=Math.round(st.goal-st.target);let done=false;
-  const revert=()=>{if(done)return;done=true;closeModal();const r=get('plans',UI.plan);if(sn.has)r.stages=sn.stages;else delete r.stages;put('plans',UI.plan,r);render();toast('元に戻しました')};
-  modal(`<h3>${esc(desc)}</h3><p>合計（予想タイム） ${hms(sn.tot)} → <b>${hms(st.goal)}</b>（目標${Math.abs(df)<1?'どおり':(df>0?'より +':'より −')+ms(Math.abs(df))}）</p><p>この変更を戦略に反映しますか？</p><div class="bar"><button class="btn pri" id="sgY">変更する</button><button class="btn" id="sgN">変更しない（元に戻す）</button></div>`);
-  $('#sgY').onclick=()=>{done=true;closeModal();toast('変更しました')};$('#sgN').onclick=revert;
-  $('#modalRoot .modal').onclick=e=>{if(e.target.classList.contains('modal'))revert()}}
-document.addEventListener('focusin',e=>{const t=e.target;if(!t||t.dataset.st==null||!['pace','to'].includes(t.dataset.k))return;if(!planOf(UI.plan))return;STOLD.k=t.dataset.st+':'+t.dataset.k;STOLD.v=t.value;STOLD.sn=stSnap()});
-document.addEventListener('change',e=>{const t=e.target;if(!t||t.dataset.st==null||!['pace','to'].includes(t.dataset.k))return;if(STOLD.k!==t.dataset.st+':'+t.dataset.k)return;const ov=STOLD.v,sn=STOLD.sn;STOLD.k=null;
-  setTimeout(()=>{const q=(get('plans',UI.plan).stages||[])[+t.dataset.st]||{};const nv=t.dataset.k==='pace'?(q.pace||''):String(q.to??'');if(String(nv)===String(ov))return;
-    const nm=q.name||num(q.to).toFixed(1)+'kmまでのステージ';askStage(sn,`${nm}の${t.dataset.k==='pace'?'1kmのペース':'終わりのkm'}を ${ov||'（空欄）'} → ${nv} に変えます`)},60)});
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-delst],[data-preset],[data-act=addStage]');if(!b||!planOf(UI.plan))return;const sn=stSnap();const d=b.dataset;
-  const desc=d.delst!=null?`ステージ「${(()=>{const r=(get('plans',UI.plan).stages||[])[+d.delst];return r?(r.name||num(r.to).toFixed(1)+'kmまで'):''})()}」を削除します`:d.preset?`ステージを「${d.preset}」のひな形に変えます`:'ステージを追加します';
-  setTimeout(()=>askStage(sn,desc),80)},true);
-document.addEventListener('mousedown',e=>{if(!e.target.closest||!e.target.closest('#prof')||!planOf(UI.plan))return;const sn=stSnap();const up=()=>{window.removeEventListener('mouseup',up);setTimeout(()=>askStage(sn,'高低差の図でステージの区切りを変えます'),120)};window.addEventListener('mouseup',up)},true);
-document.addEventListener('keydown',e=>{if(e.key!=='Delete'||UI.selSt==null||!planOf(UI.plan)||UI.v!=='strat')return;const sn=stSnap();setTimeout(()=>askStage(sn,'ステージの区切りを削除します'),120)},true);
+/* ---------- 本番レース戦略の編集：「戦略を反映する」を押すまでは下書き。「戻す」で開いたときの状態へ ---------- */
+let DR=null,drBypass=false;try{DR=JSON.parse(localStorage.getItem('mpc-draft')||'null')}catch(e){}
+const drCopy=v=>v===undefined?null:JSON.parse(JSON.stringify(v));
+const drSave=()=>{try{DR?localStorage.setItem('mpc-draft',JSON.stringify(DR)):localStorage.removeItem('mpc-draft')}catch(e){}};
+const drRaceOf=id=>{const r=S.races[String(id)];return r?{start:r.start??null,cps:r.cps??null}:null};
+const drSnap=id=>({strat:drCopy(S.strat[String(id)]),race:drRaceOf(id)});
+const drSig=o=>{const s=o.strat?{...o.strat}:null;if(s)delete s.updated;return JSON.stringify([s,o.race])};
+function drDirty(){return !!(DR&&S.races[DR.id]&&drSig(drSnap(DR.id))!==drSig(DR.base))}
+function drBegin(id){id=String(id);if(DR&&DR.id===id)return;if(DR&&drDirty())return;DR={id,base:drSnap(id)};drSave()}
+function drHold(c,id){if(drBypass||!DR||String(id)!==DR.id||(c!=='strat'&&c!=='races'))return false;if(c==='races'&&UI.v!=='strat')return false;return true}
+function drCommitted(m){if(!DR||!drDirty())return m;const o={...m};if(DR.base.strat==null)delete o[DR.id];else o[DR.id]=DR.base.strat;return o}
+function drPlan(id){if(!DR||String(id)!==DR.id||!drDirty())return planOf(id);const keep=S.strat[DR.id];try{if(DR.base.strat==null)delete S.strat[DR.id];else S.strat[DR.id]=DR.base.strat;return planOf(id)}finally{if(keep===undefined)delete S.strat[DR.id];else S.strat[DR.id]=keep}}
+function drKanri(o){if(!DR||!drDirty()||!DR.base.race)return;(o.races||[]).forEach(r=>{if(String(r.id)===DR.id){['start','cps'].forEach(k=>{if(DR.base.race[k]==null)delete r[k];else r[k]=DR.base.race[k]})}})}
+function drApply(){if(!DR)return;const id=DR.id;DR.base=drSnap(id);drSave();drBypass=true;try{markDirty('strat',id);markDirty('races',id)}finally{drBypass=false}
+  render();toast(dbxOn()?'戦略を反映しました。スマートフォン（マラソンBGM）へ送ります':'戦略を反映しました（Dropboxにつなぐとスマートフォンにも送られます）')}
+function drRevert(){if(!DR)return;const id=DR.id,b=DR.base;if(b.strat==null)delete S.strat[id];else S.strat[id]=drCopy(b.strat);
+  const r=S.races[id];if(r&&b.race){['start','cps'].forEach(k=>{if(b.race[k]==null)delete r[k];else r[k]=b.race[k]})}saveLocal();render();toast('戦略を開いたときの状態に戻しました')}
+function drUpd(){const el=document.getElementById('drSt');if(!el)return;const dirty=drDirty();
+  document.querySelectorAll('[data-act=drApply],[data-act=drRevert]').forEach(b=>{b.disabled=!dirty});
+  if(dirty){el.textContent='反映していない変更があります';el.className='drst up';return}
+  const d=bgmAt?new Date(bgmAt):null;el.className='drst ok';
+  el.textContent=!dbxOn()?'反映済み（このPCのみ）':bgmErr?'反映済み・スマートフォンへ送れませんでした':(SY.dirty.p?'反映済み・スマートフォンへ送信中…':'反映済み'+(d?'・スマートフォンへ送信 '+pad(d.getHours())+':'+pad(d.getMinutes()):''))}
+/* 戦略から離れるとき、反映していない変更があれば尋ねる */
+function drLeave(go,cancel){if(!drDirty()){go();return}
+  modal(`<h3>反映していない戦略の変更があります</h3><p>「${esc((R(DR.id)||{}).name||'')}」の戦略を変更したまま、まだ反映していません。</p><div class="bar"><button class="btn pri" id="dlA">戦略を反映して移る</button><button class="btn" id="dlR">戻して（変更を捨てて）移る</button><span style="flex:1"></span><button class="btn" id="dlC">このまま編集を続ける</button></div>`);
+  $('#dlA').onclick=()=>{closeModal();drApply();DR=null;drSave();go()};$('#dlR').onclick=()=>{closeModal();drRevert();DR=null;drSave();go()};
+  const c=()=>{closeModal();cancel&&cancel()};$('#dlC').onclick=c;$('#modalRoot .modal').onclick=e=>{if(e.target.classList.contains('modal'))c()}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.nav,[data-open]');if(!b||UI.v!=='strat'||!drDirty()||drLeave.ok)return;if(b.dataset.v==='strat')return;
+  e.preventDefault();e.stopImmediatePropagation();drLeave(()=>{drLeave.ok=true;try{b.click()}finally{drLeave.ok=false}})},true);
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='planSel'||!drDirty()||drLeave.ok)return;e.stopImmediatePropagation();const nv=t.value;t.value=DR.id;
+  drLeave(()=>{drLeave.ok=true;try{t.value=nv;t.dispatchEvent(new Event('change',{bubbles:true}))}finally{drLeave.ok=false}})},true);
+window.addEventListener('beforeunload',e=>{if(drDirty()){e.preventDefault();e.returnValue=''}});
+
 /* ---------- boot ---------- */
 loadLocal();try{UI.pin=localStorage.getItem('marathonBoardPin')!=='0'}catch(e){}try{const u=JSON.parse(localStorage.getItem('marathonBoardUI')||'null');if(u){UI.v=u.v||'race';UI.plan=u.plan||null}}catch(e){}
 const hh=location.hash.slice(1);if(['race','money','strat','prac','rec','list'].includes(hh))UI.v=hh;
