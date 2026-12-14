@@ -1162,7 +1162,7 @@ body.live .recv{display:none}
 <ol><li>「1. 練習」を押し、「屋内（時間で進む）」か「屋外（GPSの距離で進む）」を選びます。</li><li>「メニュー」タブで「一定速走」「LSD」「ビルドアップ」「ジョグ」から選ぶか、ステージごとにペース（1 km何分）と時間を入れます。</li><li>よく使うメニューは、下の「練習メニューの保存」で名前（例：火曜のペース走）を付けて「保存」します。次からは「読み込む」だけです。</li><li>「スタート」を押します。ステージが変わると合図音が鳴り、テンポも変わります。</li><li>終わったら「解除」を長押しして「リセット」を押します。メニューを最後まで終えると自動で止まります。</li></ol>
 <p><strong>時間を決めずに走る</strong>：「練習メニュー」の「時間を決めずに走る（「終了」を押すまで・最長4時間）」にチェックを入れ、ペース（1 km何分）を入れます。数字だけで入れられます（例：630 → 6:30）。テンポはそのペースで一定です。走っている間は経過時間と距離（屋内は経過時間とペースからの推定、屋外はGPSの距離）を表示し、10分ごとに「10分たちました。推定1.4キロです。」のように声で知らせます。終えるときは「終了」を押します（屋内は「一時停止／終了」→「終了」、屋外は「練習を終了」を長押し）。4時間たつと自動で終了します。それより長く走るときは、もう一度スタートしてください。</p>
 <table><thead><tr><th></th><th>屋内</th><th>屋外（GPS）</th></tr></thead><tbody><tr><td>ステージが進むとき</td><td>決めた時間がたったとき</td><td>決めた距離を走ったとき</td></tr><tr><td>1 km毎のお知らせとラップ表</td><td>なし</td><td>あり</td></tr></tbody></table>
-<p>屋外では、「GPSの位置をつかみました。」と出てからスタートしてください。走っている途中の「ペースアップ／ダウン」は、時速を0.1 kmずつ変えてテンポを合わせます（時速3.0〜22.0 kmの範囲で止まり、端では「これ以上ペースアップ（ダウン）できません」と知らせます。曲の速さは、時速0.1 kmで約0.2%ずつ変わります）。「練習の内容をクリア」はメニューだけを空にします（2回押す）。</p>
+<p>屋外では、「GPSの位置をつかみました。」と出てからスタートしてください。走っている途中の「ペースアップ／ダウン」は、時速を0.1 kmずつ変えてテンポを合わせます（時速3.0〜22.0 kmの範囲で止まり、端では「これ以上ペースアップ（ダウン）できません」と知らせます。曲の速さは、時速0.1 kmで約0.2%ずつ変わります。1つの曲の間は「1拍に1歩」などの合わせ方を変えないので、ペースを上げているのに曲が急に遅くなることはありません。曲の速さが0.62倍未満・1.6倍超になるときだけ、合わせ方を切り替えます）。「練習の内容をクリア」はメニューだけを空にします（2回押す）。</p>
 <p><strong>途中でやめるとき（一時停止と練習を終了）</strong>：「一時停止」はタイマーを止めるだけで、もう一度押すと続きから走れます。練習を途中で終えるときは「練習を終了」を押し、「もう一度押すと終了」と出たらもう一度押します。画面ロック中は、屋外の練習では下のバーの「練習を終了」を長押しします。屋内の練習では「一時停止／終了」を押してから、画面の上の「終了」を押します。終了すると、そこまでの距離で消費カロリーを出し、屋外なら「この練習を記録に残しますか？」と聞かれます。そのあと「おつかれさまでした」の欄で保存が済んだら、「閉じる」を押して終えます。</p>
 <div class="gfigs"><figure class="gfig"><img src="guide/g_end.webp" loading="lazy" alt="「練習を終了」は2回押すと終わります" onerror="this.parentNode.hidden=true"><figcaption>「練習を終了」は2回押すと終わります</figcaption></figure><figure class="gfig"><img src="guide/g_lock.webp" loading="lazy" alt="ロック中は「練習を終了」を長押し" onerror="this.parentNode.hidden=true"><figcaption>ロック中は「練習を終了」を長押し</figcaption></figure></div>
 <p><strong>曲の順番とシャッフル</strong>：練習には「曲をシャッフルして流す」はありません。練習では、曲ごとに流すステージ（「全ステージ」か、個別のステージ）を選べて、ステージが変わるとそのステージ用の曲を、「曲」タブで▲▼で並べた順に流すためです。流す順番を変えたいときは、▲▼で並べ替えてください。シャッフルは、本番（「曲」タブの「曲を追加」の下）とリラックスで使えます。</p>
@@ -1424,7 +1424,7 @@ menu,2026-11-05,ジョグ,,,,,tm.J450x600</code></pre>
 <ol><li>Press "1. Training" and choose "Indoor (stages advance by time)" or "Outdoor (advance by GPS distance)".</li><li>On the "Menu" tab, choose "Steady run", "LSD", "Build-up" or "Jog", or enter a pace (min per km) and time for each stage.</li><li>Save menus you use often with "Save practice menu" below: enter a name (e.g. Tuesday pace run) and press "Save". Next time, just press "Load".</li><li>Press "Start". A beep sounds when the stage changes, and the tempo changes too.</li><li>When you are done, long-press "Unlock" and press "Reset". The app stops automatically when the menu is finished.</li></ol>
 <p><strong>Run without a time limit</strong>: in "Training menu", check "Run without a time limit (until you press "End", up to 4 hours)" and enter a pace (min per km). Digits are enough (e.g. 630 → 6:30). The tempo stays at that pace. While you run, the elapsed time and distance are shown (indoors estimated from time and pace, outdoors by GPS), and every 10 minutes you hear e.g. "10 minutes. About 1.4 km." To stop, press "End" (indoors "Pause / End" → "End"; outdoors long-press "End training"). Training ends automatically after 4 hours; to run longer, start again.</p>
 <table><thead><tr><th></th><th>Indoor</th><th>Outdoor (GPS)</th></tr></thead><tbody><tr><td>When the stage advances</td><td>When the set time has passed</td><td>When you have run the set distance</td></tr><tr><td>Every-1-km notices and lap table</td><td>No</td><td>Yes</td></tr></tbody></table>
-<p>Outdoors, start after the message saying the GPS position has been found. "Pace up / Pace down" while running changes the speed by 0.1 km/h at a time and adjusts the tempo (it stops between 3.0 and 22.0 km/h and tells you "cannot go faster/slower" at the ends; the song tempo changes about 0.2% per 0.1 km/h). "Clear training" empties only the menu (press twice).</p>
+<p>Outdoors, start after the message saying the GPS position has been found. "Pace up / Pace down" while running changes the speed by 0.1 km/h at a time and adjusts the tempo (it stops between 3.0 and 22.0 km/h and tells you "cannot go faster/slower" at the ends; the song tempo changes about 0.2% per 0.1 km/h; the beat matching (1 step per beat, etc.) is kept for the whole song, so the music never suddenly slows down while you speed up, unless the song would play below 0.62x or above 1.6x). "Clear training" empties only the menu (press twice).</p>
 <p><strong>Stopping partway (Pause and End training)</strong>: "Pause" only stops the timer; press it again to continue. To end training early, press "End training" and press it again when "Press again to end" appears. While the screen is locked, long-press "End training" in the bottom bar (outdoor), or press "Pause / End" and then "End" at the top (indoor). The calories are calculated for the distance run so far, and outdoors you are asked "Save this training run?". Then, when saving is done in the "Well done!" box, press "Close" to finish.</p>
 <div class="gfigs"><figure class="gfig"><img src="guide/g_end_en.webp" loading="lazy" alt="Press &quot;End training&quot; twice to finish" onerror="this.parentNode.hidden=true"><figcaption>Press "End training" twice to finish</figcaption></figure><figure class="gfig"><img src="guide/g_lock_en.webp" loading="lazy" alt="When locked, long-press &quot;End training&quot;" onerror="this.parentNode.hidden=true"><figcaption>When locked, long-press "End training"</figcaption></figure></div>
 <p><strong>Song order and shuffle</strong>: Training has no "Shuffle songs". In Training you can choose which stages each song plays in ("All stages" or particular stages), and when the stage changes, the songs for that stage play in the order you arranged with ▲▼ on the "Songs" tab. To change the order, rearrange the songs with ▲▼. Shuffle is available in Race (on the "Songs" tab, below "Add songs") and in Relax.</p>
@@ -2014,8 +2014,18 @@ const elapsed=()=>(OD&&OD.active&&MODE==='practice')?odEl(odDist()):rawEl();
 function segAt(el){let c=0;for(let i=0;i<menu.length;i++){c+=menu[i].min*60000;if(el<c)return i;}return menu.length-1;}
 function segStart(i){let c=0;for(let k=0;k<i;k++)c+=menu[k].min*60000;return c;}
 const curRate=()=>{if(MODE==='relax'||(MODE==='practice'&&opt.original))return 1;if(MODE==='race'&&typeof RS!=='undefined'&&RS.cancel&&R.running)return 1;/* 2026-12-07a：大会中止中は原曲の速さ */const s=songs[R.song];
-  if(MODE==='race'){const p=racePace();return s&&p?match(s.bpm,cadFromPace(p)).rate:1;}
-  const g=menu[R.seg];return s&&g?match(s.bpm,RS.spd?cadFromPace(adjPace(g.pace)):g.bpm).rate:1;};
+  const m=curMatch();return m?m.rate:1;};
+/* 2026-12-15a：曲の速さの合わせ方（1拍に1歩／1拍に2歩／2拍で1歩）は、1つの曲の間は変えない。
+   ペースを上げ続けたとき、途中で合わせ方が切り替わって曲が急に遅く（または速く）なるのを防ぐ。
+   変えるのは、曲が替わったときと、今の合わせ方では速さが極端（0.62倍未満・1.6倍超）になるときだけ */
+const ML={key:null,m:1};
+function matchL(s,target){const fresh=match(s&&s.bpm,target);if(!s||!s.bpm||fresh.unknown)return fresh;const key=s.id||s.url||s.name;
+  if(ML.key!==key){ML.key=key;ML.m=fresh.mult;return fresh;}
+  const rate=target/(s.bpm*ML.m);if(rate>=0.62&&rate<=1.6)return {rate,mult:ML.m,dd:Math.abs(Math.log(rate)),big:rate<.75||rate>1.35};
+  ML.m=fresh.mult;return fresh;}
+function curMatch(){const s=songs[R.song];if(!s)return null;
+  if(MODE==='race'){const p=racePace();return p?matchL(s,cadFromPace(p)):null;}
+  const g=menu[R.seg];return g?matchL(s,RS.spd?cadFromPace(adjPace(g.pace)):g.bpm):null;}
 
 let rampT=null,ramping=false;
 function applyRate(ramp){const target=curRate();clearInterval(rampT);ramping=false;
@@ -2099,7 +2109,7 @@ function renderRun(){
   const s=songs[R.song];const np=$('#nowPlaying');
   if(!songs.length)np.textContent='曲を追加すると、ここに再生中の曲と速度の倍率が出ます。';
   else if(!songs.some(used))np.textContent='流す曲がありません。曲の一覧で「使う」にチェックを入れてください。';
-  else if(s&&seg){const m=match(s.bpm,seg.bpm);
+  else if(s&&seg){const m=(R.running&&MODE!=='relax'&&!(MODE==='practice'&&opt.original)&&curMatch())||match(s.bpm,seg.bpm);
     np.innerHTML=`${R.running&&!R.paused?'再生中':R.running?'一時停止中':'最初の曲'}：<b>${esc(s.name)}</b><br>`+
       ((opt.original&&MODE==='practice')||MODE==='relax'?`原曲再生：曲の速さを変えずに流しています${s.bpm?`（${s.bpm} BPM）`:''}`:
       (m.unknown?'BPMを測定中のため、元の速さで流します。':`元 ${s.bpm} BPM → <b class="num">×${m.rate.toFixed(2)}</b>（${multText(m.mult)}）`)+
