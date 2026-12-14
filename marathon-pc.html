@@ -7,6 +7,9 @@
 <title>マラソン戦略ボード</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<style>.lmap{position:absolute;inset:0;border-radius:8px;z-index:0}.lk{display:grid;place-items:center;border-radius:50%;font:700 11px/1 system-ui,sans-serif;background:#fff;color:#111;border:2px solid #111;box-shadow:0 1px 3px rgba(0,0,0,.35)}.lk.s{background:#178a3a;color:#fff;border-color:#fff}.lk.g{background:#111;color:#fff;border-color:#fff}.lk.gate{background:#d11a2a;color:#fff;border-color:#fff;border-radius:4px;font-size:10px}.leaflet-container{font-family:inherit}.lt{display:grid;place-items:center;border-radius:50%;background:#e8590c;color:#fff;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}.lt b{display:block;font:900 12px/1 system-ui,sans-serif}.lt.u{background:#7b2cbf}.lk.km{background:#2457d6;color:#fff;border-color:#fff}.dbar,.vizpin.on{z-index:1001}</style>
 <style>*,*::before,*::after{box-sizing:border-box}html,body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}code{font-size:12px;background:var(--soft);padding:2px 6px;border-radius:4px;word-break:break-all}</style>
 <style>
 /* VOICE work tool, dense and exact
@@ -248,6 +251,8 @@ td.nxt{font-size:12px;color:var(--acc);white-space:nowrap}.ok{color:var(--ok);fo
 .rebanner:empty,.rebanner[hidden]{display:none}
 .gxlist{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:4px}
 .gxi{display:grid;grid-template-columns:minmax(0,1fr) auto;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}.gxi:hover{border-color:var(--acc)}.gxi small{grid-column:1;font-size:11px;color:var(--mute)}.gxi .sb{grid-row:1/3;grid-column:2;align-self:center}.gxi.top{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--panel))}
+
+.secbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 8px;font-size:13px}.secbar:empty{display:none}.secbar select{width:auto;padding:3px 6px}.secbar .chips{display:flex;flex-wrap:wrap;gap:4px}.secbar .chips button{border:1px solid var(--line);background:var(--card,#fff);color:inherit;border-radius:999px;padding:3px 11px;font:inherit;font-size:12px;cursor:pointer;font-variant-numeric:tabular-nums}.secbar .chips button[aria-pressed=true]{background:var(--blue,#2457d6);border-color:var(--blue,#2457d6);color:#fff;font-weight:700}.secbar .tcnt{margin-left:auto;color:var(--mute)}.secbar .tcnt b{color:#e8590c}
 svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;font-size:12px;fill:var(--mute)}
 </style>
 </head>
@@ -547,7 +552,7 @@ function todoPanel(){const items=[];const add=(d,txt,r,btns,warn)=>items.push({d
 
 const PS=(r,fs)=>`<div class="ps">${fs.map(f=>FIELD(r,f,f[2]==='ta'||f[3]&&f[3].wide?'wf':'')).join('')}</div>`;
 /* ---------- course row (overall map + overall profile only) ---------- */
-function vizRows(st,co,sp){return `<div class="vrow"><div class="panel"><div class="ph"><h3>コース${co?' ・ '+esc(co.name):''}</h3></div><div class="fig ftop" id="map"></div></div>
+function vizRows(st,co,sp){return `<div class="vrow"><div class="panel"><div class="ph"><h3>コース${co?' ・ '+esc(co.name):''}</h3></div><div class="secbar" id="secBar"></div><div class="fig ftop" id="map"></div></div>
   <div class="panel"><div class="ph"><h3>高低差${sp?'と目標ペース':''}</h3><span class="stats" id="stTop" style="margin:0 0 0 12px"></span></div><div class="pscroll" id="profWrap"><div class="fig ftop" id="prof"></div></div>
   <div class="legend"><span><i style="background:var(--acc2)"></i>平均標高</span>${sp?'<span><i style="background:var(--acc)"></i>目標ペース（右軸・上ほど速い）</span><span><i style="background:#d11a2a"></i>関門</span><span><i style="background:var(--blue)"></i>区切り：クリックで追加・ドラッグで移動・選んでDeleteで削除</span>':'<span>マウスを乗せると地図に同じ地点が出ます</span><span>5kmの幅は固定（長いコースは横スクロール）</span>'}</div></div></div>`}
 const pinWrap=inner=>`<div class="vizpin ${UI.pin===false?'':'on'}">${inner}</div>`;
@@ -673,14 +678,14 @@ function renderRaceDetail(id){const r=R(id);UI.plan=String(id);const p=planOf(id
    <button class="btn sm del" data-act="delPlan" style="align-self:flex-start">この大会を削除</button></div>
   <div class="dcol">
    <section class="sec"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0 auto 0 0">コース${co?' ・ '+esc(co.name):''}</h3><span data-c="plans" data-id="${esc(id)}"><select id="p_courseId" data-f="courseId" style="width:auto;min-width:200px"><option value="">（コースなし）</option>${cs.map(c=>`<option value="${esc(c._id)}" ${c._id===p.courseId?'selected':''}>${esc(c.name)}</option>`).join('')}</select></span><button class="btn sm pri" data-act="gpxSite">サイトのGPXから選ぶ</button><button class="btn sm" data-act="gpx">ファイルから読込</button>${co?`<button class="btn sm del" data-act="delCourse">外す</button>`:''}</div>
-    ${!co&&r.gpxUrl?`<div class="rebanner" style="margin-bottom:8px"><span>大会管理に登録されたコース：${esc(decodeURIComponent(String(r.gpxUrl).split('/').pop()))}</span><button class="btn sm pri" data-act="gpxLinked">このコースを読み込む</button></div>`:''}
-    <div class="cview"><div class="fig" id="map"></div><div><div class="stats" id="stTop"></div><div class="pscroll" id="profWrap"><div class="fig" id="prof"></div></div></div></div>
+    ${!co&&!r.gpxUrl?'<div class="rebanner" id="gpxSug" style="margin-bottom:8px" hidden></div>':''}${!co&&r.gpxUrl?`<div class="rebanner" style="margin-bottom:8px"><span>大会管理に登録されたコース：${esc(decodeURIComponent(String(r.gpxUrl).split('/').pop()))}</span><button class="btn sm pri" data-act="gpxLinked">このコースを読み込む</button></div>`:''}
+    <div class="secbar" id="secBar"></div><div class="cview"><div class="fig" id="map"></div><div><div class="stats" id="stTop"></div><div class="pscroll" id="profWrap"><div class="fig" id="prof"></div></div></div></div>
     <div class="legend"><span><i style="background:var(--acc)"></i>上り</span><span><i style="background:var(--acc2)"></i>下り</span><span><i style="background:var(--acc2);height:2px"></i>平均標高（点線）</span><span>高低差にマウスを乗せると地図に同じ地点が出ます</span></div></section>
    <section class="sec res ${past||r.res?'':'fut'}"><h3>成績 ${r.res?badge(r):''}</h3>${past||r.res?'':`<p class="note">開催日（${esc(fd(r.d)||'未定')}）を過ぎたら入力します。</p><details><summary>今入力する</summary>`}
     <div class="ps p3">${[['res','完走/リタイア','sel'],['net','ネットタイム','t'],['gross','グロスタイム','t'],['rank','総合順位','n'],['cls','種目（部門）','s'],['erank','種目別順位','n'],['award','賞','s'],['dnf','リタイア地点','s',{ph:'30.9km'}],['dist','実走距離(km)','n'],['wx','天候','sel'],['temp','気温(℃)','n']].map(f=>FIELD(r,f)).join('')}<div class="f pcx"><span>1km平均</span><b id="rPace">${esc(rpace(r,'net')||'-')}</b></div></div>
     <div class="ps p2" style="margin-top:6px">${FIELD(r,['splits','スプリット','ta',{ph:'5km 0:25:10\n10km 0:50:31'}],'wf')}${FIELD(r,['rmemo','レースメモ','ta',{ph:'体調・反省など'}],'wf')}</div>${past||r.res?'':'</details>'}</section>
   </div></div>`;
-  $('#main').innerHTML=h;raceDyn()}
+  $('#main').innerHTML=h;raceDyn();if(!co&&!r.gpxUrl)sugGpx(id)}
 
 /* ---------- 申込・費用（申込・抽選・予約・支払い） ---------- */
 function renderMoney(){const id=UI.det.money;if(id!=null&&R(id))return renderMoneyDetail(id);UI.det.money=null;
@@ -727,9 +732,19 @@ async function siteGpxList(){try{const c=JSON.parse(sessionStorage.getItem('mpc-
   const {owner,repo}=siteRepo();const r=await fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees/HEAD?recursive=1`);if(!r.ok)throw r.status;const j=await r.json();
   const list=(j.tree||[]).filter(x=>x.type==='blob'&&/\.gpx$/i.test(x.path)).map(x=>x.path);try{sessionStorage.setItem('mpc-gpxlist',JSON.stringify({at:Date.now(),list}))}catch(e){}return list}
 const gpxUrlOf=path=>siteRepo().pages+path.split('/').map(encodeURIComponent).join('/');
-function gpxScore(path,r){const f=path.toLowerCase();let s=0;const y=(r.d||'').slice(0,4);if(y&&f.includes(y))s+=3;
-  const nm=String(r.name||'').replace(/[0-9０-９]+|マラソン|ハーフ|大会|第|回|ウルトラ|\s|　|【.*?】|（.*?）|\(.*?\)/g,'');
-  if(nm&&path.includes(nm))s+=10;else for(const ch of nm)if(path.includes(ch))s+=0.5;return s}
+/* ファイル名はローマ字なので、大会名の漢字・かなをローマ字の部分に置きかえて照合 */
+const GPXDIC={'館山':'tateyama','若潮':'wakashio','函館':'hakodate','霞ヶ浦':'kasumigaura','かすみがうら':'kasumigaura','霞ケ浦':'kasumigaura','高知':'kochi','龍馬':'ryouma','しまなみ':'shimanami','ホノルル':'honolulu','川崎':'kawasaki','多摩川':'tamagawa','三重':'mie','松阪':'matsuzaka','那覇':'naha','奈良':'nara','東京':'tokyo','大阪':'osaka','名古屋':'nagoya','京都':'kyoto','神戸':'kobe','横浜':'yokohama','湘南':'shonan','北海道':'hokkaido','札幌':'sapporo','福岡':'fukuoka','熊本':'kumamoto','鹿児島':'kagoshima','長崎':'nagasaki','佐賀':'saga','静岡':'shizuoka','富士山':'fujisan','金沢':'kanazawa','富山':'toyama','新潟':'niigata','仙台':'sendai','青森':'aomori','岡山':'okayama','広島':'hiroshima','愛媛':'ehime','松山':'matsuyama','徳島':'tokushima','香川':'kagawa','丸亀':'marugame','姫路':'himeji','防府':'hofu','下関':'shimonoseki','別府':'beppu','大分':'oita','宮崎':'miyazaki','青島':'aoshima','沖縄':'okinawa','おきなわ':'okinawa','千葉':'chiba','さいたま':'saitama','埼玉':'saitama','つくば':'tsukuba','水戸':'mito','黒部':'kurobe','長野':'nagano','板橋':'itabashi','古河':'koga','勝田':'katsuta','青梅':'ome','新宿':'shinjuku','いわて':'iwate','盛岡':'morioka','秋田':'akita','山形':'yamagata','福島':'fukushima','宇都宮':'utsunomiya','前橋':'maebashi','高崎':'takasaki','岐阜':'gifu','長良川':'nagaragawa','鳥取':'tottori','松江':'matsue','出雲':'izumo','福井':'fukui','袋井':'fukuroi','掛川':'kakegawa','浜松':'hamamatsu','伊豆':'izu','箱根':'hakone','小豆島':'shodoshima','宮古島':'miyakojima','石垣島':'ishigakijima','屋久島':'yakushima','サロマ':'saroma','柴又':'shibamata','飛騨':'hida','高山':'takayama','四万十':'shimanto','えちご':'echigo','南魚沼':'minamiuonuma','佐渡':'sado'};
+function gpxTokens(name){let t=String(name||'');const out=[];Object.keys(GPXDIC).sort((a,b)=>b.length-a.length).forEach(k=>{if(t.includes(k)){out.push(GPXDIC[k]);t=t.split(k).join(' ')}});return out}
+function gpxScore(path,r){const file=path.split('/').pop().toLowerCase().replace(/\.gpx$/g,'');const f=path.toLowerCase();let s=0;const y=(r.d||'').slice(0,4);if(y&&f.includes(y))s+=3;else if(y&&/20\d\d/.test(f))s-=2;
+  gpxTokens(r.name).forEach(w=>{if(file.includes(w))s+=10});
+  const ev=String(r.ev||'')+String(r.name||'');const half=/ハーフ|half/i.test(ev),ultra=/ウルトラ|ultra|\d{2,3}\s*k/i.test(ev);
+  if(/half/.test(file))s+=half?4:-4;if(/full/.test(file))s+=!half&&!ultra?4:-2;
+  const nm=String(r.name||'').replace(/[0-9０-９]+|マラソン|ハーフ|大会|第|回|ウルトラ|\s|　|【.*?】|（.*?）|\(.*?\)/g,'');if(nm&&path.includes(nm))s+=10;
+  return s}
+/* コース未設定の大会：サイトのGPXから候補を探して、その場で読み込めるようにする */
+async function sugGpx(id){const box=$('#gpxSug');if(!box)return;const r=R(id);if(!r)return;let list;try{list=await siteGpxList()}catch(e){return}
+  if(!$('#gpxSug')||UI.det.race!==id&&String(UI.det.race)!==String(id))return;const sc=list.map(p=>({p,s:gpxScore(p,r)})).sort((a,b)=>b.s-a.s);const top=sc[0]&&sc[0].s>=10&&(!sc[1]||sc[1].s<sc[0].s)?sc[0].p:null;
+  box.innerHTML=top?`<span>このサイトに「${esc(r.name||'')}」のGPXがあります：<b>${esc(top.split('/').pop())}</b></span><button class="btn sm pri" data-gxload="${esc(top)}">このGPXを読み込む</button><button class="btn sm" data-act="gpxSite">ほかから選ぶ</button>`:`<span>このサイトのGPX（${list.length}件）から自動では見つかりませんでした。</span><button class="btn sm pri" data-act="gpxSite">一覧から選ぶ</button>`;box.hidden=false}
 async function loadGpxUrl(id,url,name){const r=await fetch(url);if(!r.ok)throw r.status;const t=await r.text();const c=parseGPX(t,name||decodeURIComponent(url.split('/').pop()));if(!c)throw 'gpx';
   const cid=uid();put('courses',cid,c);const s=get('strat',id)||{};s.courseId=cid;put('strat',id,s);const rr=get('races',id);if(rr&&rr.gpxUrl!==url){rr.gpxUrl=url;put('races',id,rr)}return c}
 async function gpxSitePick(id){const r=R(id);modal(`<h3>サイトのGPXからコースを選ぶ</h3><p class="note">「${esc(r.name||'')}」のコースを、このサイト（GitHub）の GPX フォルダから選びます。</p><div id="gxl"><p class="note">一覧を読み込んでいます…</p></div><div class="bar" style="margin-top:10px"><span style="flex:1"></span><button class="btn" data-close>閉じる</button></div>`);
@@ -772,7 +787,7 @@ function raceDyn(){const p=planOf(UI.plan);if(!p)return;const st=strategy(p);con
   obs.forEach(o=>o.disconnect());obs.length=0;
   if(!$('#map'))return;
   const Dk=st.D/1000;const stg=st.stg;const ZL=UI.zl||5;
-  let z=UI.zoom;if(!z||!(z.to>z.from)||z.from<0||z.to>Dk+0.001){z=UI.zoom={from:0,to:Math.min(ZL,Dk)}}
+  if(UI.secPlan!==UI.plan){UI.sec=null;UI.secPlan=UI.plan}if(UI.sec&&!(UI.sec.to>UI.sec.from&&UI.sec.from<Dk-0.01))UI.sec=null;let z=UI.sec?{from:UI.sec.from,to:Math.min(UI.sec.to,Dk)}:UI.zoom;if(!z||!(z.to>z.from)||z.from<0||z.to>Dk+0.001){z=UI.zoom={from:0,to:Math.min(ZL,Dk)}}
   document.querySelectorAll('[data-zl]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.zl===ZL));
   document.querySelectorAll('[data-cm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cm===(UI.cm||'zoom')));
   document.querySelectorAll('.zLbl').forEach(e=>e.textContent=z.from.toFixed(1)+'–'+z.to.toFixed(1)+'km');
@@ -780,7 +795,7 @@ function raceDyn(){const p=planOf(UI.plan);if(!p)return;const st=strategy(p);con
   const eStats=(A,B)=>{if(!co)return null;const pts=[[A,eleAt(co,A)],...co.cum.map((c,i)=>[c,co.pts[i][2]]).filter(q=>q[0]>A&&q[0]<B),[B,eleAt(co,B)]];let mx=-1e9,mn=1e9,ar=0,g=0,l=0;
     pts.forEach((q,i)=>{mx=Math.max(mx,q[1]);mn=Math.min(mn,q[1]);if(i){const p0=pts[i-1];ar+=(q[1]+p0[1])/2*(q[0]-p0[0]);const de=q[1]-p0[1];de>0?g+=de:l-=de}});return {mx,mn,avg:ar/(B-A),g,l,gr:(pts[pts.length-1][1]-pts[0][1])/(B-A)*100,pts}};
   const stTxt=s=>s?`最高 ${Math.round(s.mx)}m ・ 最低 ${Math.round(s.mn)}m ・ 高低差 ${Math.round(s.mx-s.mn)}m ・ 平均標高 ${Math.round(s.avg)}m ・ 累積上昇 +${Math.round(s.g)}m ・ 累積下降 −${Math.round(s.l)}m ・ 平均勾配 ${s.gr>=0?'+':''}${s.gr.toFixed(2)}%`:'';
-  const s1=$('#stTop'),s2=$('#stZ');if(s1)s1.textContent=stTxt(eStats(0,st.D));if(s2)s2.textContent=stTxt(eStats(z.from*1000,z.to*1000));
+  const s1=$('#stTop'),s2=$('#stZ');if(s1)s1.textContent=(UI.sec?(z.from?num(z.from):'S')+'–'+(z.to>=Dk-0.05?'G':num(z.to))+'km：':'')+stTxt(UI.sec?eStats(z.from*1000,z.to*1000):eStats(0,st.D));{const sb=$('#secBar');if(sb){if(!co)sb.innerHTML='';else{const SL=UI.secLen||10;let h=`<label>区間の間隔 <select id="secLen">${[5,10,20].map(v=>`<option value="${v}" ${v===SL?'selected':''}>${v}</option>`).join('')}</select> km</label><div class="chips"><button data-sec="" aria-pressed="${!UI.sec}">全体</button>`;for(let a=0;a<Dk-0.05;a+=SL){const b=Math.min(Dk,a+SL);h+=`<button data-sec="${a}-${b}" aria-pressed="${!!UI.sec&&Math.abs(UI.sec.from-a)<0.01}">${a?a:'S'}-${b>=Dk-0.05?'G':b}</button>`}sb.innerHTML=h+`</div><span class="tcnt">曲がり角 <b>${turnsOf(co).length}</b>か所</span>`}}}if(s2)s2.textContent=stTxt(eStats(z.from*1000,z.to*1000));
   const mapInto=(el,zoom)=>draw(el,(W,H)=>{if(!co){el.innerHTML=zoom?'':`<div class="empty" style="position:absolute;inset:0;display:grid;place-content:center;padding:10px"><b>コースが未設定です</b>GPXを読み込むとコース図が出ます。<div class="bar"><button class="btn" data-act="gpx">GPXを読込</button></div></div>`;return}
     const P=co.pts;const r0=idxAt(co,z.from*1000),r1=Math.min(P.length-1,idxAt(co,z.to*1000)+1);const V=zoom?P.slice(r0,r1+1):P;
     const la=V.map(q=>q[0]),lo=V.map(q=>q[1]),cl=Math.cos((Math.min(...la)+Math.max(...la))/2*Math.PI/180);const x0=Math.min(...lo),x1=Math.max(...lo),y0=Math.min(...la),y1=Math.max(...la);const m=zoom?26:18;
@@ -794,7 +809,7 @@ function raceDyn(){const p=planOf(UI.plan);if(!p)return;const st=strategy(p);con
     if(zoom)[z.from,z.to].forEach((km,i)=>{const q=P[idxAt(co,km*1000)];out+=`<circle cx="${X(q)}" cy="${Y(q)}" r="5" fill="var(--blue)"/><text x="${X(q)+8}" y="${Y(q)+(i?16:-8)}" style="fill:var(--blue)">${km.toFixed(1)}km</text>`});
     const a=P[0],b=P[P.length-1];out+=`<circle cx="${X(a)}" cy="${Y(a)}" r="6" fill="var(--ok)"/><text x="${X(a)+9}" y="${Y(a)-8}">S</text><circle cx="${X(b)}" cy="${Y(b)}" r="6" fill="var(--acc)"/><text x="${X(b)+9}" y="${Y(b)+16}">G</text><circle class="mDot" r="7" fill="var(--acc)" stroke="#fff" stroke-width="2" visibility="hidden"/>`;
     el.innerHTML=`<svg>${out}</svg>`;const dt=el.querySelector('.mDot');dots.push(q=>{if(!q){dt.setAttribute('visibility','hidden');return}dt.setAttribute('cx',X(q));dt.setAttribute('cy',Y(q));dt.setAttribute('visibility','visible')})});
-  mapInto($('#map'),false);if($('#mapZ'))mapInto($('#mapZ'),true);
+  if(!(co&&leafMap($('#map'),co,st,SP,GCd,dots)))mapInto($('#map'),false);if($('#mapZ'))mapInto($('#mapZ'),true);
   const setZoom=c=>{UI.selSt=null;const L=Math.min(ZL,Dk);let f=Math.max(0,Math.min(Dk-L,c-L/2));f=Math.round(f*10)/10;UI.zoom={from:f,to:Math.min(Dk,+(f+L).toFixed(3))};raceDyn()};
   const profInto=(el,zoom)=>draw(el,(W,H)=>{const A=zoom?z.from*1000:0,Bd=zoom?z.to*1000:st.D,span=Bd-A;const edit=SP;const L=44,R=SP?76:16,T=edit?30:10,B=24,w=W-L-R,h=H-T-B;const X=d=>L+(d-A)/span*w;
     const es=eStats(A,Bd);let e0=0,e1=10;if(es){e0=es.mn;e1=es.mx;if(e1-e0<(zoom?8:20)){const c=(e0+e1)/2,hh=zoom?4:10;e0=c-hh;e1=c+hh}}
@@ -834,8 +849,8 @@ function raceDyn(){const p=planOf(UI.plan);if(!p)return;const st=strategy(p);con
         window.addEventListener('mousemove',mv);window.addEventListener('mouseup',upf)}});
       g.onmouseenter=()=>showTip(X(q.to*1000),(q.name||'区切り')+' '+q.to.toFixed(1)+'km：ドラッグで移動、クリックで選択して Delete キーで削除')});
   });
-  {const pw=$('#profWrap'),pe=$('#prof');if(pw&&pe){const need=44+(SP?76:16)+st.D/5000*PX5;pe.style.width=Math.max(need,pw.clientWidth)+'px';pw.scrollLeft=UI.pscroll||0;pw.onscroll=()=>{UI.pscroll=pw.scrollLeft}}}
-  profInto($('#prof'),false);if($('#profZ'))profInto($('#profZ'),true);
+  {const pw=$('#profWrap'),pe=$('#prof');if(pw&&pe){const need=44+(SP?76:16)+st.D/5000*PX5;pe.style.width=UI.sec?'100%':Math.max(need,pw.clientWidth)+'px';pw.scrollLeft=UI.sec?0:UI.pscroll||0;pw.onscroll=()=>{UI.pscroll=pw.scrollLeft}}}
+  profInto($('#prof'),!!UI.sec);if($('#profZ'))profInto($('#profZ'),true);
 }
 /* ---------- 2. practice (paces follow the target race's goal time) ---------- */
 function monday(d){const x=new Date(d);const k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return x}
@@ -901,6 +916,7 @@ document.addEventListener('keydown',e=>{const t=e.target;if(t.dataset&&t.dataset
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.kmp!=null){commitKm(t);return}
   if(t.dataset.st!=null&&t.dataset.k==='to'){const p=get('plans',UI.plan);if(p&&p.stages){p.stages.sort((a,b)=>num(a.to)-num(b.to));put('plans',UI.plan,p);render()}}
+  if(t.id==='secLen'){UI.secLen=+t.value;UI.sec=null;raceDyn();return}
   if(t.id==='planSel'){UI.plan=t.value;UI.zoom=null;render()}
   if(t.id==='tgt'){UI.plan=t.value||null;UI.weekShift=0;render()}
   const host=t.closest('[data-c="races"]');if(host&&['apok','lot','ent','res','d','apd','lotd','name'].includes(t.dataset.f)){pending=false;setTimeout(render,0)}
@@ -931,6 +947,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-day
   if(d.todo){const r=get('races',d.rid);if(!r)return;if(d.todo==='yzok'||d.todo==='yzno'){r.res=d.todo==='yzok'?'ゆずれーる成立':'';put('races',r.id,r);toast(r.name+'：'+(r.res||'ゆずれーるを取り消しました'));render();return}if(d.todo==='apok'){r.apok='済';put('races',r.id,r);toast(r.name+'：申込完了にしました')}else if(['当選','落選','補欠'].includes(d.todo)){r.lot=d.todo;put('races',r.id,r);toast(r.name+'：抽選結果を「'+d.todo+'」にしました')}else if(d.todo==='strat'){UI.plan=String(r.id);UI.v='strat';location.hash=UI.v;window.scrollTo(0,0)}else{openDet(d.todo==='res'?'race':'money',r.id);return}render();return}
   if(d.jump){const r=document.getElementById('row_'+d.jump);if(r){r.scrollIntoView({block:'center',behavior:'smooth'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),1600)}return}
   if(d.zm){const p=planOf(UI.plan);if(!p)return;const Dk=strategy(p).D/1000;const z=UI.zoom||{from:0,to:UI.zl||5};const Lz=z.to-z.from;let f=z.from+(+d.zm)*Lz;f=Math.max(0,Math.min(Dk-Lz,f));UI.zoom={from:+f.toFixed(3),to:+Math.min(Dk,f+Lz).toFixed(3)};raceDyn();return}
+  if(d.gxload){const id=UI.plan;b.disabled=true;b.textContent='読み込み中…';loadGpxUrl(id,gpxUrlOf(d.gxload)).then(c=>{render();toast(`コース「${c.name}」${(c.dist/1000).toFixed(2)}kmを設定しました`)}).catch(()=>{b.disabled=false;b.textContent='読み込めませんでした';});return}
+  if(d.sec!=null){if(!d.sec)UI.sec=null;else{const [f,t]=d.sec.split('-').map(Number);UI.sec={from:f,to:t}}UI.pscroll=0;raceDyn();return}
   if(d.zl){UI.zl=+d.zl;const p=planOf(UI.plan);if(p){const Dk=strategy(p).D/1000;const z=UI.zoom||{from:0,to:0};const c=(z.from+z.to)/2,Lz=Math.min(UI.zl,Dk);let f=Math.max(0,Math.min(Dk-Lz,c-Lz/2));f=Math.round(f*10)/10;UI.zoom={from:f,to:+Math.min(Dk,f+Lz).toFixed(3)}}raceDyn();return}
   if(d.cm){UI.cm=d.cm;raceDyn();return}
   if(d.kmx!=null){const p=get('plans',UI.plan);if(p&&p.kmp){delete p.kmp[d.kmx];put('plans',UI.plan,p);raceDyn()}return}
@@ -1119,6 +1137,32 @@ async function initSync(){await dbxReturn();dbxState();checkOld();if(dbxOn())awa
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&dbxOn()&&!$('#modalRoot .modal')&&Date.now()-(SY.at||0)>20000)pull()});
 setInterval(()=>{if(document.visibilityState==='visible'&&dbxOn()&&!busy&&!$('#modalRoot .modal')&&Date.now()-(SY.at||0)>120000)pull()},30000);
 $('#bDbx').onclick=dbxPanel;
+
+/* ---------- 地図（国土地理院の地図を背景に表示。Leafletが読めないときは線画の地図） ---------- */
+/* 曲がり角：前後50mの進行方向の差が50度以上の所（近くの候補は一番大きく曲がる所だけ） */
+const TURNC=new WeakMap();
+function turnsOf(co){if(!co||!co.pts||!co.cum)return [];let t=TURNC.get(co);if(t)return t;const P=co.pts,C=co.cum,D=co.D||C[C.length-1],W=50;
+  const at=d=>{const i=idxAt(co,Math.max(0,Math.min(D,d)));return P[i]};const brg=(a,b)=>{const k=Math.cos(a[0]*Math.PI/180);return Math.atan2((b[1]-a[1])*k,b[0]-a[0])*180/Math.PI};
+  const cand=[];for(let d=150;d<D-150;d+=10){const a=at(d-W),m=at(d),b=at(d+W);if(a===m||m===b)continue;let x=brg(m,b)-brg(a,m);x=((x+540)%360)-180;if(Math.abs(x)>=50)cand.push({d,x,out:brg(m,b),q:m})}
+  t=[];cand.forEach(c=>{const l=t[t.length-1];if(l&&c.d-l.d<120){if(Math.abs(c.x)>Math.abs(l.x))t[t.length-1]=c}else t.push(c)});
+  t.forEach(c=>c.kind=Math.abs(c.x)>150?'折り返し':c.x>0?'右折':'左折');TURNC.set(co,t);return t}
+function leafMap(el,co,st,SP,gates,dots){const LF=window.L;if(!el||!co||!LF||!LF.map)return false;const P=co.pts;const sec=UI.sec||null;const key=(co.k||co.name||'')+'|'+(SP?1:0)+'|'+(sec?sec.from+'-'+sec.to:'');const sA=sec?sec.from*1000:0,sB=sec?Math.min(co.D,sec.to*1000):co.D;const inS=d=>d>=sA-1&&d<=sB+1;
+  let lm=el._lm;if(!lm||!el.contains(lm.map.getContainer())){el.innerHTML='';const box=document.createElement('div');box.className='lmap';el.appendChild(box);
+    const map=LF.map(box,{zoomControl:true,attributionControl:true,scrollWheelZoom:true});
+    LF.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>'}).addTo(map);
+    lm=el._lm={map,layer:LF.layerGroup().addTo(map),dot:null,key:null};const ro=new ResizeObserver(()=>map.invalidateSize());ro.observe(el);obs.push(ro)}
+  const map=lm.map;lm.layer.clearLayers();
+  st.segs.forEach(sg=>{const i0=idxAt(co,sg.a),i1=Math.min(P.length-1,idxAt(co,sg.b)+1);const col=sg.gr>0.3?'#ff4f00':sg.gr<-0.3?'#0a8f86':'#2457d6';
+    const on=!sec||(sg.b>sA&&sg.a<sB);LF.polyline(P.slice(i0,i1+1).map(q=>[q[0],q[1]]),{color:col,weight:on?5:3,opacity:on?.9:.25}).addTo(lm.layer)});
+  const ico=(h,c)=>LF.divIcon({className:'lk '+(c||''),html:h,iconSize:[24,24],iconAnchor:[12,12]});
+  const kst=sec&&sB-sA<=20000?1000:5000;for(let k=kst;k<co.D;k+=kst){if(sec&&!inS(k))continue;const q=P[idxAt(co,k)];LF.marker([q[0],q[1]],{icon:ico(k/1000,'km'),keyboard:false}).bindTooltip(k/1000+'km').addTo(lm.layer)}
+  turnsOf(co).forEach(c=>{if(sec&&!inS(c.d))return;LF.marker([c.q[0],c.q[1]],{icon:LF.divIcon({className:'lt'+(c.kind==='折り返し'?' u':''),html:`<b style="transform:rotate(${Math.round(c.out)}deg)">↑</b>`,iconSize:[20,20],iconAnchor:[10,10]}),keyboard:false}).bindTooltip(`${(c.d/1000).toFixed(1)}km ${c.kind}`).addTo(lm.layer)});
+  if(SP)(gates||[]).forEach(g=>{if(!(g.d>0))return;const q=P[idxAt(co,g.d)];if(q)LF.marker([q[0],q[1]],{icon:ico('関','gate'),keyboard:false}).bindTooltip(`${g.name||'関門'} ${num(g.km)}km ${g.close||''}${g.mar!=null?' ・ '+marTxt(g.mar):''}`).addTo(lm.layer)});
+  const a=P[0],b=P[P.length-1];LF.marker([b[0],b[1]],{icon:ico('G','g'),keyboard:false}).addTo(lm.layer);LF.marker([a[0],a[1]],{icon:ico('S','s'),keyboard:false}).addTo(lm.layer);
+  if(lm.key!==key){const bp=sec?P.slice(idxAt(co,sA),idxAt(co,sB)+2):P;map.fitBounds(LF.latLngBounds(bp.map(q=>[q[0],q[1]])),{padding:[16,16]});lm.key=key}
+  lm.dot=LF.circleMarker([a[0],a[1]],{radius:7,color:'#fff',weight:2,fillColor:'#ff4f00',fillOpacity:1,opacity:0});lm.dot.addTo(lm.layer);
+  dots.push(q=>{if(!q){lm.dot.setStyle({opacity:0,fillOpacity:0});return}lm.dot.setLatLng([q[0],q[1]]);lm.dot.setStyle({opacity:1,fillOpacity:1})});
+  return true}
 
 /* ---------- boot ---------- */
 loadLocal();try{UI.pin=localStorage.getItem('marathonBoardPin')!=='0'}catch(e){}try{const u=JSON.parse(localStorage.getItem('marathonBoardUI')||'null');if(u){UI.v=u.v||'race';UI.plan=u.plan||null}}catch(e){}
