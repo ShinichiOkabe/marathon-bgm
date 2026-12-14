@@ -1128,7 +1128,7 @@ function pick3(f){return new Promise(res=>{modal(`<h3>どちらのデータを�
 /* スマートフォンのマラソンBGMが読む本番レース戦略（kanri/bgm-strat.json）：大会名・日付で照合し、目標タイムとステージ（終わりのkm・時速）を渡す */
 const BF='/kanri/bgm-strat.json';let bgmSent=false;
 function bgmObj(){const races=[];Object.keys(S.strat).forEach(id=>{const r=R(id),p=planOf(id);if(!r||!p||!r.d)return;const st=strategy(p);if(!st.stg.length)return;
-    const rows=st.stg.map((q,i,a)=>{const ps=tsec(q.pace)>0?tsec(q.pace):q.avgPace;return {to:i===a.length-1?null:+q.to.toFixed(3),spd:+(3600/ps).toFixed(3),pace:ms(ps),name:q.name||''}}).filter(x=>x.spd>=3&&x.spd<=30);
+    const rows=st.stg.map((q,i,a)=>{const ps=tsec(q.pace)>0?tsec(q.pace):q.avgPace;return {to:i===a.length-1?null:+q.to.toFixed(3),spd:3600/ps,pace:ms(ps),name:q.name||''}}).filter(x=>x.spd>=3&&x.spd<=30);
     if(!rows.length)return;races.push({id:String(id),name:r.name||'',date:r.d,start:r.start||'',km:+(st.D/1000).toFixed(3),goal:Math.round(tsec(p.goal)||0),predict:Math.round(st.goal),strat:rows,updated:+(S.strat[String(id)]||{}).updated||0})});
   return {app:'marathon-board-pc',v:1,saved:new Date().toISOString(),races}}
 async function putBgm(){bgmSent=true;try{await dbxPut(BF,JSON.stringify(bgmObj()),'h')}catch(e){bgmSent=false}}
