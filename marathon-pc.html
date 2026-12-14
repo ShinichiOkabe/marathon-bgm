@@ -1137,7 +1137,7 @@ function bgmObj(){const races=[];Object.keys(S.strat).forEach(id=>{const r=R(id)
   return {app:'marathon-board-pc',v:1,saved:new Date().toISOString(),races}}
 let bgmAt=0,bgmErr=false;
 function bgmStUpd(){try{drUpd()}catch(e){}}
-async function putBgm(){bgmSent=true;const was=bgmAt;try{await dbxPut(BF,JSON.stringify(bgmObj()),'h');bgmAt=Date.now();bgmErr=false;if(was&&UI.v==='strat')toast('戦略をスマートフォン（マラソンBGM）へ送りました')}catch(e){bgmSent=false;bgmErr=true}bgmStUpd()}
+async function putBgm(){bgmSent=true;const was=bgmAt;try{await dbxPut(BF,JSON.stringify(bgmObj()),'h');bgmAt=Date.now();bgmErr=false;}catch(e){bgmSent=false;bgmErr=true}bgmStUpd()}
 async function up(f,rev){const r=await dbxPut(f==='k'?KF:PF,JSON.stringify(f==='k'?kanriObj():pcObj()),rev);if(r&&r.conflict)throw 'conflict';SY.rev[f]=r.rev;SY.dirty[f]=false;sySave();if(f==='p')putBgm()}
 async function pull(){if(!dbxOn()||busy)return;busy=true;dbxState('同期中…');let changed=false;
   try{for(const f of ['k','p']){const m=await dbxGetR(f==='k'?KF:PF);
@@ -1241,14 +1241,13 @@ function drCommitted(m){if(!DR||!drDirty())return m;const o={...m};if(DR.base.st
 function drPlan(id){if(!DR||String(id)!==DR.id||!drDirty())return planOf(id);const keep=S.strat[DR.id];try{if(DR.base.strat==null)delete S.strat[DR.id];else S.strat[DR.id]=DR.base.strat;return planOf(id)}finally{if(keep===undefined)delete S.strat[DR.id];else S.strat[DR.id]=keep}}
 function drKanri(o){if(!DR||!drDirty()||!DR.base.race)return;(o.races||[]).forEach(r=>{if(String(r.id)===DR.id){['start','cps'].forEach(k=>{if(DR.base.race[k]==null)delete r[k];else r[k]=DR.base.race[k]})}})}
 function drApply(){if(!DR)return;const id=DR.id;DR.base=drSnap(id);drSave();drBypass=true;try{markDirty('strat',id);markDirty('races',id)}finally{drBypass=false}
-  render();toast(dbxOn()?'戦略を反映しました。スマートフォン（マラソンBGM）へ送ります':'戦略を反映しました（Dropboxにつなぐとスマートフォンにも送られます）')}
+  render();toast('戦略を反映しました')}
 function drRevert(){if(!DR)return;const id=DR.id,b=DR.base;if(b.strat==null)delete S.strat[id];else S.strat[id]=drCopy(b.strat);
   const r=S.races[id];if(r&&b.race){['start','cps'].forEach(k=>{if(b.race[k]==null)delete r[k];else r[k]=b.race[k]})}saveLocal();render();toast('戦略を開いたときの状態に戻しました')}
 function drUpd(){const el=document.getElementById('drSt');if(!el)return;const dirty=drDirty();
   document.querySelectorAll('[data-act=drApply],[data-act=drRevert]').forEach(b=>{b.disabled=!dirty});
   if(dirty){el.textContent='反映していない変更があります';el.className='drst up';return}
-  const d=bgmAt?new Date(bgmAt):null;el.className='drst ok';
-  el.textContent=!dbxOn()?'反映済み（このPCのみ）':bgmErr?'反映済み・スマートフォンへ送れませんでした':(SY.dirty.p?'反映済み・スマートフォンへ送信中…':'反映済み'+(d?'・スマートフォンへ送信 '+pad(d.getHours())+':'+pad(d.getMinutes()):''))}
+  el.className='drst up';el.textContent=dbxOn()&&bgmErr?'スマートフォンへ送れませんでした':''}
 /* 戦略から離れるとき、反映していない変更があれば尋ねる */
 function drLeave(go,cancel){if(!drDirty()){go();return}
   modal(`<h3>反映していない戦略の変更があります</h3><p>「${esc((R(DR.id)||{}).name||'')}」の戦略を変更したまま、まだ反映していません。</p><div class="bar"><button class="btn pri" id="dlA">戦略を反映して移る</button><button class="btn" id="dlR">戻して（変更を捨てて）移る</button><span style="flex:1"></span><button class="btn" id="dlC">このまま編集を続ける</button></div>`);
