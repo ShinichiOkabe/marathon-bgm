@@ -473,7 +473,7 @@ function strategy(p){const co=p.courseId?course(p.courseId):null;const D=co?co.D
   const au=pcs.filter(x=>!x.fp);let base=null,warn='';
   if(au.length){const sa=au.reduce((s,x)=>s+x.adj*x.len/1000,0),sm=au.reduce((s,x)=>s+x.m*x.len/1000,0);base=(goal-ft-sa)/sm;if(base<150){warn='ペースを入れたステージだけで目標タイムに届かない（または超える）ため、自動のステージを計算できません。';base=Math.max(base,150)}au.forEach(x=>{x.pace=base*x.m+x.adj;x.t=x.pace*x.len/1000})}
   stg.forEach(q=>{const ps=pcs.filter(x=>x.q===q);const t=ps.reduce((s,x)=>s+x.t,0),l=ps.reduce((s,x)=>s+x.len,0);q.time=t;q.avgPace=l?t/(l/1000):0;q.fixed=!!tsec(q.pace)});
-  const segs=[];let cum=0;const KO=p.kmp||{};let i0=0;for(let a=0;a<D-1;a+=1000,i0++){const b=Math.min(a+1000,D),len=b-a;let t=pcs.filter(x=>x.a>=a&&x.b<=b).reduce((s,x)=>s+x.t,0);const auto=t/(len/1000);const ov=tsec(KO[i0]);if(ov>0)t=ov*len/1000;const e0=co?eleAt(co,a):0,e1=co?eleAt(co,b):0;cum+=t;segs.push({a,b,len,e0,e1,gr:(e1-e0)/len*100,t,pace:t/(len/1000),auto,ov:ov>0,cum})}
+  const segs=[];let cum=0;const KO={};let i0=0;for(let a=0;a<D-1;a+=1000,i0++){const b=Math.min(a+1000,D),len=b-a;let t=pcs.filter(x=>x.a>=a&&x.b<=b).reduce((s,x)=>s+x.t,0);const auto=t/(len/1000);const ov=tsec(KO[i0]);if(ov>0)t=ov*len/1000;const e0=co?eleAt(co,a):0,e1=co?eleAt(co,b):0;cum+=t;segs.push({a,b,len,e0,e1,gr:(e1-e0)/len*100,t,pace:t/(len/1000),auto,ov:ov>0,cum})}
   const _st={segs};stg.forEach(q=>{const a=timeAtS(_st,q.from*1000),b=timeAtS(_st,q.to*1000);q.time=b-a;q.avgPace=q.to>q.from?(b-a)/(q.to-q.from):0});
   return {segs,D,goal:cum,target:goal,base,co,avg:cum/(D/1000),stg,warn}}
 const clock=(start,sec)=>{const s=tsec(start||'');if(s==null)return '';const v=(s*60+sec)%86400;return Math.floor(v/3600)+':'+pad(Math.floor(v%3600/60))};
@@ -803,10 +803,10 @@ function raceDyn(){const p=planOf(UI.plan);if(!p)return;const st=strategy(p);con
   if($('#splitKm')){
     const GC=gateCalc(p,st);GC.forEach(g=>{const a=document.getElementById('gt_'+g.i+'_pass'),b=document.getElementById('gt_'+g.i+'_mar');if(a)a.textContent=g.pass!=null?clock(p.start,g.pass)||hms(g.pass):'-';if(b){b.textContent=g.mar==null?'-':(g.mar<0?'超過':'')+Math.abs(Math.round(g.mar))+'分';b.className='n '+(g.mar!=null&&g.mar<10?'up':'')}});
     const hgEl=$('#hGate');if(hgEl){const v=GC.filter(g=>g.mar!=null);const mn=v.length?v.reduce((a,g)=>g.mar<a.mar?g:a):null;hgEl.textContent=mn?(mn.name||'関門')+' '+marTxt(mn.mar):'-';hgEl.classList.toggle('acc',!!(mn&&mn.mar<10))}
-    const kmN=Object.keys(p.kmp||{}).length;const kh=$('#kmHead');if(kh)kh.innerHTML=kmN?`<span class="note">手入力 ${kmN}か所 ・ 予想 ${hms(st.goal)}（目標${st.goal-st.target>=0?'+':'−'}${ms(Math.abs(st.goal-st.target))}）</span><button class="btn sm" data-act="kmReset">1kmの手入力を消す</button>`:'<span class="note">ペースの欄を直接書き換えられます</span>';
+    const kmN=0;const kh=$('#kmHead');if(kh)kh.innerHTML=kmN?`<span class="note">手入力 ${kmN}か所 ・ 予想 ${hms(st.goal)}（目標${st.goal-st.target>=0?'+':'−'}${ms(Math.abs(st.goal-st.target))}）</span><button class="btn sm" data-act="kmReset">1kmの手入力を消す</button>`:'<span class="note">ステージのペースから計算</span>';
     const kmSc=$('#splitKm').scrollTop;
-    $('#splitKm').innerHTML=`<table><thead><tr><th>km</th><th class="n">勾配</th><th class="n">標高</th><th class="n">1kmのペース</th><th class="n">通過</th><th class="n">時刻</th><th>ステージ</th><th>関門</th></tr></thead><tbody>${st.segs.map((s,i)=>{const sgn=st.stg.find(q=>q.from*1000<=s.a+1&&q.from*1000>s.a-999);const cps=GC.filter(g=>g.d>s.a&&g.d<=s.b).map(g=>(g.name||'関門')+' '+(g.close||'')+' '+marTxt(g.mar)).join(' / ');return `<tr class="${st.stg.some(q=>q.to*1000>s.a&&q.to*1000<=s.b+1)?'five':''}"><td>${(s.b/1000).toFixed(s.b%1000?3:0)}</td><td class="n ${s.gr>0.3?'up':s.gr<-0.3?'dn':''}">${co?(s.gr>0?'+':'')+s.gr.toFixed(1)+'%':'-'}</td><td class="n">${co?Math.round(s.e1)+'m':'-'}</td><td class="n"><input class="kmi ${s.ov?'ov':''}" data-kmp="${i}" value="${ms(s.pace)}" title="${s.ov?'手入力（自動計算では '+ms(s.auto)+'）':'自動計算'}">${s.ov?`<button class="kmx" data-kmx="${i}" title="自動に戻す（${ms(s.auto)}）">↺</button>`:''}</td><td class="n">${hms(s.cum)}</td><td class="n">${esc(clock(p.start,s.cum))}</td><td>${sgn?esc(sgn.name||sgn.to.toFixed(1)+'kmまで'):''}</td><td>${esc(cps)}</td></tr>`}).join('')}</tbody></table>`;$('#splitKm').scrollTop=kmSc}
-  {const bn=$('#reBanner');if(bn){const man=Object.keys(p.kmp||{}).length;const g=tsec(p.goal);const cg=num(p.calcGoal);bn.innerHTML=man&&g&&cg&&Math.abs(g-cg)>=1?`<span>目標タイムが ${hms(cg)} → ${hms(g)} に変わりました。手入力したペースはそのままです。</span><button class="btn sm pri" data-act="rescale">手入力のペースも比例して再計算</button><button class="btn sm" data-act="resetManual">手入力を消して目標タイムから再計算</button>`:'';bn.hidden=!bn.innerHTML}}
+    $('#splitKm').innerHTML=`<table><thead><tr><th>km</th><th class="n">勾配</th><th class="n">標高</th><th class="n">1kmのペース</th><th class="n">通過</th><th class="n">時刻</th><th>ステージ</th><th>関門</th></tr></thead><tbody>${st.segs.map((s,i)=>{const sgn=st.stg.find(q=>q.from*1000<=s.a+1&&q.from*1000>s.a-999);const cps=GC.filter(g=>g.d>s.a&&g.d<=s.b).map(g=>(g.name||'関門')+' '+(g.close||'')+' '+marTxt(g.mar)).join(' / ');return `<tr class="${st.stg.some(q=>q.to*1000>s.a&&q.to*1000<=s.b+1)?'five':''}"><td>${(s.b/1000).toFixed(s.b%1000?3:0)}</td><td class="n ${s.gr>0.3?'up':s.gr<-0.3?'dn':''}">${co?(s.gr>0?'+':'')+s.gr.toFixed(1)+'%':'-'}</td><td class="n">${co?Math.round(s.e1)+'m':'-'}</td><td class="n"><b>${ms(s.pace)}</b></td><td class="n">${hms(s.cum)}</td><td class="n">${esc(clock(p.start,s.cum))}</td><td>${sgn?esc(sgn.name||sgn.to.toFixed(1)+'kmまで'):''}</td><td>${esc(cps)}</td></tr>`}).join('')}</tbody></table>`;$('#splitKm').scrollTop=kmSc}
+  {const bn=$('#reBanner');if(bn){const man=0;const g=tsec(p.goal);const cg=num(p.calcGoal);bn.innerHTML=man&&g&&cg&&Math.abs(g-cg)>=1?`<span>目標タイムが ${hms(cg)} → ${hms(g)} に変わりました。手入力したペースはそのままです。</span><button class="btn sm pri" data-act="rescale">手入力のペースも比例して再計算</button><button class="btn sm" data-act="resetManual">手入力を消して目標タイムから再計算</button>`:'';bn.hidden=!bn.innerHTML}}
   obs.forEach(o=>o.disconnect());obs.length=0;
   if(!$('#map'))return;
   const Dk=st.D/1000;const stg=st.stg;const ZL=UI.zl||5;
@@ -1124,7 +1124,14 @@ const localHas=f=>f==='k'?!!(rlist().length||Object.keys(S.travel).length||train
 const FNAME={k:'大会・申込・予約・トレーニング（大会管理と共通）',p:'戦略・コース・練習メニュー（PC版）'};
 function pick3(f){return new Promise(res=>{modal(`<h3>どちらのデータを使いますか？</h3><p><b>${FNAME[f]}</b></p><p>Dropboxのデータと、このパソコンのデータが違います（ほかの端末で更新されたか、このパソコンにまだ送っていない変更があります）。使わなかった方の変更は消えます。</p><div class="bar"><button class="btn" id="p3n">あとで決める</button><span style="flex:1"></span><button class="btn" id="p3l">このパソコンのデータを使う</button><button class="btn pri" id="p3r">Dropboxのデータを使う</button></div>`);
   const done=v=>{closeModal();res(v)};$('#p3n').onclick=()=>done(null);$('#p3l').onclick=()=>done('local');$('#p3r').onclick=()=>done('remote');$('#modalRoot .modal').onclick=e=>{if(e.target.classList.contains('modal'))done(null)}})}
-async function up(f,rev){const r=await dbxPut(f==='k'?KF:PF,JSON.stringify(f==='k'?kanriObj():pcObj()),rev);if(r&&r.conflict)throw 'conflict';SY.rev[f]=r.rev;SY.dirty[f]=false;sySave()}
+/* スマートフォンのマラソンBGMが読む本番レース戦略（kanri/bgm-strat.json）：大会名・日付で照合し、目標タイムとステージ（終わりのkm・時速）を渡す */
+const BF='/kanri/bgm-strat.json';let bgmSent=false;
+function bgmObj(){const races=[];Object.keys(S.strat).forEach(id=>{const r=R(id),p=planOf(id);if(!r||!p||!r.d)return;const st=strategy(p);if(!st.stg.length)return;
+    const rows=st.stg.map((q,i,a)=>{const ps=tsec(q.pace)>0?tsec(q.pace):q.avgPace;return {to:i===a.length-1?null:+q.to.toFixed(3),spd:+(3600/ps).toFixed(2),pace:ms(ps),name:q.name||''}}).filter(x=>x.spd>=3&&x.spd<=30);
+    if(!rows.length)return;races.push({id:String(id),name:r.name||'',date:r.d,start:r.start||'',km:+(st.D/1000).toFixed(3),goal:Math.round(tsec(p.goal)||0),predict:Math.round(st.goal),strat:rows,updated:+(S.strat[String(id)]||{}).updated||0})});
+  return {app:'marathon-board-pc',v:1,saved:new Date().toISOString(),races}}
+async function putBgm(){bgmSent=true;try{await dbxPut(BF,JSON.stringify(bgmObj()),'h')}catch(e){bgmSent=false}}
+async function up(f,rev){const r=await dbxPut(f==='k'?KF:PF,JSON.stringify(f==='k'?kanriObj():pcObj()),rev);if(r&&r.conflict)throw 'conflict';SY.rev[f]=r.rev;SY.dirty[f]=false;sySave();if(f==='p')putBgm()}
 async function pull(){if(!dbxOn()||busy)return;busy=true;dbxState('同期中…');let changed=false;
   try{for(const f of ['k','p']){const m=await dbxGetR(f==='k'?KF:PF);
       if(!m){if(localHas(f))await up(f,null);continue}
@@ -1133,7 +1140,7 @@ async function pull(){if(!dbxOn()||busy)return;busy=true;dbxState('同期中…'
         if(use==='remote'){const o=JSON.parse(m.text);f==='k'?applyKanri(o):applyPc(o);SY.rev[f]=m.rev;SY.dirty[f]=false;changed=true}
         else if(use==='local')await up(f,m.rev)}
       else if(SY.dirty[f])await up(f,SY.rev[f])}
-    SY.at=Date.now();sySave();busy=false;dbxState()}
+    SY.at=Date.now();sySave();busy=false;dbxState();if(!bgmSent)putBgm()}
   catch(e){busy=false;dbxState(dbxErr(e))}
   if(changed){checkOld();soon()}if(again){again=false;push('k');push('p')}}
 async function push(f){if(!dbxOn()||!SY.dirty[f])return;if(busy){again=true;return}busy=true;dbxState('保存中…');
@@ -1147,7 +1154,7 @@ function dbxState(t){const el=$('#sync');if(!el)return;const on=dbxOn();const d=
 function dbxPanel(){const on=dbxOn(),own=!!lsJ(TOK),d=SY.at?new Date(SY.at):null,file=location.protocol==='file:';
   modal(`<h3>データの保存先（Dropbox）</h3>
    ${on?`<p><b>Dropboxにつながっています。</b>${own?'':'（マラソンBGMの許可を使っています）'}</p><p class="note">データはこのパソコンと、Dropboxの「アプリ」→ マラソンBGM フォルダに自動で保存されます。スマートフォンの大会管理と同じデータです。${d?'<br>最後に同期した日時：'+d.getFullYear()+'/'+pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes()):''}</p>
-     <table class="brk"><tr><td>kanri/data.json</td><td>大会・申込・予約・トレーニング・設定（大会管理と共通）</td></tr><tr><td>kanri/pc.json</td><td>戦略・コース（GPX）・練習メニュー（このPC版だけ）</td></tr></table>
+     <table class="brk"><tr><td>kanri/data.json</td><td>大会・申込・予約・トレーニング・設定（大会管理と共通）</td></tr><tr><td>kanri/pc.json</td><td>戦略・コース（GPX）・練習メニュー（このPC版だけ）</td></tr><tr><td>kanri/bgm-strat.json</td><td>本番レース戦略（スマートフォンのマラソンBGMが読み込みます）</td></tr></table>
      <div class="bar" style="margin-top:12px"><button class="btn pri" id="dxSync">今すぐ同期</button><button class="btn" id="dxRe">つなぎ直す</button><button class="btn del" id="dxOff">このPCではDropboxを使わない</button><span style="flex:1"></span><button class="btn" data-close>閉じる</button></div>`
    :`<p>Dropboxにつなぐと、スマートフォンの「マラソン大会管理」と同じデータ（大会・申込・予約・トレーニング）をこのパソコンでも使えます。どちらで変更しても、もう一方に反映されます。</p>
      <p class="note">マラソン大会管理・マラソンBGMと同じDropboxアプリを使います。同じサイトに置いた大会管理やマラソンBGMでつないでいれば、その許可をそのまま使います。</p>
