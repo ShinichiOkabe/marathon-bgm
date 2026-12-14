@@ -461,7 +461,8 @@ const PRESETS={'5kmごと':D=>{const a=[];for(let x=5;x<D-0.001;x+=5)a.push({to:
 const PX5=90;
 function timeAtS(st,d){return timeAt(st,d)}
 function timeAt(st,d){if(d<=0)return 0;const i=Math.min(st.segs.length-1,Math.floor(d/1000-1e-9));const s=st.segs[i];return s.cum-s.t+s.pace*(Math.min(d,s.b)-s.a)/1000}
-function strategy(p){const co=p.courseId?course(p.courseId):null;const D=co?co.D:num(p.distance||42.195)*1000;const goal=tsec(p.goal)||tsec(p.goalA)||4*3600;
+const SCO=new WeakMap();function scaleCo(co,Dn){let m=SCO.get(co);if(m&&m.D===Dn)return m;const f=Dn/co.D;m={...co,cum:co.cum.map(x=>x*f),D:Dn,gpxD:co.D};SCO.set(co,m);return m}
+function strategy(p){let co=p.courseId?course(p.courseId):null;{const Dn=num(p.distance)*1000;if(co&&Dn>0&&Math.abs(co.D-Dn)/Dn<0.05&&Math.abs(co.D-Dn)>1)co=scaleCo(co,Dn)}const D=co?co.D:num(p.distance||42.195)*1000;const goal=tsec(p.goal)||tsec(p.goalA)||4*3600;
   const stg=stagesSorted(p,D);{const fp=stg.map(q=>tsec(q.pace)>0?q.pace:null);if(fp.some(Boolean))for(let i=0;i<stg.length;i++)if(!fp[i]){let j=i+1;while(j<stg.length&&!fp[j])j++;let v=j<stg.length?fp[j]:null;if(!v){let k=i-1;while(k>=0&&!fp[k])k--;v=k>=0?fp[k]:null}if(v)stg[i].pace=v}}const up=0,dn=0,neg=num(p.neg??1),first=num(p.first??5);
   const cuts=new Set([0,Math.round(D)]);for(let a=1000;a<D;a+=1000)cuts.add(a);stg.forEach(q=>cuts.add(Math.round(q.to*1000)));
   const xs=[...cuts].filter(x=>x>=0&&x<=D).sort((a,b)=>a-b);const pcs=[];
@@ -1127,7 +1128,7 @@ function pick3(f){return new Promise(res=>{modal(`<h3>どちらのデータを�
 /* スマートフォンのマラソンBGMが読む本番レース戦略（kanri/bgm-strat.json）：大会名・日付で照合し、目標タイムとステージ（終わりのkm・時速）を渡す */
 const BF='/kanri/bgm-strat.json';let bgmSent=false;
 function bgmObj(){const races=[];Object.keys(S.strat).forEach(id=>{const r=R(id),p=planOf(id);if(!r||!p||!r.d)return;const st=strategy(p);if(!st.stg.length)return;
-    const rows=st.stg.map((q,i,a)=>{const ps=tsec(q.pace)>0?tsec(q.pace):q.avgPace;return {to:i===a.length-1?null:+q.to.toFixed(3),spd:+(3600/ps).toFixed(2),pace:ms(ps),name:q.name||''}}).filter(x=>x.spd>=3&&x.spd<=30);
+    const rows=st.stg.map((q,i,a)=>{const ps=tsec(q.pace)>0?tsec(q.pace):q.avgPace;return {to:i===a.length-1?null:+q.to.toFixed(3),spd:+(3600/ps).toFixed(3),pace:ms(ps),name:q.name||''}}).filter(x=>x.spd>=3&&x.spd<=30);
     if(!rows.length)return;races.push({id:String(id),name:r.name||'',date:r.d,start:r.start||'',km:+(st.D/1000).toFixed(3),goal:Math.round(tsec(p.goal)||0),predict:Math.round(st.goal),strat:rows,updated:+(S.strat[String(id)]||{}).updated||0})});
   return {app:'marathon-board-pc',v:1,saved:new Date().toISOString(),races}}
 async function putBgm(){bgmSent=true;try{await dbxPut(BF,JSON.stringify(bgmObj()),'h')}catch(e){bgmSent=false}}
