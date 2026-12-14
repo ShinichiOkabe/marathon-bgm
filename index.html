@@ -2030,8 +2030,13 @@ function mlCheck(){if(!ML.out||!R.running)return false;ML.out=false;
   if(ni>=0&&ni!==R.song&&songs[ni]){ML.key=null;playSong(ni);return true;}
   ML.key=null;return false;}
 function curMatch(){const s=songs[R.song];if(!s)return null;
-  if(MODE==='race'){const p=racePace();return p?matchL(s,cadFromPace(p)):null;}
-  const g=menu[R.seg];return g?matchL(s,RS.spd?cadFromPace(adjPace(g.pace)):g.bpm):null;}
+  if(MODE==='race'){const p=racePace();return p?matchL(s,cadExact(p)):null;}
+  const g=menu[R.seg];return g?matchL(s,segCad(g)):null;}
+/* 2026-12-15a：ペースアップ／ダウンしたときの歩数。ステージの歩数（g.bpm）を基準に、速さの変化の分だけ増減させる。
+   （以前は、ペースアップ／ダウンを0に戻した瞬間だけステージの歩数に切り替わり、テンポが一瞬逆向きに跳ぶことがあった） */
+/* 歩数は整数に丸めずに計算する（丸めると、時速0.1 kmずつ変えても3回に1回しかテンポが変わらない） */
+function cadExact(p){return Math.min(215,Math.max(130,CAD7+SLOPE*(60000/(p/UK)-V7)+cadOffset));}
+function segCad(g){if(!g)return null;if(!RS.spd||!g.pace)return g.bpm;const c0=cadExact(g.pace),c1=cadExact(adjPace(g.pace));return g.bpm&&c0?g.bpm*c1/c0:c1;}
 
 let rampT=null,ramping=false;
 function applyRate(ramp){const target0=curRate();if(mlCheck())return;const target=ML.key===null?curRate():target0;clearInterval(rampT);ramping=false;
@@ -4045,7 +4050,7 @@ function drumHit(t,i){const v=Math.max(.0001,opt.vol*(typeof DUCK!=='undefined'&
   nz(t,'highpass',7000,.04,v*.18);}
 /* steps per minute right now (follows the stage, the race strategy and pace up/down) */
 function curCad(){if(MODE==='race'){const p=racePace();return p?cadFromPace(p):cadFromPace(420);}
-  if(MODE==='practice'){const g=menu[R.seg];if(!g)return null;return RS.spd?cadFromPace(adjPace(g.pace)):g.bpm;}return cadFromPace(420);}
+  if(MODE==='practice'){const g=menu[R.seg];if(!g)return null;return segCad(g);}return cadFromPace(420);}
 startClicks=function(){stopClicks();const drum=opt.src==='drum';if(!opt.click&&!drum)return;const ac=getCtx();try{ac.resume();}catch(e){}nextClick=ac.currentTime+.1;drumN=0;
   clickTimer=setInterval(()=>{const c=curCad();if(!c)return;const spb=60/c;
     while(nextClick<ac.currentTime+.15){if(drum)drumHit(nextClick,drumN++);if(opt.click)blip(nextClick,1600,.03,opt.clickVol*.6);nextClick+=spb;}},30);};
