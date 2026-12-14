@@ -460,7 +460,7 @@ function strategy(p){const co=p.courseId?course(p.courseId):null;const D=co?co.D
 const clock=(start,sec)=>{const s=tsec(start||'');if(s==null)return '';const v=(s*60+sec)%86400;return Math.floor(v/3600)+':'+pad(Math.floor(v%3600/60))};
 /* ---------- render shell ---------- */
 const obs=[];
-function render(){obs.forEach(o=>o.disconnect());obs.length=0;
+function render(){_render();fixTimes()}function _render(){obs.forEach(o=>o.disconnect());obs.length=0;
   document.querySelectorAll('.nav').forEach(b=>b.setAttribute('aria-current',b.dataset.v===UI.v));
   if(UI.v==='list')UI.v='money';({race:renderRace,money:renderMoney,strat:renderStrat,prac:renderPrac,rec:renderRec})[UI.v]();{const vp=$('.vizpin.on');document.documentElement.style.setProperty('--pinh',(vp?vp.offsetHeight+8:0)+'px')}try{localStorage.setItem('marathonBoardUI',JSON.stringify({v:UI.v,plan:UI.plan}))}catch(e){}}
 function draw(el,fn){if(!el)return;const f=()=>fn(el.clientWidth,el.clientHeight);const o=new ResizeObserver(f);o.observe(el);obs.push(o)}
@@ -1166,6 +1166,11 @@ function leafMap(el,co,st,SP,gates,dots){const LF=window.L;if(!el||!co||!LF||!LF
   dots.push(q=>{if(!q){lm.dot.setStyle({opacity:0,fillOpacity:0});return}lm.dot.setLatLng([q[0],q[1]]);lm.dot.setStyle({opacity:1,fillOpacity:1})});
   return true}
 
+const normT=v=>{const m=/^\s*(\d+)((?::\d{1,2}){1,2})\s*$/.exec(v||'');if(!m)return null;return m[1]+m[2].split(':').slice(1).map(x=>':'+x.padStart(2,'0')).join('')};
+function fixTimes(){document.querySelectorAll('input[type=text],input:not([type])').forEach(i=>{const n=normT(i.value);if(n&&n!==i.value)i.value=n})}
+const fixIn=t=>{if(!t||t.tagName!=='INPUT'||!(t.type==='text'||!t.getAttribute('type')))return;const n=normT(t.value);if(n&&n!==t.value)t.value=n};
+document.addEventListener('change',e=>fixIn(e.target),true);document.addEventListener('keydown',e=>{if(/^(Enter|Tab|ArrowUp|ArrowDown)$/.test(e.key))fixIn(e.target)},true);
+document.addEventListener('focusout',e=>{const t=e.target;if(!t||t.tagName!=='INPUT'||!(t.type==='text'||!t.getAttribute('type')))return;const n=normT(t.value);if(n&&n!==t.value){t.value=n;t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}))}},true);
 /* ---------- boot ---------- */
 loadLocal();try{UI.pin=localStorage.getItem('marathonBoardPin')!=='0'}catch(e){}try{const u=JSON.parse(localStorage.getItem('marathonBoardUI')||'null');if(u){UI.v=u.v||'race';UI.plan=u.plan||null}}catch(e){}
 const hh=location.hash.slice(1);if(['race','money','strat','prac','rec','list'].includes(hh))UI.v=hh;
