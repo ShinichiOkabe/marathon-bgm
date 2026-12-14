@@ -263,7 +263,7 @@ td.nxt{font-size:12px;color:var(--acc);white-space:nowrap}.ok{color:var(--ok);fo
 .stratg3{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
 .stratg3 .sgates{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
 .cmp table th,.cmp table td{padding:4px 5px;font-size:13px}
-.cmp .stg input{padding:3px 5px;font-size:13px}.cmp .stg input[data-k=name]{min-width:0!important;width:96px}.cmp .stg input[data-k=to]{width:72px!important}.cmp .stg input[data-k=pace]{width:76px!important}
+.cmp .stg input{padding:3px 5px;font-size:13px}.cmp .stg input[data-k=name]{min-width:0!important;width:76px}.cmp .stg input[data-k=to]{width:72px!important}.cmp .stg input[data-k=pace]{width:66px!important}
 .cmp .kmi{width:56px}.cmp .kms{max-height:560px}
 .app.rc{grid-template-columns:44px minmax(0,1fr)}
 .rail{position:sticky}.rtog{position:absolute;top:10px;right:8px;background:none;border:1px solid color-mix(in srgb,var(--bg) 35%,transparent);color:inherit;border-radius:6px;width:28px;height:26px;cursor:pointer;font-size:14px;line-height:1;padding:0}
@@ -272,6 +272,8 @@ td.nxt{font-size:12px;color:var(--acc);white-space:nowrap}.ok{color:var(--ok);fo
 .app.rc .rtog{right:7px}
 .app.rc .nav{font-size:0;padding:9px 0;text-align:center}.app.rc .nav small{display:none}.app.rc .nav::before{content:attr(data-s);font-size:11px;font-weight:700;writing-mode:vertical-rl;letter-spacing:.1em}
 .app.rc .sync{font-size:0;justify-content:center;margin-top:auto}
+
+.setbar .bgmst{color:#9be7b0;font-size:12px}.setbar .bgmst.up{color:#ffb38a}
 svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;font-size:12px;fill:var(--mute)}
 </style>
 </head>
@@ -409,7 +411,7 @@ function migrate(){const map={};let n=nextRaceId();
 
 /* ---------- ui helpers ---------- */
 /* ---------- ui helpers ---------- */
-function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),Math.min(8000,2600+String(t).length*60))}
 function modal(html){$('#modalRoot').innerHTML=`<div class="modal"><div class="panel">${html}</div></div>`;$('#modalRoot .modal').onclick=e=>{if(e.target.classList.contains('modal')||e.target.hasAttribute('data-close'))closeModal()}}
 function closeModal(){$('#modalRoot').innerHTML=''}
 function confirmDo(msg,fn){modal(`<h3>${esc(msg)}</h3><div class="bar"><button class="btn pri" id="cY">はい</button><button class="btn" data-close>キャンセル</button></div>`);$('#cY').onclick=()=>{closeModal();fn()}}
@@ -591,7 +593,7 @@ function renderStrat(){const {plans,p}=curPlan();
     <label>目標タイム<input id="p_goal" data-f="goal" value="${esc(p.goal||'')}" placeholder="3:30:00" style="width:100px"></label>
     <label title="プラス＝後半を速く（ネガティブスプリット）、マイナス＝後半を遅く、0＝イーブン。ペース空欄のステージに使います">前後半のペース差<input id="p_neg" data-f="neg" type="number" step="0.5" value="${esc(p.neg??1)}" style="width:70px">%</label>
     <label title="混雑するスタート直後の1kmを何秒遅く見積もるか">1km目の余裕<input id="p_first" data-f="first" type="number" value="${esc(p.first??5)}" style="width:64px">秒</label>
-    <span class="note" id="stWarn2"></span><button class="btn sm" data-act="resetManual" title="目標タイム・前後半のペース差・1km目の余裕から、全ステージのペースを計算し直します">目標タイムから再計算</button><span class="tbtns" style="margin-left:auto">${allBtn().replace('btn tg','btn tg sm').replace('過去・落選の大会も表示','過去も表示')}${pinBtn()}<button class="btn sm" data-act="gpx">GPX読込</button><button class="btn sm" data-act="csvSplit">スプリットCSV</button></span></div>`;
+    <span class="note" id="stWarn2"></span><span class="note bgmst" id="bgmSt"></span><button class="btn sm" data-act="resetManual" title="目標タイム・前後半のペース差・1km目の余裕から、全ステージのペースを計算し直します">目標タイムから再計算</button><span class="tbtns" style="margin-left:auto">${allBtn().replace('btn tg','btn tg sm').replace('過去・落選の大会も表示','過去も表示')}${pinBtn()}<button class="btn sm" data-act="gpx">GPX読込</button><button class="btn sm" data-act="csvSplit">スプリットCSV</button></span></div>`;
   let h=pinWrap(head+setbar+'<div id="reBanner" class="rebanner" hidden></div>');
   const pin=UI.pin!==false?' pin':'';
   h+=`<div class="sgrid${pin}"><div class="panel smap"><div class="ph"><h3>コース${co?' ・ '+esc(co.name):''}</h3></div><div class="secbar" id="secBar"></div><div class="fig" id="map"></div></div><div class="sright">
@@ -796,9 +798,9 @@ function stageEditor(p,st){const D=+(st.D/1000).toFixed(3);const rows=st.stg;con
   <div class="bar" style="gap:6px;margin-bottom:8px"><span class="note">ひな形：</span>${Object.keys(PRESETS).map(k=>`<button class="btn sm" data-preset="${k}">${k}</button>`).join('')}</div>
   <div class="scroll"><table class="stg"><thead><tr><th>ステージ名</th><th class="n">区間 km</th><th class="n">終了km</th><th class="n">1kmのペース</th><th class="n">ラップ</th><th class="n">通過</th><th class="n">時刻</th><th></th></tr></thead><tbody>
   ${rows.map(r=>{const id=r.k<0?'r':r.k;return `<tr>${r.k<0?`<td class="note">${esc(r.name)}</td><td class="n">${r.from.toFixed(1)}–${r.to.toFixed(1)}</td><td class="n">${D}</td><td class="n" id="sg_r_pace"></td>`:`<td><input data-st="${r.k}" data-k="name" value="${esc(r.name)}" placeholder="${(r.to).toFixed(1)}km まで" style="min-width:110px"></td><td class="n" id="sg_${id}_rg">${r.from.toFixed(1)}–${r.to.toFixed(1)}</td><td><input data-st="${r.k}" data-k="to" type="number" step="0.1" value="${esc(r.to)}" style="width:76px;text-align:right"></td><td><input data-st="${r.k}" data-k="pace" id="sp_${r.k}" value="${esc(r.pace||'')}" placeholder="" style="width:86px;text-align:right" title="分:秒（例 4:55）"></td>`}
-   <td class="n" id="sg_${id}_lap"></td><td class="n" id="sg_${id}_cum"></td><td class="n" id="sg_${id}_clk"></td><td>${r.k<0?'':`<button class="btn sm del" data-delst="${r.k}">×</button>`}</td></tr>`}).join('')}</tbody><tfoot><tr class="sgtot"><td colspan="4"><b>合計（予想タイム）</b></td><td class="n" colspan="2"><b id="sgTot"></b></td><td class="n" colspan="2" id="sgDiff"></td></tr></tfoot></table></div>`}
+   <td class="n" id="sg_${id}_lap"></td><td class="n" id="sg_${id}_cum"></td><td class="n" id="sg_${id}_clk"></td><td>${r.k<0?'':`<button class="btn sm del" data-delst="${r.k}">×</button>`}</td></tr>`}).join('')}</tbody><tfoot><tr class="sgtot"><td colspan="3"><b>合計（予想タイム）</b></td><td class="n" colspan="5" style="white-space:normal"><b id="sgTot"></b>　<span id="sgDiff"></span></td></tr></tfoot></table></div>`}
 function raceDyn(){const p=planOf(UI.plan);if(!p)return;const st=strategy(p);const co=st.co;
-  {const e=$('#sgTot');if(e){e.textContent=hms(st.goal);const df=Math.round(st.goal-st.target),d2=$('#sgDiff');if(d2){d2.textContent=Math.abs(df)<1?'目標どおり':'目標'+(df>0?'より +':'より −')+ms(Math.abs(df));d2.className='n '+(df>0?'up':df<0?'ok':'')}}}const sw=$('#stWarn');if(sw)sw.textContent=st.warn||'';const sw2=$('#stWarn2');if(sw2)sw2.textContent=st.warn||'';const g=$('#hGoal');if(g){const df=st.goal-st.target;g.textContent=hms(st.goal)+(Math.abs(df)>=1?` (目標${df>0?'+':'−'}${ms(Math.abs(df))})`:'');$('#hAvg').textContent=ms(st.avg)+'/km';const hf=st.segs.filter(s=>s.b<=st.D/2+1).reduce((a,s)=>a+s.t,0);if($('#hHalf'))$('#hHalf').textContent=hms(hf)+' / '+hms(st.goal-hf)}
+  {const e=$('#sgTot');if(e){e.textContent=hms(st.goal);const df=Math.round(st.goal-st.target),d2=$('#sgDiff');if(d2){d2.textContent=Math.abs(df)<1?'目標どおり':'目標'+(df>0?'より +':'より −')+ms(Math.abs(df));d2.className=(df>0?'up':df<0?'ok':'')}}}try{bgmStUpd()}catch(e){}const sw=$('#stWarn');if(sw)sw.textContent=st.warn||'';const sw2=$('#stWarn2');if(sw2)sw2.textContent=st.warn||'';const g=$('#hGoal');if(g){const df=st.goal-st.target;g.textContent=hms(st.goal)+(Math.abs(df)>=1?` (目標${df>0?'+':'−'}${ms(Math.abs(df))})`:'');$('#hAvg').textContent=ms(st.avg)+'/km';const hf=st.segs.filter(s=>s.b<=st.D/2+1).reduce((a,s)=>a+s.t,0);if($('#hHalf'))$('#hHalf').textContent=hms(hf)+' / '+hms(st.goal-hf)}
   st.stg.forEach(r=>{const id=r.k<0?'r':r.k;const c=x=>document.getElementById('sg_'+id+'_'+x);if(!c('lap'))return;const t0=timeAt(st,r.from*1000),t1=timeAt(st,r.to*1000);
     c('lap').textContent=hms(t1-t0);const pi=document.getElementById('sp_'+r.k);if(c('pace'))c('pace').textContent=ms(r.avgPace);c('cum').textContent=hms(t1);c('clk').textContent=clock(p.start,t1);if(c('rg'))c('rg').textContent=r.from.toFixed(1)+'–'+r.to.toFixed(1)});
   if($('#splitKm')){
@@ -1131,7 +1133,10 @@ function bgmObj(){const races=[];Object.keys(S.strat).forEach(id=>{const r=R(id)
     const rows=st.stg.map((q,i,a)=>{const ps=tsec(q.pace)>0?tsec(q.pace):q.avgPace;return {to:i===a.length-1?null:+q.to.toFixed(3),spd:3600/ps,pace:ms(ps),name:q.name||''}}).filter(x=>x.spd>=3&&x.spd<=30);
     if(!rows.length)return;races.push({id:String(id),name:r.name||'',date:r.d,start:r.start||'',km:+(st.D/1000).toFixed(3),goal:Math.round(tsec(p.goal)||0),predict:Math.round(st.goal),strat:rows,updated:+(S.strat[String(id)]||{}).updated||0})});
   return {app:'marathon-board-pc',v:1,saved:new Date().toISOString(),races}}
-async function putBgm(){bgmSent=true;try{await dbxPut(BF,JSON.stringify(bgmObj()),'h')}catch(e){bgmSent=false}}
+let bgmAt=0,bgmErr=false;
+function bgmStUpd(){const el=document.getElementById('bgmSt');if(!el)return;if(!dbxOn()){el.textContent='スマートフォンへ送るには Dropbox につなぎます';el.className='note';return}
+  const d=bgmAt?new Date(bgmAt):null;el.textContent=bgmErr?'スマートフォンへ送れませんでした':SY.dirty.p?'スマートフォンへ送信中…':d?'スマートフォンへ送信済み '+pad(d.getHours())+':'+pad(d.getMinutes()):'';el.className='note bgmst'+(bgmErr?' up':'')}
+async function putBgm(){bgmSent=true;const was=bgmAt;try{await dbxPut(BF,JSON.stringify(bgmObj()),'h');bgmAt=Date.now();bgmErr=false;if(was&&UI.v==='strat')toast('戦略をスマートフォン（マラソンBGM）へ送りました')}catch(e){bgmSent=false;bgmErr=true}bgmStUpd()}
 async function up(f,rev){const r=await dbxPut(f==='k'?KF:PF,JSON.stringify(f==='k'?kanriObj():pcObj()),rev);if(r&&r.conflict)throw 'conflict';SY.rev[f]=r.rev;SY.dirty[f]=false;sySave();if(f==='p')putBgm()}
 async function pull(){if(!dbxOn()||busy)return;busy=true;dbxState('同期中…');let changed=false;
   try{for(const f of ['k','p']){const m=await dbxGetR(f==='k'?KF:PF);
@@ -1149,7 +1154,7 @@ async function push(f){if(!dbxOn()||!SY.dirty[f])return;if(busy){again=true;retu
   catch(e){busy=false;if(e==='conflict'){if(push.cf){dbxState('同期できません（このPCには保存済み）');return}push.cf=true;try{await pull()}finally{push.cf=false}return}dbxState(dbxErr(e))}
   if(again){again=false;push('k');push('p')}}
 const dbxErr=e=>e==='auth'||e===400||e===401?'Dropboxの許可が切れています（つなぎ直してください）':'同期できません（このPCには保存済み）';
-function dbxState(t){const el=$('#sync');if(!el)return;const on=dbxOn();const d=SY.at?new Date(SY.at):null;
+function dbxState(t){try{bgmStUpd()}catch(e){}const el=$('#sync');if(!el)return;const on=dbxOn();const d=SY.at?new Date(SY.at):null;
   t=t||(on?(SY.dirty.k||SY.dirty.p?'未同期の変更あり':'Dropboxと同期済み'+(d?' '+pad(d.getHours())+':'+pad(d.getMinutes()):'')):'このPCのみに保存');
   el.classList.toggle('on',on);el.querySelector('span').textContent=t;const b=$('#bDbx');if(b)b.textContent=on?'Dropbox：同期の設定':'Dropboxにつなぐ'}
 function dbxPanel(){const on=dbxOn(),own=!!lsJ(TOK),d=SY.at?new Date(SY.at):null,file=location.protocol==='file:';
@@ -1221,6 +1226,23 @@ function askPset(t){const o=PSOLD[t.id];if(!o||o.plan!==UI.plan)return;const [k,
   $('#psY').onclick=()=>{done=true;closeModal();const q=get('plans',UI.plan);recalcStages(q);put('plans',UI.plan,q);delete PSOLD[t.id];render();toast(lb+'を変えて、全ステージのペースを計算し直しました')};
   $('#psN').onclick=()=>{closeModal();revert()};
   $('#modalRoot .modal').onclick=e=>{if(e.target.classList.contains('modal')){closeModal();revert()}}}
+/* ステージを変えたら、変更するかを確認する。変更しないときは元に戻す */
+const STOLD={};const stSnap=()=>{const q=get('plans',UI.plan);return {plan:UI.plan,has:!!(q&&q.stages),stages:q&&q.stages?JSON.parse(JSON.stringify(q.stages)):null,tot:strategy(planOf(UI.plan)).goal}};
+function askStage(sn,desc){if(!sn||sn.plan!==UI.plan)return;const p=planOf(UI.plan);if(!p)return;const st=strategy(p);const q=get('plans',UI.plan);if(JSON.stringify(q.stages||null)===JSON.stringify(sn.stages))return;
+  const df=Math.round(st.goal-st.target);let done=false;
+  const revert=()=>{if(done)return;done=true;closeModal();const r=get('plans',UI.plan);if(sn.has)r.stages=sn.stages;else delete r.stages;put('plans',UI.plan,r);render();toast('元に戻しました')};
+  modal(`<h3>${esc(desc)}</h3><p>合計（予想タイム） ${hms(sn.tot)} → <b>${hms(st.goal)}</b>（目標${Math.abs(df)<1?'どおり':(df>0?'より +':'より −')+ms(Math.abs(df))}）</p><p>この変更を戦略に反映しますか？</p><div class="bar"><button class="btn pri" id="sgY">変更する</button><button class="btn" id="sgN">変更しない（元に戻す）</button></div>`);
+  $('#sgY').onclick=()=>{done=true;closeModal();toast('変更しました')};$('#sgN').onclick=revert;
+  $('#modalRoot .modal').onclick=e=>{if(e.target.classList.contains('modal'))revert()}}
+document.addEventListener('focusin',e=>{const t=e.target;if(!t||t.dataset.st==null||!['pace','to'].includes(t.dataset.k))return;if(!planOf(UI.plan))return;STOLD.k=t.dataset.st+':'+t.dataset.k;STOLD.v=t.value;STOLD.sn=stSnap()});
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.dataset.st==null||!['pace','to'].includes(t.dataset.k))return;if(STOLD.k!==t.dataset.st+':'+t.dataset.k)return;const ov=STOLD.v,sn=STOLD.sn;STOLD.k=null;
+  setTimeout(()=>{const q=(get('plans',UI.plan).stages||[])[+t.dataset.st]||{};const nv=t.dataset.k==='pace'?(q.pace||''):String(q.to??'');if(String(nv)===String(ov))return;
+    const nm=q.name||num(q.to).toFixed(1)+'kmまでのステージ';askStage(sn,`${nm}の${t.dataset.k==='pace'?'1kmのペース':'終わりのkm'}を ${ov||'（空欄）'} → ${nv} に変えます`)},60)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-delst],[data-preset],[data-act=addStage]');if(!b||!planOf(UI.plan))return;const sn=stSnap();const d=b.dataset;
+  const desc=d.delst!=null?`ステージ「${(()=>{const r=(get('plans',UI.plan).stages||[])[+d.delst];return r?(r.name||num(r.to).toFixed(1)+'kmまで'):''})()}」を削除します`:d.preset?`ステージを「${d.preset}」のひな形に変えます`:'ステージを追加します';
+  setTimeout(()=>askStage(sn,desc),80)},true);
+document.addEventListener('mousedown',e=>{if(!e.target.closest||!e.target.closest('#prof')||!planOf(UI.plan))return;const sn=stSnap();const up=()=>{window.removeEventListener('mouseup',up);setTimeout(()=>askStage(sn,'高低差の図でステージの区切りを変えます'),120)};window.addEventListener('mouseup',up)},true);
+document.addEventListener('keydown',e=>{if(e.key!=='Delete'||UI.selSt==null||!planOf(UI.plan)||UI.v!=='strat')return;const sn=stSnap();setTimeout(()=>askStage(sn,'ステージの区切りを削除します'),120)},true);
 /* ---------- boot ---------- */
 loadLocal();try{UI.pin=localStorage.getItem('marathonBoardPin')!=='0'}catch(e){}try{const u=JSON.parse(localStorage.getItem('marathonBoardUI')||'null');if(u){UI.v=u.v||'race';UI.plan=u.plan||null}}catch(e){}
 const hh=location.hash.slice(1);if(['race','money','strat','prac','rec','list'].includes(hh))UI.v=hh;
