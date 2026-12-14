@@ -253,18 +253,37 @@ td.nxt{font-size:12px;color:var(--acc);white-space:nowrap}.ok{color:var(--ok);fo
 .gxi{display:grid;grid-template-columns:minmax(0,1fr) auto;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}.gxi:hover{border-color:var(--acc)}.gxi small{grid-column:1;font-size:11px;color:var(--mute)}.gxi .sb{grid-row:1/3;grid-column:2;align-self:center}.gxi.top{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--panel))}
 
 .secbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 8px;font-size:13px}.secbar:empty{display:none}.secbar select{width:auto;padding:3px 6px}.secbar .chips{display:flex;flex-wrap:wrap;gap:4px}.secbar .chips button{border:1px solid var(--line);background:var(--card,#fff);color:inherit;border-radius:999px;padding:3px 11px;font:inherit;font-size:12px;cursor:pointer;font-variant-numeric:tabular-nums}.secbar .chips button[aria-pressed=true]{background:var(--blue,#2457d6);border-color:var(--blue,#2457d6);color:#fff;font-weight:700}.secbar .tcnt{margin-left:auto;color:var(--mute)}.secbar .tcnt b{color:#e8590c}
+
+.sgrid{display:grid;grid-template-columns:minmax(420px,32%) minmax(0,1fr);gap:14px;align-items:start}
+.smap{display:flex;flex-direction:column;height:680px}.smap #map{flex:1;min-height:300px;position:relative}
+.sgrid.pin .smap{position:sticky;top:var(--pinh,0px);height:calc(100vh - var(--pinh,0px) - 14px);min-height:420px}
+.sright{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sgrid.pin .sprof{position:sticky;top:var(--pinh,0px);z-index:5;box-shadow:0 8px 10px -10px rgba(0,0,0,.35)}
+.sprof .pscroll .fig{min-height:230px}
+.stratg3{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+.stratg3 .sgates{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+.cmp table th,.cmp table td{padding:4px 5px;font-size:13px}
+.cmp .stg input{padding:3px 5px;font-size:13px}.cmp .stg input[data-k=name]{min-width:0!important;width:96px}.cmp .stg input[data-k=to]{width:72px!important}.cmp .stg input[data-k=pace]{width:76px!important}
+.cmp .kmi{width:56px}.cmp .kms{max-height:560px}
+.app.rc{grid-template-columns:44px minmax(0,1fr)}
+.rail{position:sticky}.rtog{position:absolute;top:10px;right:8px;background:none;border:1px solid color-mix(in srgb,var(--bg) 35%,transparent);color:inherit;border-radius:6px;width:28px;height:26px;cursor:pointer;font-size:14px;line-height:1;padding:0}
+.rtog:hover{border-color:var(--acc)}
+.app.rc .rail{padding:44px 4px 10px}.app.rc .rail>*:not(.rtog):not(.nav):not(.sync){display:none}
+.app.rc .rtog{right:7px}
+.app.rc .nav{font-size:0;padding:9px 0;text-align:center}.app.rc .nav small{display:none}.app.rc .nav::before{content:attr(data-s);font-size:11px;font-weight:700;writing-mode:vertical-rl;letter-spacing:.1em}
+.app.rc .sync{font-size:0;justify-content:center;margin-top:auto}
 svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;font-size:12px;fill:var(--mute)}
 </style>
 </head>
 <body>
 <div class="app">
   <nav class="rail">
-    <h1>マラソン<br><b>戦略</b>ボード</h1>
-    <button class="nav" data-v="race">大会<small>日程・コース・成績</small></button>
-    <button class="nav" data-v="money">申込・費用<small>申込・抽選・予約・支払い</small></button>
-    <button class="nav" data-v="strat">本番レース戦略<small>ペース・ステージ・関門</small></button>
-    <button class="nav" data-v="prac">練習<small>メニュー＆戦略</small></button>
-    <button class="nav" data-v="rec">実績<small>レース記録・トレーニング</small></button>
+    <button class="rtog" id="bRail" title="メニューを隠す">⇐</button><h1>マラソン<br><b>戦略</b>ボード</h1>
+    <button class="nav" data-v="race" data-s="大会">大会<small>日程・コース・成績</small></button>
+    <button class="nav" data-v="money" data-s="費用">申込・費用<small>申込・抽選・予約・支払い</small></button>
+    <button class="nav" data-v="strat" data-s="戦略">本番レース戦略<small>ペース・ステージ・関門</small></button>
+    <button class="nav" data-v="prac" data-s="練習">練習<small>メニュー＆戦略</small></button>
+    <button class="nav" data-v="rec" data-s="実績">実績<small>レース記録・トレーニング</small></button>
     <div class="grow"></div>
     <button class="rb" id="bImport">読込（GPX / CSV / JSON）</button>
     <button class="rb" id="bBackup">バックアップ書出し（JSON）</button><div class="rnote">大会管理（スマホ版）と同じ形式</div>
@@ -572,14 +591,18 @@ function renderStrat(){const {plans,p}=curPlan();
     <label title="プラス＝後半を速く（ネガティブスプリット）、マイナス＝後半を遅く、0＝イーブン。ペース空欄のステージに使います">前後半のペース差<input id="p_neg" data-f="neg" type="number" step="0.5" value="${esc(p.neg??1)}" style="width:70px">%</label>
     <label title="混雑するスタート直後の1kmを何秒遅く見積もるか">1km目の余裕<input id="p_first" data-f="first" type="number" value="${esc(p.first??5)}" style="width:64px">秒</label>
     <span class="note" id="stWarn2"></span><button class="btn sm" data-act="resetManual" title="ステージと1kmの手入力ペースを消して、目標タイムから計算し直します">目標タイムから再計算</button><span class="tbtns" style="margin-left:auto">${allBtn().replace('btn tg','btn tg sm').replace('過去・落選の大会も表示','過去も表示')}${pinBtn()}<button class="btn sm" data-act="gpx">GPX読込</button><button class="btn sm" data-act="csvSplit">スプリットCSV</button></span></div>`;
-  let h=pinWrap(head+setbar+'<div id="reBanner" class="rebanner" hidden></div>'+vizRows(st,co,true));
+  let h=pinWrap(head+setbar+'<div id="reBanner" class="rebanner" hidden></div>');
+  const pin=UI.pin!==false?' pin':'';
+  h+=`<div class="sgrid${pin}"><div class="panel smap"><div class="ph"><h3>コース${co?' ・ '+esc(co.name):''}</h3></div><div class="secbar" id="secBar"></div><div class="fig" id="map"></div></div><div class="sright">
+    <div class="panel sprof"><div class="ph"><h3>高低差と目標ペース</h3><span class="stats" id="stTop" style="margin:0 0 0 12px"></span></div><div class="pscroll" id="profWrap"><div class="fig ftop" id="prof"></div></div>
+    <div class="legend"><span><i style="background:var(--acc2)"></i>平均標高</span><span><i style="background:var(--acc)"></i>目標ペース（右軸・上ほど速い）</span><span><i style="background:#d11a2a"></i>関門</span><span><i style="background:var(--blue)"></i>区切り：クリックで追加・ドラッグで移動・選んでDeleteで削除</span></div></div>`;
   const gs=gatesOf(p);
-  h+=`<div class="stratg2"><div class="panel">${stageEditor(p,st)}</div>
+  h+=`<div class="stratg3 cmp"><div class="panel">${stageEditor(p,st)}</div>
     <div class="panel"><div class="bar" style="margin-bottom:6px;gap:8px"><b style="margin-right:auto">1kmごとの目標</b><span id="kmHead" class="bar" style="gap:8px"></span></div><div class="kms" id="splitKm"></div></div>
-    <div style="display:flex;flex-direction:column;gap:14px"><div class="panel"><div class="bar" style="margin-bottom:6px"><b style="margin-right:auto">関門</b><button class="btn sm" data-act="addGate">＋ 関門を追加</button></div>
+    <div class="sgates"><div class="panel"><div class="bar" style="margin-bottom:6px"><b style="margin-right:auto">関門</b><button class="btn sm" data-act="addGate">＋ 関門を追加</button></div>
       <table class="gtb"><thead><tr><th>km</th><th>閉鎖時刻</th><th class="n">予定通過</th><th class="n">余裕</th><th></th></tr></thead><tbody>${gs.map((g,i)=>`<tr><td><input data-gt="${i}" data-k="km" type="number" step="0.1" value="${esc(g.km)}" style="width:62px"></td><td><input data-gt="${i}" data-k="close" type="time" value="${esc(g.close)}" style="width:104px"></td><td class="n" id="gt_${i}_pass"></td><td class="n" id="gt_${i}_mar"></td><td><button class="btn sm del" data-delgt="${i}">×</button></td></tr>`).join('')||'<tr><td colspan="5" class="note">関門はまだありません</td></tr>'}</tbody></table>
       <p class="note">大会管理の「関門」欄と同じデータです。余裕10分未満は橙。</p></div>
-      <div class="panel" data-c="plans" data-id="${esc(p.id)}"><label class="f">戦略メモ（展開・注意点）<textarea id="p_tactic" data-f="tactic" style="min-height:220px">${esc(p.tactic??'')}</textarea></label></div></div></div>`;
+      <div class="panel" data-c="plans" data-id="${esc(p.id)}"><label class="f">戦略メモ（展開・注意点）<textarea id="p_tactic" data-f="tactic" style="min-height:180px">${esc(p.tactic??'')}</textarea></label></div></div></div></div></div>`;
   $('#main').innerHTML=h;raceDyn()}
 
 /* ---------- 3. records: race records first, training second ---------- */
@@ -849,7 +872,7 @@ function raceDyn(){const p=planOf(UI.plan);if(!p)return;const st=strategy(p);con
         window.addEventListener('mousemove',mv);window.addEventListener('mouseup',upf)}});
       g.onmouseenter=()=>showTip(X(q.to*1000),(q.name||'区切り')+' '+q.to.toFixed(1)+'km：ドラッグで移動、クリックで選択して Delete キーで削除')});
   });
-  {const pw=$('#profWrap'),pe=$('#prof');if(pw&&pe){const need=44+(SP?76:16)+st.D/5000*PX5;pe.style.width=UI.sec?'100%':Math.max(need,pw.clientWidth)+'px';pw.scrollLeft=UI.sec?0:UI.pscroll||0;pw.onscroll=()=>{UI.pscroll=pw.scrollLeft}}}
+  {const pw=$('#profWrap'),pe=$('#prof');if(pw&&pe){const need=44+(SP?76:16)+st.D/5000*PX5;pe.style.width=UI.sec||need<=pw.clientWidth?'100%':need+'px';pw.scrollLeft=UI.sec?0:UI.pscroll||0;pw.onscroll=()=>{UI.pscroll=pw.scrollLeft}}}
   profInto($('#prof'),!!UI.sec);if($('#profZ'))profInto($('#profZ'),true);
 }
 /* ---------- 2. practice (paces follow the target race's goal time) ---------- */
@@ -1171,6 +1194,9 @@ function fixTimes(){document.querySelectorAll('input[type=text],input:not([type]
 const fixIn=t=>{if(!t||t.tagName!=='INPUT'||!(t.type==='text'||!t.getAttribute('type')))return;const n=normT(t.value);if(n&&n!==t.value)t.value=n};
 document.addEventListener('change',e=>fixIn(e.target),true);document.addEventListener('keydown',e=>{if(/^(Enter|Tab|ArrowUp|ArrowDown)$/.test(e.key))fixIn(e.target)},true);
 document.addEventListener('focusout',e=>{const t=e.target;if(!t||t.tagName!=='INPUT'||!(t.type==='text'||!t.getAttribute('type')))return;const n=normT(t.value);if(n&&n!==t.value){t.value=n;t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}))}},true);
+function railSet(c){const a=document.querySelector('.app');if(!a)return;a.classList.toggle('rc',c);const b=$('#bRail');if(b){b.textContent=c?'⇒':'⇐';b.title=c?'メニューを表示':'メニューを隠す'}try{localStorage.setItem('mpc-rail',c?'1':'')}catch(e){}}
+try{railSet(localStorage.getItem('mpc-rail')==='1')}catch(e){}
+document.addEventListener('click',e=>{if(e.target.closest('#bRail')){railSet(!document.querySelector('.app').classList.contains('rc'));render()}});
 /* ---------- boot ---------- */
 loadLocal();try{UI.pin=localStorage.getItem('marathonBoardPin')!=='0'}catch(e){}try{const u=JSON.parse(localStorage.getItem('marathonBoardUI')||'null');if(u){UI.v=u.v||'race';UI.plan=u.plan||null}}catch(e){}
 const hh=location.hash.slice(1);if(['race','money','strat','prac','rec','list'].includes(hh))UI.v=hh;
