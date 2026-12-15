@@ -348,7 +348,9 @@ function scrollToday(){const key=UI.v+'|'+UI.listWhen+'|'+UI.listSort+'|'+UI.lis
   if(UI._stk===key)return;UI._stk=key;const sc=tb.closest('.scroll');const th=tb.parentNode.querySelector('thead');const hh=th?th.offsetHeight:0;
   requestAnimationFrame(()=>{if(!f){if(sc)sc.scrollTop=0;return}if(sc&&sc.scrollHeight>sc.clientHeight+4){sc.scrollTop+=f.getBoundingClientRect().top-sc.getBoundingClientRect().top-hh-4;}else f.scrollIntoView({block:'start'});});}
 const JRMODES=['新幹線','特急','在来線'];
-function openEff(t){if(t.open)return {d:t.open,est:false};const base=t.dd||(R(t.race)||{}).d;if(base&&JRMODES.includes(t.mode)){const d=pd(base);d.setMonth(d.getMonth()-1);return {d:ymd(d),est:true,rule:'乗車日の1か月前（JR）'}}return null}
+/* 予約状況が「予約不要」など「不要」を含むときは、予約開始日の目安を出さない */
+const noBook=t=>/不要/.test(t.st||'');
+function openEff(t){if(noBook(t))return null;if(t.open)return {d:t.open,est:false};const base=t.dd||(R(t.race)||{}).d;if(base&&JRMODES.includes(t.mode)){const d=pd(base);d.setMonth(d.getMonth()-1);return {d:ymd(d),est:true,rule:'乗車日の1か月前（JR）'}}return null}
 const OPENRULES=[['1か月前','m',1],['2か月前','m',2],['3か月前','m',3],['6か月前','m',6],['330日前','d',330],['355日前','d',355]];
 /* training categories (for coloured bars) */
 const CATS=[['race','本番・大会','#d11a2a'],['long','ロング走','#ff4f00'],['tempo','閾値・ペース走','#2457d6'],['interval','インターバル','#7c3aed'],['jog','ジョグ','#8a8f98'],['other','その他','#c9ccd1']];
@@ -560,7 +562,7 @@ function travelPanel(id){const a=travelOf(id).sort((x,y)=>(x.dd||'').localeCompa
   return `<div class="panel"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0 auto 0 0">予約・精算（交通・宿泊）</h3><span class="note" id="trSum">旅費計 ${yen(tAmt(id))}円${un?` ・ <span class="up">未予約 ${un}件</span>`:''}</span><button class="btn sm" data-act="addTravel">＋ 予約を追加</button></div>
   <div class="scroll"><table class="grid"><thead><tr>${TRCOLS.map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>${a.map(t=>`<tr data-c="travel" data-id="${esc(t._id)}">${TRCOLS.map(([k,,ty,o,w])=>`<td>${cellIn(t,k,ty,o,w)}</td>`).join('')}<td><button class="btn sm del" data-deltr="${esc(t._id)}">×</button></td></tr>`).join('')||`<tr><td colspan="${TRCOLS.length+1}" class="note">予約はまだありません。交通や宿の予約・支払いを記録すると、旅費計と未予約の件数が大会一覧にも出ます。</td></tr>`}</tbody></table></div></div>`}
 function cellIn(o,k,ty,opt,w){opt=opt||{};const st=w?` style="min-width:${w}px"`:'';
-  if(ty==='open'){const e=openEff(o);return `<div class="dcell"><input data-f="open" type="date" value="${esc(o.open||'')}" style="width:140px"><select data-openrule style="width:62px" title="出発日から逆算"><option value="">目安</option>${OPENRULES.map(([l])=>`<option>${l}</option>`).join('')}</select></div>${!o.open&&e?`<div class="note">${esc(fd(e.d))}頃（${esc(e.rule)}）</div>`:''}`}
+  if(ty==='open'){const e=openEff(o);return `<div class="dcell"><input data-f="open" type="date" value="${esc(o.open||'')}" style="width:140px"><select data-openrule style="width:62px" title="出発日から逆算"><option value="">目安</option>${OPENRULES.map(([l])=>`<option>${l}</option>`).join('')}</select></div>${!o.open&&e&&(!o.st||o.st==='未予約'||o.st==='キャンセル待ち')?`<div class="note">${esc(fd(e.d))}頃（${esc(e.rule)}）</div>`:''}`}
   if(ty==='sel'){const ls=L(opt.list||k),cur=o[k]??'';return `<select data-f="${k}"${st}><option value=""></option>${ls.map(x=>`<option ${x===cur?'selected':''}>${esc(x)}</option>`).join('')}${cur&&!ls.includes(cur)?`<option selected>${esc(cur)}</option>`:''}</select>`}
   return `<input data-f="${k}" data-ty="${ty}" type="${FT[ty]||'text'}" ${ty==='yen'?'inputmode="numeric"':ty==='n'?'step="any"':''} value="${esc(fv(o,k,ty))}"${st}${ty==='yen'||ty==='n'||ty==='t'||ty==='m'?' class="r"':''}>`}
 
@@ -982,7 +984,7 @@ document.addEventListener('input',e=>{const t=e.target;
   const o=get(c,id);if(!o)return;convert(o,k,ty,t.type==='checkbox'?t.checked:t.value);put(c,id,o);
   if(c==='plans'&&(UI.v==='race'||UI.v==='strat')){if(k==='courseId'){render();return}raceDyn();return}
   if(c==='races'){const r=R(id);const cs=$('#costSum');if(cs)cs.innerHTML=costTxt(r);const mb=$('#mBreak');if(mb)mb.innerHTML=moneyBreak(id);if(k==='name'){const n=$('#dtName');if(n)n.textContent=t.value||'(無題)'}if(k==='net'){const rp=$('#rPace');if(rp)rp.textContent=rpace(r,'net')||'-'}if(UI.v==='race'&&['start','ev','km','limit'].includes(k))raceDyn()}
-  if(c==='travel'){const mb=$('#mBreak');if(mb)mb.innerHTML=moneyBreak((S.travel[id]||{}).race??UI.plan);const ts=$('#trSum');if(ts){const rid=(S.travel[id]||{}).race??UI.plan;const un=travelOf(rid).filter(x=>x.st==='未予約'||x.st==='キャンセル待ち').length;ts.innerHTML=`旅費計 ${yen(tAmt(rid))}円${un?` ・ <span class="up">未予約 ${un}件</span>`:''}`;const cs=$('#costSum');if(cs)cs.innerHTML=costTxt(R(rid))}}
+  if(c==='travel'){if(['st','mode','dd'].includes(k))setTimeout(render,0);const mb=$('#mBreak');if(mb)mb.innerHTML=moneyBreak((S.travel[id]||{}).race??UI.plan);const ts=$('#trSum');if(ts){const rid=(S.travel[id]||{}).race??UI.plan;const un=travelOf(rid).filter(x=>x.st==='未予約'||x.st==='キャンセル待ち').length;ts.innerHTML=`旅費計 ${yen(tAmt(rid))}円${un?` ・ <span class="up">未予約 ${un}件</span>`:''}`;const cs=$('#costSum');if(cs)cs.innerHTML=costTxt(R(rid))}}
 });
 function scaleP(v,ratio){const t=tsec(v);return t>0?ms(t*ratio):v}
 let kmLock=false;
