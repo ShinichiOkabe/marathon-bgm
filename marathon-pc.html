@@ -367,15 +367,23 @@ function bgmRows(base){if(!BGMD||!Array.isArray(BGMD.list))return [];const del=n
   BGMD.list.forEach(x=>{if(!x||del.has(x.id)||!x.at||!(+x.km>0))return;const t=new Date(+x.at);const d=t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());const km=+(+x.km).toFixed(2);
     const race=x.kind==='race';
     if(base.some(y=>y.d===d&&(Math.abs(num(y.km)-km)<0.15||(race&&catOf(y)==='race'))))return;
-    out.push({d,what:x.name||(race?'本番':x.kind==='in'?'屋内':'屋外の練習'),km,kcal:x.kcal!=null?x.kcal:undefined,memo:'マラソンBGM（'+(race?'本番':x.kind==='in'?'屋内':'屋外')+'）',_bgm:1,_k:'B'+x.id,_race:race?'bgm':undefined,_tm:pad(t.getHours())+':'+pad(t.getMinutes())})});
+    out.push({d,what:x.name||(race?'本番':x.kind==='in'?'屋内':'屋外の練習'),km,kcal:x.kcal!=null?x.kcal:undefined,memo:'マラソンBGM'+(x.mi!=null?'マイル版':'')+'（'+(race?'本番':x.kind==='in'?'屋内':'屋外')+(x.mi!=null?'・'+(+x.mi).toFixed(2)+'mi':'')+'）',_bgm:1,_k:'B'+x.id,_race:race?'bgm':undefined,_tm:pad(t.getHours())+':'+pad(t.getMinutes())})});
   return out}
 /* スマホのマラソンBGMに同じ日の本番の記録（GPSで測った距離）があれば、大会の成績から作る距離よりそちらを使う */
 function bgmRaceOn(d){if(!BGMD||!Array.isArray(BGMD.list))return false;const del=new Set(BGMD.del||[]);return BGMD.list.some(x=>x&&x.kind==='race'&&!del.has(x.id)&&x.at&&+x.km>0&&(()=>{const t=new Date(+x.at);return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())===d})())}
 let bgmDistBusy=false;
 async function loadBgmDist(){if(!dbxOn()||bgmDistBusy)return;bgmDistBusy=true;
-  try{const m=await dbxGetR('/distance.json');if(m&&m.text){const o=JSON.parse(m.text);const old=JSON.stringify(BGMD);BGMD={list:o.list||[],del:o.del||[],at:Date.now()};
+  try{const rd=async path=>{try{const m=await dbxGetR(path);if(!m||!m.text)return null;const o=JSON.parse(m.text);const del=new Set(o.del||[]);return (o.list||[]).filter(x=>x&&!del.has(x.id))}catch(e){return null}};
+    /* km版は /distance.json（km）、マイル版は /mile/distance.json（マイルで保存）。マイル版は km に直して合わせる */
+    const [K,M]=await Promise.all([rd('/distance.json'),rd('/mile/distance.json')]);
+    if(K||M){const MI=1.609344,dk=x=>{const t=new Date(+x.at);return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())};
+      const list=(K||[]).slice();
+      (M||[]).forEach(x=>{if(!(+x.km>0)||!x.at)return;const km=+(+x.km*MI).toFixed(2);
+        if(list.some(y=>dk(y)===dk(x)&&Math.abs(+y.km-km)<0.2))return; /* 同じ走りを両方の版で記録したときは1回だけ */
+        list.push(Object.assign({},x,{id:'mi:'+x.id,km,mi:+x.km}))});
+      const old=BGMD&&JSON.stringify(BGMD.list);BGMD={list,del:[],at:Date.now(),nK:(K||[]).length,nM:(M||[]).length};
       try{localStorage.setItem('mpc-bgmdist',JSON.stringify(BGMD))}catch(e){}
-      if(JSON.stringify(BGMD.list)!==JSON.stringify(old&&JSON.parse(old)&&JSON.parse(old).list)&&UI.v==='rec')render()}}catch(e){}bgmDistBusy=false}
+      if(JSON.stringify(list)!==old&&UI.v==='rec')render()}}catch(e){}bgmDistBusy=false}
 const badge=r=>{const s=st2(r);return s?`<span class="sb ${SCLS[s]||'s-oth'}">${esc(s)}</span>`:''};
 const entryCost=r=>num(r.fee)+num(r.goods)+num(r.bank);
 const travelOf=id=>list('travel').filter(t=>+t.race===+id);
@@ -683,7 +691,7 @@ function renderTrain(tabs){const log=runLog().sort((a,b)=>(b.d||'').localeCompar
   h+=`<div class="panel"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0 auto 0 0">トレーニング記録（${tr.length}件${nB?`／うちマラソンBGM ${nB}件`:''}）</h3><input id="trq" placeholder="内容・メモ・日付で絞込" value="${esc(UI.trQ)}" style="width:240px"></div>
     <div class="scroll" style="max-height:620px"><table class="grid ttab"><thead><tr><th></th><th></th><th>日付</th><th>トレーニング内容・大会名</th><th class="n">距離(km)</th><th class="n">時間</th><th class="n">1km平均</th><th class="n">消費kcal</th><th>メモ</th></tr></thead><tbody>
     ${rows.slice(0,400).map(t=>{const k=kcalOf(t);const c=CATS.find(z=>z[0]===catOf(t));if(t._bgm)return `<tr class="bgmrow"><td><span class="bgmtag" title="スマホのマラソンBGMの記録です。直す・消すはスマホで行います">BGM</span></td><td><i class="cdot" style="background:${c[2]}" title="${esc(c[1])}"></i></td><td><input type="date" readonly tabindex="-1" value="${esc(t.d)}"></td><td><input readonly tabindex="-1" value="${esc(t.what)}"></td><td><input readonly tabindex="-1" value="${esc(t.km)}" class="r"></td><td><input readonly tabindex="-1" value="" class="r"></td><td class="n"></td><td><input readonly tabindex="-1" value="${t.kcal!=null?esc(fmtN(t.kcal)):''}" placeholder="${t.kcal==null&&k&&k.est?fmtN(k.v)+'＊':''}" class="r"></td><td><input readonly tabindex="-1" value="${esc(t.memo+' '+(t._tm||''))}"></td></tr>`;return `<tr data-c="train" data-id="${esc(t._k)}"><td><button class="btn sm del" data-deltrain="${esc(t._k)}" title="この記録を削除">削除</button></td><td><i class="cdot" style="background:${c[2]}" title="${esc(c[1])}"></i></td><td><input type="date" data-f="d" value="${esc(t.d)}"></td><td><input data-f="what" value="${esc(t.what)}" style="min-width:220px"></td><td><input data-f="km" data-ty="n" inputmode="decimal" value="${esc(t.km)}" class="r"></td><td><input data-f="sec" data-ty="t" value="${esc(t.sec?hms(t.sec):'')}" class="r" placeholder="0:50:00"></td><td class="n" data-pace>${esc(trPace(t))}</td><td><input data-f="kcal" data-ty="n" inputmode="numeric" value="${esc(t.kcal!=null&&t.kcal!==''?fmtN(t.kcal):'')}" class="r" placeholder="${k&&k.est?fmtN(k.v)+'＊':''}"></td><td><input data-f="memo" value="${esc(t.memo)}" style="min-width:260px"></td></tr>`}).join('')}</tbody></table></div>${rows.length>400?'<p class="note">新しい400件を表示しています。全件はCSVで書き出せます。</p>':''}
-    <p class="note">${dbxOn()?(BGMD?`「BGM」の行は、スマホのマラソンBGMの「走行距離の記録」（Dropbox）から読み込んだものです。同じ日・同じ距離の記録がこちらにある場合は重ねて数えません。直す・消すはスマホで行います。`:'スマホのマラソンBGMの「走行距離の記録」を読み込み中です…'):'Dropboxにつなぐと、スマホのマラソンBGMの「走行距離の記録」もここに表示します。'}</p><p class="note">色は内容から自動判定（ジョグ・ロング・閾値/ペース走・インターバル・本番）。完走・リタイアした大会の距離は、同じ日の記録がなければ走行距離のグラフに自動で加えます。</p></div>`;
+    <p class="note">${dbxOn()?(BGMD?`「BGM」の行は、スマホのマラソンBGMの「走行距離の記録」（Dropbox）から読み込んだものです。マイル版の記録は km に直して合わせます。同じ日・同じ距離の記録がこちらにある場合は重ねて数えません。直す・消すはスマホで行います。`:'スマホのマラソンBGMの「走行距離の記録」を読み込み中です…'):'Dropboxにつなぐと、スマホのマラソンBGMの「走行距離の記録」もここに表示します。'}</p><p class="note">色は内容から自動判定（ジョグ・ロング・閾値/ペース走・インターバル・本番）。完走・リタイアした大会の距離は、同じ日の記録がなければ走行距離のグラフに自動で加えます。</p></div>`;
   $('#main').innerHTML=h}
 
 /* ---------- two lists (大会 / 申込・費用) → click → one race ---------- */
