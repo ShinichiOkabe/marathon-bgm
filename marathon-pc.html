@@ -176,7 +176,7 @@ table.lst thead tr+tr th{top:29px}
 .dcell{display:flex;align-items:center;gap:4px}.dcell input{min-width:0;width:140px}.dcell span{font-size:12px;color:var(--mute);width:16px}
 table.lst tr.past td{background:color-mix(in srgb,var(--soft) 70%,var(--panel))}
 /* 落選・不出走・大会中止・ゆずれーる成立：取消線で薄く */
-tr.gone td{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mute) 80%,transparent);opacity:.5}
+tr.bgmrow td{background:color-mix(in srgb,#6d4fd8 6%,transparent)} .bgmtag{display:inline-block;font-size:11px;font-weight:700;color:#6d4fd8;border:1px solid #6d4fd8;border-radius:6px;padding:1px 6px} tr.gone td{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mute) 80%,transparent);opacity:.5}
 tr.gone td b{color:inherit}
 tr.gone td .sb{text-decoration:none}
 /* 今日以降の最初の大会の上に線 */
@@ -359,7 +359,20 @@ const kcalOf=x=>x.kcal!=null&&x.kcal!==''?{v:num(x.kcal),est:false}:(num(PCS().w
 function runLog(){const tr=trainList();const linked=new Set(tr.filter(x=>x.race!=null).map(x=>+x.race));
   rlist().filter(r=>r.d&&(r.res==='完走'||r.res==='リタイア')&&!linked.has(+r.id)&&!tr.some(x=>x.d===r.d&&x.what&&r.name&&(x.what.includes(r.name)||r.name.includes(x.what)))).forEach(r=>{
     const km=num(r.dist)||(r.res==='リタイア'?num(String(r.dnf||'').replace(/[^\d.]/g,'')):raceKm(r));if(km)tr.push({d:r.d,what:r.name,km,sec:r.res==='完走'?r.net:undefined,_race:r.id,_virt:1})});
-  return tr}
+  bgmRows(tr).forEach(x=>tr.push(x));return tr}
+/* マラソンBGM（スマホ）の「走行距離の記録」：Dropbox の distance.json を読み、大会管理の記録に無いものを加える（表示のみ） */
+let BGMD=(()=>{try{return JSON.parse(localStorage.getItem('mpc-bgmdist')||'null')}catch(e){return null}})();
+function bgmRows(base){if(!BGMD||!Array.isArray(BGMD.list))return [];const del=new Set(BGMD.del||[]);const out=[];
+  BGMD.list.forEach(x=>{if(!x||del.has(x.id)||!x.at||!(+x.km>0))return;const t=new Date(+x.at);const d=t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());const km=+(+x.km).toFixed(2);
+    const race=x.kind==='race';
+    if(base.some(y=>y.d===d&&(Math.abs(num(y.km)-km)<0.15||(race&&catOf(y)==='race'))))return;
+    out.push({d,what:x.name||(race?'本番':x.kind==='in'?'屋内':'屋外の練習'),km,kcal:x.kcal!=null?x.kcal:undefined,memo:'マラソンBGM（'+(race?'本番':x.kind==='in'?'屋内':'屋外')+'）',_bgm:1,_k:'B'+x.id,_race:race?'bgm':undefined,_tm:pad(t.getHours())+':'+pad(t.getMinutes())})});
+  return out}
+let bgmDistBusy=false;
+async function loadBgmDist(){if(!dbxOn()||bgmDistBusy)return;bgmDistBusy=true;
+  try{const m=await dbxGetR('/distance.json');if(m&&m.text){const o=JSON.parse(m.text);const old=JSON.stringify(BGMD);BGMD={list:o.list||[],del:o.del||[],at:Date.now()};
+      try{localStorage.setItem('mpc-bgmdist',JSON.stringify(BGMD))}catch(e){}
+      if(JSON.stringify(BGMD.list)!==JSON.stringify(old&&JSON.parse(old)&&JSON.parse(old).list)&&UI.v==='rec')render()}}catch(e){}bgmDistBusy=false}
 const badge=r=>{const s=st2(r);return s?`<span class="sb ${SCLS[s]||'s-oth'}">${esc(s)}</span>`:''};
 const entryCost=r=>num(r.fee)+num(r.goods)+num(r.bank);
 const travelOf=id=>list('travel').filter(t=>+t.race===+id);
@@ -651,7 +664,7 @@ function renderRec(){const tab=UI.recTab||'race';
     b=Infinity;fr.forEach(r=>{const pb=r.net<b;if(pb)b=r.net;o+=`<circle cx="${X(r.d)}" cy="${Y(r.net)}" r="${pb?6:4.5}" fill="${pb?'var(--acc)':'var(--ink)'}"><title>${esc(fd(r.d)+' '+r.name+' '+hms(r.net))}</title></circle>`;if(pb)o+=`<text x="${X(r.d)+8}" y="${Y(r.net)-6}" style="fill:var(--acc)">${hms(r.net)}</text>`});
     el.innerHTML=`<svg>${o}</svg>`})}
 function raceDetail(id){const r=R(id);if(!r)return;modal(`<div data-c="races" data-id="${esc(id)}"><h3>${esc(r.name)}（${esc(fd(r.d))}）</h3><div class="ps p1">${FIELD(r,['splits','スプリット（1行に「距離km タイム」）','ta',{ph:'5km 0:25:10\n10km 0:50:31'}],'wf')}${FIELD(r,['rmemo','レースメモ（体調・反省など）','ta'],'wf')}${FIELD(r,['dist','実走距離(km)','n'])}</div><div class="bar" style="margin-top:10px"><button class="btn pri" data-close>閉じる</button></div></div>`)}
-function renderTrain(tabs){const log=runLog().sort((a,b)=>(b.d||'').localeCompare(a.d||''));const tr=trainList().sort((a,b)=>(b.d||'').localeCompare(a.d||''));const y=TODAY.slice(0,4),m=TODAY.slice(0,7);
+function renderTrain(tabs){const log=runLog().sort((a,b)=>(b.d||'').localeCompare(a.d||''));const tr=(()=>{const b=trainList();return b.concat(bgmRows(b))})().sort((a,b)=>(b.d||'').localeCompare(a.d||'')||(b._tm||'').localeCompare(a._tm||''));const nB=tr.filter(t=>t._bgm).length;const y=TODAY.slice(0,4),m=TODAY.slice(0,7);
   const sum=f=>log.filter(f).reduce((s,l)=>s+num(l.km),0);
   let h=`<div class="bar"><h2>実績</h2>${tabs}<label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-left:auto">体重 <input id="wkg" type="number" step="0.1" value="${esc(PCS().weight??'')}" style="width:76px" placeholder="kg"> kg</label><button class="btn pri" data-act="newTrain">＋ 記録を追加</button><button class="btn" data-act="csvTrain">CSV</button></div>`;
   if(!log.length){$('#main').innerHTML=h+emptyBox('トレーニング記録はまだありません','練習メニューの「トレーニング記録に追加」や「＋ 記録を追加」で入力するか、マラソン大会管理のバックアップ（JSON）を読み込みます。');return}
@@ -664,10 +677,10 @@ function renderTrain(tabs){const log=runLog().sort((a,b)=>(b.d||'').localeCompar
   h+=`<div class="recg"><div class="panel"><div class="bar" style="margin-bottom:0"><h3 style="margin:0 auto 0 0">月間走行距離（本番含む）</h3>${legend}</div><div class="bars">${months.map(x=>stackBar(x.segs,mx,x.k,x.k===m,`${x.l}${x.r?'🏁':''}`)).join('')}</div></div>
    <div class="panel"><h3>週間走行距離（月曜はじまり）</h3><div class="bars">${wks.map((x,i)=>stackBar(x.segs,wx,x.l+'の週（走った日 '+x.n+'日）',x.cur,x.cur?'今週':(i%2===0?x.l:'&nbsp;'))).join('')}</div></div></div>`;
   const q=UI.trQ.toLowerCase();const rows=tr.filter(t=>!q||(t.what||'').toLowerCase().includes(q)||(t.memo||'').toLowerCase().includes(q)||(t.d||'').includes(q));
-  h+=`<div class="panel"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0 auto 0 0">トレーニング記録（${tr.length}件）</h3><input id="trq" placeholder="内容・メモ・日付で絞込" value="${esc(UI.trQ)}" style="width:240px"></div>
+  h+=`<div class="panel"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0 auto 0 0">トレーニング記録（${tr.length}件${nB?`／うちマラソンBGM ${nB}件`:''}）</h3><input id="trq" placeholder="内容・メモ・日付で絞込" value="${esc(UI.trQ)}" style="width:240px"></div>
     <div class="scroll" style="max-height:620px"><table class="grid ttab"><thead><tr><th></th><th></th><th>日付</th><th>トレーニング内容・大会名</th><th class="n">距離(km)</th><th class="n">時間</th><th class="n">1km平均</th><th class="n">消費kcal</th><th>メモ</th></tr></thead><tbody>
-    ${rows.slice(0,400).map(t=>{const k=kcalOf(t);const c=CATS.find(z=>z[0]===catOf(t));return `<tr data-c="train" data-id="${esc(t._k)}"><td><button class="btn sm del" data-deltrain="${esc(t._k)}" title="この記録を削除">削除</button></td><td><i class="cdot" style="background:${c[2]}" title="${esc(c[1])}"></i></td><td><input type="date" data-f="d" value="${esc(t.d)}"></td><td><input data-f="what" value="${esc(t.what)}" style="min-width:220px"></td><td><input data-f="km" data-ty="n" type="number" step="any" value="${esc(t.km)}" class="r" style="width:80px"></td><td><input data-f="sec" data-ty="t" value="${esc(t.sec?hms(t.sec):'')}" class="r" style="width:90px" placeholder="0:50:00"></td><td class="n" data-pace>${esc(trPace(t))}</td><td><input data-f="kcal" data-ty="n" type="number" value="${esc(t.kcal??'')}" class="r" style="width:80px" placeholder="${k&&k.est?Math.round(k.v)+'＊':''}"></td><td><input data-f="memo" value="${esc(t.memo)}" style="min-width:260px"></td></tr>`}).join('')}</tbody></table></div>${rows.length>400?'<p class="note">新しい400件を表示しています。全件はCSVで書き出せます。</p>':''}
-    <p class="note">色は内容から自動判定（ジョグ・ロング・閾値/ペース走・インターバル・本番）。完走・リタイアした大会の距離は、同じ日の記録がなければ走行距離のグラフに自動で加えます。</p></div>`;
+    ${rows.slice(0,400).map(t=>{const k=kcalOf(t);const c=CATS.find(z=>z[0]===catOf(t));if(t._bgm)return `<tr class="bgmrow"><td><span class="bgmtag" title="スマホのマラソンBGMの記録です。直す・消すはスマホで行います">BGM</span></td><td><i class="cdot" style="background:${c[2]}" title="${esc(c[1])}"></i></td><td>${esc(t.d.replace(/-/g,'/'))} <small class="note">${esc(t._tm||'')}</small></td><td>${esc(t.what)}</td><td class="n">${esc(nf1(t.km))}</td><td></td><td></td><td class="n">${t.kcal!=null?esc(Math.round(t.kcal)):(k&&k.est?Math.round(k.v)+'＊':'')}</td><td class="note">${esc(t.memo)}</td></tr>`;return `<tr data-c="train" data-id="${esc(t._k)}"><td><button class="btn sm del" data-deltrain="${esc(t._k)}" title="この記録を削除">削除</button></td><td><i class="cdot" style="background:${c[2]}" title="${esc(c[1])}"></i></td><td><input type="date" data-f="d" value="${esc(t.d)}"></td><td><input data-f="what" value="${esc(t.what)}" style="min-width:220px"></td><td><input data-f="km" data-ty="n" type="number" step="any" value="${esc(t.km)}" class="r" style="width:80px"></td><td><input data-f="sec" data-ty="t" value="${esc(t.sec?hms(t.sec):'')}" class="r" style="width:90px" placeholder="0:50:00"></td><td class="n" data-pace>${esc(trPace(t))}</td><td><input data-f="kcal" data-ty="n" type="number" value="${esc(t.kcal??'')}" class="r" style="width:80px" placeholder="${k&&k.est?Math.round(k.v)+'＊':''}"></td><td><input data-f="memo" value="${esc(t.memo)}" style="min-width:260px"></td></tr>`}).join('')}</tbody></table></div>${rows.length>400?'<p class="note">新しい400件を表示しています。全件はCSVで書き出せます。</p>':''}
+    <p class="note">${dbxOn()?(BGMD?`「BGM」の行は、スマホのマラソンBGMの「走行距離の記録」（Dropbox）から読み込んだものです。同じ日・同じ距離の記録がこちらにある場合は重ねて数えません。直す・消すはスマホで行います。`:'スマホのマラソンBGMの「走行距離の記録」を読み込み中です…'):'Dropboxにつなぐと、スマホのマラソンBGMの「走行距離の記録」もここに表示します。'}</p><p class="note">色は内容から自動判定（ジョグ・ロング・閾値/ペース走・インターバル・本番）。完走・リタイアした大会の距離は、同じ日の記録がなければ走行距離のグラフに自動で加えます。</p></div>`;
   $('#main').innerHTML=h}
 
 /* ---------- two lists (大会 / 申込・費用) → click → one race ---------- */
@@ -1177,6 +1190,7 @@ async function pull(){if(!dbxOn()||busy)return;busy=true;dbxState('同期中…'
     SY.at=Date.now();sySave();busy=false;dbxState();if(!bgmSent)putBgm()}
   catch(e){busy=false;dbxState(dbxErr(e))}
   if(changed){checkOld();soon()}if(again){again=false;push('k');push('p')}}
+{const _pl=pull;pull=async function(){const r=await _pl.apply(this,arguments);loadBgmDist();return r}}
 async function push(f){if(!dbxOn()||!SY.dirty[f])return;if(busy){again=true;return}busy=true;dbxState('保存中…');
   try{await up(f,SY.rev[f]||null);busy=false;SY.at=Date.now();sySave();dbxState()}
   catch(e){busy=false;if(e==='conflict'){if(push.cf){dbxState('同期できません（このPCには保存済み）');return}push.cf=true;try{await pull()}finally{push.cf=false}return}dbxState(dbxErr(e))}
