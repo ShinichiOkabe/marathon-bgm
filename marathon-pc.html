@@ -175,6 +175,12 @@ table.lst thead tr+tr th{top:29px}
 .lst .sk0{left:0;min-width:44px;width:44px}.lst .sk1{left:44px;min-width:178px;width:178px}.lst .sk2{left:222px;min-width:230px;width:230px;box-shadow:inset -1px 0 0 var(--line)}
 .dcell{display:flex;align-items:center;gap:4px}.dcell input{min-width:0;width:140px}.dcell span{font-size:12px;color:var(--mute);width:16px}
 table.lst tr.past td{background:color-mix(in srgb,var(--soft) 70%,var(--panel))}
+/* 落選・不出走・大会中止・ゆずれーる成立：取消線で薄く */
+tr.gone td{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mute) 80%,transparent);opacity:.5}
+tr.gone td b{color:inherit}
+tr.gone td .sb{text-decoration:none}
+/* 今日以降の最初の大会の上に線 */
+tr.firstfut td{border-top:2px solid var(--acc)!important}
 table.lst tfoot td{position:sticky;bottom:0;background:var(--soft);border-top:2px solid var(--ink)}
 tr.flash td{background:color-mix(in srgb,var(--acc) 22%,var(--panel))!important;transition:background .3s}
 .recg2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
@@ -335,6 +341,12 @@ function status(r){if(!r.name)return '';if(r.res)return r.res;if(r.lot==='落選
 const st2=r=>r.lot==='補欠'&&!r.res?'補欠':status(r);
 const SCLS={'未申込':'s-un','抽選待ち':'s-lot','出走予定':'s-go','補欠':'s-wait','落選':'s-lost','結果未入力':'s-todo','完走':'s-fin','リタイア':'s-dnf','ゆずれーる申請中':'s-yz','ゆずれーる成立':'s-yzok','DNS(不出走)':'s-lost','大会中止':'s-lost'};
 const GONE=['落選','DNS(不出走)','大会中止','ゆずれーる成立'];
+const isGone=r=>GONE.includes(st2(r));
+/* 一覧を開いたとき、今日以降の大会の所まで送る（開催日の古い順のとき） */
+function scrollToday(){const key=UI.v+'|'+UI.listWhen+'|'+UI.listSort+'|'+UI.listDir+'|'+UI.listSt+'|'+UI.listQ;const tb=document.querySelector('#main table.clk tbody');if(!tb)return;
+  const rows=[...tb.querySelectorAll('tr[data-dd]')];const f=UI.listSort==='d'&&UI.listDir>0?rows.find(x=>x.dataset.dd>=TODAY):null;rows.forEach(x=>x.classList.toggle('firstfut',x===f&&x!==rows[0]));
+  if(UI._stk===key)return;UI._stk=key;const sc=tb.closest('.scroll');const th=tb.parentNode.querySelector('thead');const hh=th?th.offsetHeight:0;
+  requestAnimationFrame(()=>{if(!f){if(sc)sc.scrollTop=0;return}if(sc&&sc.scrollHeight>sc.clientHeight+4){sc.scrollTop+=f.getBoundingClientRect().top-sc.getBoundingClientRect().top-hh-4;}else f.scrollIntoView({block:'start'});});}
 const JRMODES=['新幹線','特急','在来線'];
 function openEff(t){if(t.open)return {d:t.open,est:false};const base=t.dd||(R(t.race)||{}).d;if(base&&JRMODES.includes(t.mode)){const d=pd(base);d.setMonth(d.getMonth()-1);return {d:ymd(d),est:true,rule:'乗車日の1か月前（JR）'}}return null}
 const OPENRULES=[['1か月前','m',1],['2か月前','m',2],['3か月前','m',3],['6か月前','m',6],['330日前','d',330],['355日前','d',355]];
@@ -549,7 +561,7 @@ function updRow(tr,r){tr.querySelectorAll('[data-dv]').forEach(td=>{const k=td.d
 
 /* entry & lottery schedule (gantt) */
 function ganttPanel(){const now=pd(TODAY);const t0=new Date(now.getFullYear(),now.getMonth()-2,1),t1=new Date(t0.getFullYear(),t0.getMonth()+14,1),span=t1-t0;const X=s=>{const d=pd(s);return d?Math.max(0,Math.min(100,(d-t0)/span*100)):null};
-  const rows=rlist().filter(r=>r.name&&r.d&&(r.d>=TODAY||status(r)==='結果未入力')&&pd(r.d)<t1).sort((a,b)=>a.d.localeCompare(b.d));
+  const rows=rlist().filter(r=>r.name&&r.d&&(r.d>=TODAY||status(r)==='結果未入力')&&pd(r.d)<t1&&!isGone(r)).sort((a,b)=>a.d.localeCompare(b.d));/* 落選・出場しない大会は出さない */
   let grid='';for(let i=0;i<=14;i++){const d=new Date(t0.getFullYear(),t0.getMonth()+i,1);const x=(d-t0)/span*100;if(i<14)grid+=`<div class="gm" style="left:${x}%">${d.getMonth()===0||i===0?d.getFullYear()+'/':''}${d.getMonth()+1}月</div>`}
   const nowX=(now-t0)/span*100;
   const mk=(cls,x,tip,lab)=>x==null?'':`<i class="gk ${cls}" style="left:${x}%" title="${esc(tip)}"></i>${lab?`<span class="gl" style="left:${x}%">${esc(lab)}</span>`:''}`;
@@ -691,9 +703,9 @@ function renderRace(){const id=UI.det.race;if(id!=null&&R(id))return renderRaceD
   if(up.length)h+=`<div class="nexts">${up.map(r=>{const d=daysTo(r.d),co=courseOf(r.id);return `<button class="nx" data-open="race:${esc(r.id)}"><span class="nd"><b>${d}</b>日後</span><span class="nn"><b>${esc(r.name)}</b><small>${esc(fd(r.d))}（${dow(r.d)}） ${esc(r.start?'スタート '+r.start:'スタート未入力')} ・ ${esc(evTxt(r))} ・ 制限 ${esc(limTxt(r)||'-')}</small><small>${co?'コースあり':'コース未設定'} ・ 関門 ${parseCps(r.cps).length}か所</small></span></button>`}).join('')}</div>`;
   const {rs}=listRows();
   h+=`<div class="panel">${filterBar()}<div class="scroll tbl"><table class="clk"><thead><tr>${TH('d','開催日')}${TH('name','大会名称')}${TH('pref','都道府県')}${TH('ev','種目・距離')}${TH('start','スタート','n')}${TH('limit','制限時間','n')}${TH('','関門','n')}${TH('','コース')}${TH('cert','公認')}${TH('mcc','MCC')}${TH('_st','状況')}${TH('net','成績','n')}</tr></thead><tbody>
-   ${rs.map(r=>`<tr data-open="race:${esc(r.id)}" class="${(r.d||'9')<TODAY?'past':''}"><td class="dt">${esc(fd(r.d))}<small>${dow(r.d)}</small></td><td class="nm"><b>${esc(r.name||'(無題)')}</b></td><td>${esc(r.pref||'')}</td><td>${esc(evTxt(r))}</td><td class="n">${esc(r.start||'')}</td><td class="n">${esc(limTxt(r))}</td><td class="n">${parseCps(r.cps).length||''}</td><td>${courseOf(r.id)?'<span class="ok">✓ GPX</span>':''}</td><td>${esc(r.cert||'')}</td><td>${esc(r.mcc||'')}</td><td>${badge(r)}</td><td class="n">${esc(resTxt(r))}</td></tr>`).join('')||'<tr><td colspan="12" class="note">条件に合う大会はありません</td></tr>'}</tbody></table></div>
-   <p class="note">${rs.length}件 ・ 行をクリックすると、その大会の情報と成績を編集します。申込・抽選・費用・予約は「申込・費用」で扱います。</p></div>`;
-  $('#main').innerHTML=h}
+   ${rs.map(r=>`<tr data-open="race:${esc(r.id)}" data-dd="${esc(r.d||'9999')}" class="${(r.d||'9')<TODAY?'past':''}${isGone(r)?' gone':''}"><td class="dt">${esc(fd(r.d))}<small>${dow(r.d)}</small></td><td class="nm"><b>${esc(r.name||'(無題)')}</b></td><td>${esc(r.pref||'')}</td><td>${esc(evTxt(r))}</td><td class="n">${esc(r.start||'')}</td><td class="n">${esc(limTxt(r))}</td><td class="n">${parseCps(r.cps).length||''}</td><td>${courseOf(r.id)?'<span class="ok">✓ GPX</span>':''}</td><td>${esc(r.cert||'')}</td><td>${esc(r.mcc||'')}</td><td>${badge(r)}</td><td class="n">${esc(resTxt(r))}</td></tr>`).join('')||'<tr><td colspan="12" class="note">条件に合う大会はありません</td></tr>'}</tbody></table></div>
+   <p class="note">${rs.length}件 ・ 行をクリックすると、その大会の情報と成績を編集します。申込・抽選・費用・予約は「申込・費用」で扱います。落選・不出走・大会中止・ゆずれーる成立の大会は、取消線で薄く表示します。</p></div>`;
+  $('#main').innerHTML=h;scrollToday()}
 function renderRaceDetail(id){const r=R(id);UI.plan=String(id);const p=planOf(id);const st=strategy(p),co=st.co,cs=list('courses');const past=r.d&&r.d<=TODAY;const gs=gatesOf(p);
   const P1=fs=>`<div class="ps p1">${fs.map(f=>FIELD(r,f,'wf')).join('')}</div>`;
   let h=detailBar('race',r);
@@ -710,7 +722,7 @@ function renderRaceDetail(id){const r=R(id);UI.plan=String(id);const p=planOf(id
     <div class="secbar" id="secBar"></div><div class="cview"><div class="fig" id="map"></div><div><div class="stats" id="stTop"></div><div class="pscroll" id="profWrap"><div class="fig" id="prof"></div></div></div></div>
     <div class="legend"><span><i style="background:var(--acc)"></i>上り</span><span><i style="background:var(--acc2)"></i>下り</span><span><i style="background:var(--acc2);height:2px"></i>平均標高（点線）</span><span>高低差にマウスを乗せると地図に同じ地点が出ます</span></div></section>
    <section class="sec res ${past||r.res?'':'fut'}"><h3>成績 ${r.res?badge(r):''}</h3>${past||r.res?'':`<p class="note">開催日（${esc(fd(r.d)||'未定')}）を過ぎたら入力します。</p><details><summary>今入力する</summary>`}
-    <div class="ps p3">${[['res','完走/リタイア','sel'],['net','ネットタイム','t'],['gross','グロスタイム','t'],['rank','総合順位','yen'],['cls','種目（部門）','s'],['erank','種目別順位','yen'],['award','賞','s'],['dnf','リタイア地点','s',{ph:'30.9km'}],['dist','実走距離(km)','n'],['wx','天候','sel'],['temp','気温(℃)','n']].map(f=>FIELD(r,f)).join('')}<div class="f pcx"><span>1km平均</span><b id="rPace">${esc(rpace(r,'net')||'-')}</b></div></div>
+    <div class="ps p3">${[['res','完走/リタイア','sel'],['net','ネットタイム','t'],['gross','グロスタイム','t'],['rank','総合順位','yen'],['cls','種目（部門）','s'],['erank','種目別順位','yen'],['award','賞','s'],...(r.res==='リタイア'||r.dnf?[['dnf','リタイア地点','s',{ph:'例：30.9km'}]]:[]),/* リタイアのときだけ出す */['dist','実走距離(km)','n'],['wx','天候','sel'],['temp','気温(℃)','n']].map(f=>FIELD(r,f)).join('')}<div class="f pcx"><span>1km平均</span><b id="rPace">${esc(rpace(r,'net')||'-')}</b></div></div>
     <div class="ps p2" style="margin-top:6px">${FIELD(r,['splits','スプリット','ta',{ph:'5km 0:25:10\n10km 0:50:31'}],'wf')}${FIELD(r,['rmemo','レースメモ','ta',{ph:'体調・反省など'}],'wf')}</div>${past||r.res?'':'</details>'}</section>
   </div></div>`;
   $('#main').innerHTML=h;raceDyn();if(!co&&!r.gpxUrl)sugGpx(id)}
@@ -723,10 +735,10 @@ function renderMoney(){const id=UI.det.money;if(id!=null&&R(id))return renderMon
   h+=`<div class="lgrid">${ganttPanel()}${todoPanel()}</div>`;
   const {rs}=listRows();const sum=f=>rs.reduce((a,r)=>a+f(r),0);
   h+=`<div class="panel">${filterBar()}<div class="scroll tbl"><table class="clk"><thead><tr>${TH('d','開催日')}${TH('name','大会名称')}${TH('_st','状況')}${TH('ent','方式')}${TH('apd','申込日時')}${TH('apok','申込')}${TH('lotd','抽選発表')}${TH('lot','抽選結果')}${TH('_ec','申込費用','n')}${TH('_ta','旅費','n')}${TH('_tot','総費用','n')}${TH('','予約')}${TH('','次の予定')}</tr></thead><tbody>
-   ${rs.map(r=>`<tr data-open="money:${esc(r.id)}" class="${(r.d||'9')<TODAY?'past':''}"><td class="dt">${esc(fd(r.d))}<small>${dow(r.d)}</small></td><td class="nm"><b>${esc(r.name||'(無題)')}</b></td><td>${badge(r)}</td><td>${esc(r.ent||'')}</td><td>${esc(fd(r.apd))}${r.apn?' <small>'+esc(r.apn)+'</small>':''}</td><td>${r.apok==='済'?'<span class="ok">済</span>':esc(r.apok||'')}</td><td>${esc(fd(r.lotd))}</td><td>${esc(r.lot||'')}</td><td class="n">${yen(entryCost(r))}</td><td class="n">${tAmt(r.id)?yen(tAmt(r.id)):''}</td><td class="n"><b>${yen(entryCost(r)+tAmt(r.id))}</b></td><td>${bkTxt(r.id)}</td><td class="nxt">${esc(nextStep(r))}</td></tr>`).join('')||'<tr><td colspan="13" class="note">条件に合う大会はありません</td></tr>'}</tbody>
+   ${rs.map(r=>`<tr data-open="money:${esc(r.id)}" data-dd="${esc(r.d||'9999')}" class="${(r.d||'9')<TODAY?'past':''}${isGone(r)?' gone':''}"><td class="dt">${esc(fd(r.d))}<small>${dow(r.d)}</small></td><td class="nm"><b>${esc(r.name||'(無題)')}</b></td><td>${badge(r)}</td><td>${esc(r.ent||'')}</td><td>${esc(fd(r.apd))}${r.apn?' <small>'+esc(r.apn)+'</small>':''}</td><td>${r.apok==='済'?'<span class="ok">済</span>':esc(r.apok||'')}</td><td>${esc(fd(r.lotd))}</td><td>${esc(r.lot||'')}</td><td class="n">${yen(entryCost(r))}</td><td class="n">${tAmt(r.id)?yen(tAmt(r.id)):''}</td><td class="n"><b>${yen(entryCost(r)+tAmt(r.id))}</b></td><td>${bkTxt(r.id)}</td><td class="nxt">${esc(nextStep(r))}</td></tr>`).join('')||'<tr><td colspan="13" class="note">条件に合う大会はありません</td></tr>'}</tbody>
    <tfoot><tr><td></td><td><b>合計（${rs.length}件）</b></td><td colspan="6"></td><td class="n"><b>${yen(sum(entryCost))}</b></td><td class="n"><b>${yen(sum(r=>tAmt(r.id)))}</b></td><td class="n"><b>${yen(sum(r=>entryCost(r)+tAmt(r.id)))}</b></td><td colspan="2"></td></tr></tfoot></table></div>
-   <p class="note">行をクリックすると、その大会の申込・抽選・費用・予約を編集します。日程やコース・成績は「大会」で扱います。</p></div>`;
-  $('#main').innerHTML=h}
+   <p class="note">行をクリックすると、その大会の申込・抽選・費用・予約を編集します。日程やコース・成績は「大会」で扱います。落選・不出走・大会中止・ゆずれーる成立の大会は、取消線で薄く表示します。</p></div>`;
+  $('#main').innerHTML=h;scrollToday()}
 function moneyBreak(id){const r=R(id);const tr=travelOf(id).filter(t=>t.st!=='キャンセル済');const by=k=>tr.filter(t=>k(t)).reduce((a,t)=>a+num(t.amt),0);
   const stay=by(t=>t.kind==='宿泊'||['ホテル','旅館'].includes(t.mode)),tour=by(t=>t.kind==='ツアー'),move=tAmt(id)-stay-tour;const paid=by(t=>t.st==='支払済'),unpaid=tAmt(id)-paid;
   const row=(l,v,c='')=>`<tr class="${c}"><td>${l}</td><td class="n">${v===''?'':yen(v)+'円'}</td></tr>`;
@@ -750,7 +762,7 @@ function renderMoneyDetail(id){const r=R(id);UI.plan=String(id);const P1=fs=>`<d
 
 /* records: race table is a list; click opens the race */
 function raceRecTable(rows,pbIds){return `<div class="scroll tbl"><table class="clk"><thead><tr><th>開催日</th><th>大会名称</th><th>種目</th><th>結果</th><th class="n">ネット</th><th class="n">グロス</th><th class="n">1km平均</th><th class="n">総合順位</th><th>種目（部門）</th><th class="n">種目別順位</th><th>賞</th><th>天候</th><th class="n">気温</th></tr></thead><tbody>
-  ${rows.map(r=>`<tr data-open="race:${esc(r.id)}" class="${r.res?'':'nores'}"><td class="dt">${esc(fd(r.d))}</td><td class="nm"><b>${esc(r.name)}</b>${pbIds.has(r.id)?' <span class="sb s-go">PB</span>':''}</td><td>${esc(evTxt(r))}</td><td>${r.res?badge(r):'<span class="sb s-todo">未入力</span>'}</td><td class="n"><b>${esc(r.net?hms(r.net):(r.netT||''))}</b></td><td class="n">${esc(r.gross?hms(r.gross):(r.grossT||''))}</td><td class="n">${esc(rpace(r,'net'))}</td><td class="n">${esc(nfx(r.rank))}</td><td>${esc(r.cls||'')}</td><td class="n">${esc(nfx(r.erank))}</td><td>${esc(r.award||'')}</td><td>${esc(r.wx||'')}</td><td class="n">${esc(r.temp??'')}</td></tr>`).join('')||'<tr><td colspan="13" class="note">開催日を過ぎた大会はまだありません</td></tr>'}</tbody></table></div>
+  ${rows.map(r=>`<tr data-open="race:${esc(r.id)}" class="${isGone(r)?'gone':r.res?'':'nores'}"><td class="dt">${esc(fd(r.d))}</td><td class="nm"><b>${esc(r.name)}</b>${pbIds.has(r.id)?' <span class="sb s-go">PB</span>':''}</td><td>${esc(evTxt(r))}</td><td>${r.res||isGone(r)?badge(r):'<span class="sb s-todo">未入力</span>'}</td><td class="n"><b>${esc(r.net?hms(r.net):(r.netT||''))}</b></td><td class="n">${esc(r.gross?hms(r.gross):(r.grossT||''))}</td><td class="n">${esc(rpace(r,'net'))}</td><td class="n">${esc(nfx(r.rank))}</td><td>${esc(r.cls||'')}</td><td class="n">${esc(nfx(r.erank))}</td><td>${esc(r.award||'')}</td><td>${esc(r.wx||'')}</td><td class="n">${esc(r.temp??'')}</td></tr>`).join('')||'<tr><td colspan="13" class="note">開催日を過ぎた大会はまだありません</td></tr>'}</tbody></table></div>
   <p class="note">行をクリックすると、その大会の「成績」を編集します（大会管理の「結果」と同じデータ）。</p>`}
 
 /* ---------- GPX on the same GitHub Pages site (the GPX folder of the repository) ---------- */
@@ -889,15 +901,17 @@ function menuPace(x,mp){const p=tsec(x.pace);if(p)return {v:p,auto:false};const 
 function setKm(t){const m=/(\d+(?:\.\d+)?)\s*(km|ｋｍ|m|ｍ)\s*[×xX*＊]\s*(\d+)/i.exec(t||'');if(!m)return 0;return +m[1]*(/k/i.test(m[2])?1:0.001)*+m[3]}
 function menuKm(x,mp){if(x.dist!==''&&x.dist!=null&&num(x.dist))return {v:num(x.dist),auto:false};const sk=setKm(x.title);if(sk)return {v:sk+num(x.wu),auto:true,set:sk};const p=menuPace(x,mp);if(num(x.min)&&p)return {v:num(x.min)*60/p.v,auto:true};return {v:0,auto:false}}
 function renderPrac(){const plans=planList().map(r=>({id:String(r.id),name:r.name,date:r.d}));const tp=UI.plan?planOf(UI.plan):null;const G=goalOf(tp);const dk=tp?tp.distance||42.195:42.195;const mp=G.sec/dk;
-  let start;const rd=tp&&pd(tp.date);if(rd&&daysTo(tp.date)>=0){start=monday(rd);start.setDate(start.getDate()-7*11)}else{start=monday(pd(TODAY));start.setDate(start.getDate()-14)}
-  start.setDate(start.getDate()+UI.weekShift*28);const weeks=12;const pr=list('practices'),lg=runLog();const by={};pr.forEach(x=>(by[x.date]=by[x.date]||[]).push(x));
+  let start,weeks=12;const rd=tp&&pd(tp.date);
+  /* 目標レースがこれからなら、先週から目標レースの週までを出す（今日以降の練習を目標レースに向けて並べる） */
+  if(rd&&daysTo(tp.date)>=0){start=monday(pd(TODAY));start.setDate(start.getDate()-7);weeks=Math.max(4,Math.min(30,Math.round((monday(rd)-start)/(7*864e5))+1))}else{start=monday(pd(TODAY));start.setDate(start.getDate()-14)}
+  start.setDate(start.getDate()+UI.weekShift*28);const pr=list('practices'),lg=runLog();const by={};pr.forEach(x=>(by[x.date]=by[x.date]||[]).push(x));
   let h=`<div class="bar"><h2>練習メニュー＆戦略</h2><label class="f" style="flex-direction:row;align-items:center;gap:6px">目標レース<select id="tgt" style="width:auto"><option value="">（なし）</option>${plans.map(p=>`<option value="${esc(p.id)}" ${p.id===UI.plan?'selected':''}>${esc(fd(p.date)||'')} ${esc(p.name||'')}</option>`).join('')}</select></label>
    <button class="btn" data-wk="-1">◀ 4週</button><button class="btn" data-wk="0">基準に戻る</button><button class="btn" data-wk="1">4週 ▶</button><button class="btn" data-act="csvPrac">練習CSV</button>${allBtn()}</div>`;
   h+=`<div class="legend">${Object.entries(PTYPES).map(([k,c])=>`<span><i style="background:${c}"></i>${k}</span>`).join('')}<span>日付の枠をクリックで追加、メニューをクリックで編集。斜体の距離はペースと時間から自動計算</span></div><div class="prac"><div class="scroll"><div class="cal"><div class="ch">週</div>${WD.map(w=>`<div class="ch">${w}</div>`).join('')}<div class="ch">予定 / 実績</div>`;
   for(let w=0;w<weeks;w++){const ws=new Date(start);ws.setDate(ws.getDate()+w*7);let plan=0,act=0;const cells=[];
     for(let i=0;i<7;i++){const d=new Date(ws);d.setDate(d.getDate()+i);const k=ymd(d);const items=by[k]||[];items.forEach(x=>plan+=menuKm(x,mp).v);lg.filter(l=>l.d===k).forEach(l=>act+=num(l.km));
       const isRace=plans.some(p=>p.date===k);cells.push(`<div class="day ${k===TODAY?'today':''} ${isRace?'race':''}" data-day="${k}"><div class="d">${d.getMonth()+1}/${d.getDate()}${isRace?' 🏁':''}</div>${items.map(x=>{const km=menuKm(x,mp);const pc=menuPace(x,mp);return `<button class="chip ${x.done?'done':''}" data-pr="${esc(x._id)}" style="background:${PTYPES[x.type]||'#6b7280'}" title="${esc((x.title||x.type)+(pc?' ・ '+ms(pc.v)+'/km'+(pc.auto?'（目安）':''):''))}">${esc(x.title||x.type)}${km.v?` <span class="${km.auto?'it':''}">${km.v.toFixed(km.v<10?1:0)}k</span>`:''}</button>`}).join('')}</div>`)}
-    const rw=rd?Math.round((rd-ws)/(7*864e5)):null;h+=`<div class="wk">${ws.getMonth()+1}/${ws.getDate()}〜${rw!=null&&rw>=0&&rw<=20?'<br><b style="color:var(--acc)">'+(rw===0?'レース週':'あと'+rw+'週')+'</b>':''}</div>${cells.join('')}<div class="tot"><b>${plan.toFixed(1)}</b>実績 ${act.toFixed(1)}km<div class="meter"><i style="width:${plan?Math.min(100,act/plan*100):0}%"></i></div></div>`}
+    const rw=rd?Math.round((rd-ws)/(7*864e5)):null;h+=`<div class="wk">${ws.getMonth()+1}/${ws.getDate()}〜${rw!=null&&rw>=0&&rw<=30?'<br><b style="color:var(--acc)">'+(rw===0?'レース週':'あと'+rw+'週')+'</b>':''}</div>${cells.join('')}<div class="tot"><b>${plan.toFixed(1)}</b>実績 ${act.toFixed(1)}km<div class="meter"><i style="width:${plan?Math.min(100,act/plan*100):0}%"></i></div></div>`}
   h+=`</div></div><div class="side" style="display:flex;flex-direction:column;gap:14px"><div class="panel" id="pEdit"></div>
    <div class="panel"><h3>練習ペースの目安</h3><p class="note" style="margin:0 0 6px">${tp?`${esc(tp.name)}の目標 ${G.set?hms(G.sec):'未設定（4:00:00で計算）'} ＝ ${ms(mp)}/km から計算`:'目標レースを選ぶと、その目標タイムから計算します（今は4:00:00で計算）'}</p>
     <table class="zt"><tbody>${Object.keys(ZONES).filter(k=>k!=='レース').map(k=>{const z=zoneOf(k,mp);return `<tr><td><i class="cdot" style="background:${PTYPES[k]}"></i> ${k}</td><td class="n"><b>${z.lo===z.hi?ms(z.lo):ms(z.lo)+'〜'+ms(z.hi)}</b></td><td class="note">${esc(z.txt)}</td></tr>`}).join('')}</tbody></table>
@@ -1418,10 +1432,12 @@ const KBRIDGE=`(function(){var P=parent,real=null;try{real=window.localStorage}c
     removeItem:function(k){if(KEYS[k]){delete mem[k];return}try{real&&real.removeItem(k)}catch(e){}},key:function(){return null},get length(){return 0},clear:function(){}};
   try{Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return st}})}catch(e){}
   window.addEventListener('load',function(){setTimeout(function(){try{P.kfrReady()}catch(e){}},0)});})();`;
+/* ダッシュボード：「予約の注意」を「これからの大会」の上へ移す（大会管理の画面の並びをPC版で変える） */
+const KDASH='<script>(function(){function mv(){var hs=[].slice.call(document.querySelectorAll("main h2"));var a=null,b=null;hs.forEach(function(h){var t=(h.textContent||"").trim();if(!a&&/^(予約の注意|Booking)/.test(t))a=h;if(!b&&/^(これからの大会|Upcoming races)/.test(t))b=h;});if(!a||!b||a.parentNode!==b.parentNode)return;if(a.compareDocumentPosition(b)&4)return;var t=a.nextElementSibling;b.parentNode.insertBefore(a,b);if(t&&t.classList.contains("tw"))b.parentNode.insertBefore(t,b);}var go=function(){try{new MutationObserver(mv).observe(document.body,{childList:true,subtree:true});mv();}catch(e){}};if(document.body)go();else document.addEventListener("DOMContentLoaded",go);})();<\/script>';
 async function kfrSrc(){if(kfrSrc.v)return kfrSrc.v;let t=null;try{const r=await fetch('kanri.html',{cache:'no-cache'});if(r.ok){const x=await r.text();if(x.includes('marathon-manager-v1'))t=x}}catch(e){}
   kfrSrc.from=t?'site':'built-in';return kfrSrc.v=t||KANRI_SRC}
 async function kfrOpen(){const kw=$('#kwrap');if(!kw)return;if(KFR&&KFR.isConnected)return;KREADY=false;const t=await kfrSrc();
-  const add='<script>'+KBRIDGE+'<\/script><style>header{display:none!important}footer.support{display:none!important}main{max-width:1500px!important}body{background:var(--bg)}</style>';
+  const add='<script>'+KBRIDGE+'<\/script><style>header{display:none!important}footer.support{display:none!important}main{max-width:1500px!important}body{background:var(--bg)}.tiles{gap:8px!important}.tile{padding:5px 10px!important}.tile .v{font-size:19px!important;line-height:1.25!important;white-space:nowrap!important}.tile .l,.tile .s{font-size:11px!important;line-height:1.3!important}</style>'+KDASH;
   KFR=document.createElement('iframe');KFR.id='kfr';KFR.title='大会管理';KFR.srcdoc=t.replace(/<head[^>]*>/i,m=>m+add);kw.appendChild(KFR)}
 function kfrTab(k){if(!KREADY){KPEND=k;return}try{KFR.contentWindow.eval('tab='+JSON.stringify(k)+';ui.back=null;render();window.scrollTo(0,0)')}catch(e){}}
 function kfrRefresh(){if(!KREADY||KBUSY)return;try{const w=KFR.contentWindow;if(w.document.querySelector('dialog[open]'))return;w.eval('S=normalize(JSON.parse('+JSON.stringify(window.kfrData())+'));render.keep=true;render()')}catch(e){}}
