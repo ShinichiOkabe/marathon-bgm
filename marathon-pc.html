@@ -626,7 +626,8 @@ function renderStrat(){const {plans,p}=curPlan();
 function renderRec(){const tab=UI.recTab||'race';
   const tabs=`<div class="seg big">${[['race','レース記録'],['train','トレーニング']].map(([k,l])=>`<button class="btn tg" data-rtab="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div>`;
   if(tab==='train')return renderTrain(tabs);
-  const mt=META();const fin=rlist().filter(r=>r.res==='完走');const done=rlist().filter(r=>r.name&&r.d&&(r.d<=TODAY||r.res)).sort((a,b)=>b.d.localeCompare(a.d));
+  const mt=META();const fin=rlist().filter(r=>r.res==='完走');/* レース記録は実際に走った大会だけ（完走・リタイア、走ったが成績が未入力のもの）。落選・不出走・中止・ゆずれーる成立は出さない */
+  const done=rlist().filter(r=>r.name&&r.d&&(r.res==='完走'||r.res==='リタイア'||(!r.res&&r.d<=TODAY&&st2(r)==='結果未入力'))).sort((a,b)=>b.d.localeCompare(a.d));
   const ss=Math.min(12,Math.max(1,+mt.seasonStart||8)),sy=+TODAY.slice(0,4)-(+TODAY.slice(5,7)<ss?1:0),sf=sy+'-'+pad(ss)+'-01',stt=(sy+1)+'-'+pad(ss)+'-01';
   const best=(ev,f,t)=>fin.filter(r=>r.ev===ev&&r.net>0&&(!f||(r.d>=f&&r.d<t))).sort((a,b)=>a.net-b.net)[0];
   const pbIds=new Set(['フル','ハーフ'].map(e=>best(e)).filter(Boolean).map(r=>r.id));
@@ -722,7 +723,7 @@ function renderRaceDetail(id){const r=R(id);UI.plan=String(id);const p=planOf(id
     <div class="secbar" id="secBar"></div><div class="cview"><div class="fig" id="map"></div><div><div class="stats" id="stTop"></div><div class="pscroll" id="profWrap"><div class="fig" id="prof"></div></div></div></div>
     <div class="legend"><span><i style="background:var(--acc)"></i>上り</span><span><i style="background:var(--acc2)"></i>下り</span><span><i style="background:var(--acc2);height:2px"></i>平均標高（点線）</span><span>高低差にマウスを乗せると地図に同じ地点が出ます</span></div></section>
    <section class="sec res ${past||r.res?'':'fut'}"><h3>成績 ${r.res?badge(r):''}</h3>${past||r.res?'':`<p class="note">開催日（${esc(fd(r.d)||'未定')}）を過ぎたら入力します。</p><details><summary>今入力する</summary>`}
-    <div class="ps p3">${[['res','完走/リタイア','sel'],['net','ネットタイム','t'],['gross','グロスタイム','t'],['rank','総合順位','yen'],['cls','種目（部門）','s'],['erank','種目別順位','yen'],['award','賞','s'],...(r.res==='リタイア'||r.dnf?[['dnf','リタイア地点','s',{ph:'例：30.9km'}]]:[]),/* リタイアのときだけ出す */['dist','実走距離(km)','n'],['wx','天候','sel'],['temp','気温(℃)','n']].map(f=>FIELD(r,f)).join('')}<div class="f pcx"><span>1km平均</span><b id="rPace">${esc(rpace(r,'net')||'-')}</b></div></div>
+    <div class="ps p3">${[['res','完走/リタイア','sel'],['net','ネットタイム','t'],['gross','グロスタイム','t'],['rank','総合順位','yen'],['cls','種目（部門）','s'],['erank','種目別順位','yen'],['award','賞','s'],...(r.res==='リタイア'||(r.dnf&&r.res!=='完走')?[['dnf','リタイア地点','s',{ph:'例：30.9km'}]]:[]),/* リタイアのときだけ出す（完走なら古い値が残っていても出さない） */['dist','実走距離(km)','n'],['wx','天候','sel'],['temp','気温(℃)','n']].map(f=>FIELD(r,f)).join('')}<div class="f pcx"><span>1km平均</span><b id="rPace">${esc(rpace(r,'net')||'-')}</b></div></div>
     <div class="ps p2" style="margin-top:6px">${FIELD(r,['splits','スプリット','ta',{ph:'5km 0:25:10\n10km 0:50:31'}],'wf')}${FIELD(r,['rmemo','レースメモ','ta',{ph:'体調・反省など'}],'wf')}</div>${past||r.res?'':'</details>'}</section>
   </div></div>`;
   $('#main').innerHTML=h;raceDyn();if(!co&&!r.gpxUrl)sugGpx(id)}
@@ -900,13 +901,24 @@ function zoneOf(type,mp){const z=ZONES[type];if(!z)return null;return {lo:mp*z[0
 function menuPace(x,mp){const p=tsec(x.pace);if(p)return {v:p,auto:false};const z=zoneOf(x.type,mp);return z?{v:z.mid,auto:true}:null}
 function setKm(t){const m=/(\d+(?:\.\d+)?)\s*(km|ｋｍ|m|ｍ)\s*[×xX*＊]\s*(\d+)/i.exec(t||'');if(!m)return 0;return +m[1]*(/k/i.test(m[2])?1:0.001)*+m[3]}
 function menuKm(x,mp){if(x.dist!==''&&x.dist!=null&&num(x.dist))return {v:num(x.dist),auto:false};const sk=setKm(x.title);if(sk)return {v:sk+num(x.wu),auto:true,set:sk};const p=menuPace(x,mp);if(num(x.min)&&p)return {v:num(x.min)*60/p.v,auto:true};return {v:0,auto:false}}
+/* 目標レースに向けて、今日から大会前日までの練習メニューを自動で作る（すでにメニューがある日はそのまま） */
+function autoPrac(){const tp=UI.plan?planOf(UI.plan):null;if(!tp||!tp.date||daysTo(tp.date)<1){toast('これからの目標レースを選んでください');return}
+  const full=(+tp.distance||42.195)>30,rd=pd(tp.date),m0=monday(pd(TODAY)),nW=Math.round((monday(rd)-m0)/(7*864e5))+1,ex=new Set(list('practices').map(x=>x.date)),r5=v=>Math.round(v/5)*5;let n=0;
+  for(let w=0;w<nW;w++){const left=nW-1-w;let pat;
+    if(left===0)pat=[['休養','休養',0],['ジョグ','ジョグ',40],['レースペース','レースペース 3km',0],['ジョグ','ジョグ',30],['休養','休養',0],['ジョグ','ジョグ＋流し',20],null];
+    else{const tap=left===1?0.6:left===2?0.8:1,prog=Math.min(1,(w+1)/Math.max(1,nW-3)),lg=r5((full?90+90*prog:60+40*prog)*tap);
+      pat=[['休養','休養',0],['ジョグ','ジョグ',r5(45*tap)],['閾値走','閾値走',20],['ジョグ','ジョグ',r5(40*tap)],['休養','休養',0],w%2?['レースペース','レースペース走',0]:['インターバル','1000m×5',0],['ロング走','ロング走',lg]]}
+    pat.forEach((q,i)=>{if(!q)return;const d=new Date(m0);d.setDate(d.getDate()+w*7+i);const k=ymd(d);if(k<TODAY||k>=tp.date||ex.has(k))return;
+      put('practices',uid(),{date:k,type:q[0],title:q[1]+(q[2]?' '+q[2]+'分':''),...(q[2]?{min:q[2]}:{}),...(q[0]==='インターバル'?{wu:3}:{}),pace:'',purpose:q[0]==='閾値走'?'LT向上（ややきつい20分）':q[0]==='ロング走'?'脚づくり・補給練習':q[0]==='レースペース'?'目標ペースの確認':'',done:false,raceId:String(tp.id)});n++})}
+  render();toast(n?`${tp.name}に向けて、${n}件の練習メニューを作りました（大会の2週前から量を落とします）。メニューを押すと直せます。`:'作れる日がありませんでした（今日から大会前日まで、すでにメニューが入っています）');}
 function renderPrac(){const plans=planList().map(r=>({id:String(r.id),name:r.name,date:r.d}));const tp=UI.plan?planOf(UI.plan):null;const G=goalOf(tp);const dk=tp?tp.distance||42.195:42.195;const mp=G.sec/dk;
   let start,weeks=12;const rd=tp&&pd(tp.date);
   /* 目標レースがこれからなら、先週から目標レースの週までを出す（今日以降の練習を目標レースに向けて並べる） */
   if(rd&&daysTo(tp.date)>=0){start=monday(pd(TODAY));start.setDate(start.getDate()-7);weeks=Math.max(4,Math.min(30,Math.round((monday(rd)-start)/(7*864e5))+1))}else{start=monday(pd(TODAY));start.setDate(start.getDate()-14)}
   start.setDate(start.getDate()+UI.weekShift*28);const pr=list('practices'),lg=runLog();const by={};pr.forEach(x=>(by[x.date]=by[x.date]||[]).push(x));
   let h=`<div class="bar"><h2>練習メニュー＆戦略</h2><label class="f" style="flex-direction:row;align-items:center;gap:6px">目標レース<select id="tgt" style="width:auto"><option value="">（なし）</option>${plans.map(p=>`<option value="${esc(p.id)}" ${p.id===UI.plan?'selected':''}>${esc(fd(p.date)||'')} ${esc(p.name||'')}</option>`).join('')}</select></label>
-   <button class="btn" data-wk="-1">◀ 4週</button><button class="btn" data-wk="0">基準に戻る</button><button class="btn" data-wk="1">4週 ▶</button><button class="btn" data-act="csvPrac">練習CSV</button>${allBtn()}</div>`;
+   <button class="btn" data-wk="-1">◀ 4週</button><button class="btn" data-wk="0">基準に戻る</button><button class="btn" data-wk="1">4週 ▶</button><button class="btn" data-act="csvPrac">練習CSV</button>${allBtn()}${tp&&daysTo(tp.date)>=1?'<button class="btn pri" data-act="autoPrac">目標レースに向けて自動で作る</button>':''}</div>`;
+  if(tp&&daysTo(tp.date)>=1&&!pr.some(x=>x.date>=TODAY&&x.date<tp.date))h+=`<div class="panel" style="border-left:4px solid var(--acc);margin-bottom:10px"><b>${esc(tp.name)}（${esc(fd(tp.date))}）に向けた、今日以降の練習メニューはまだありません。</b><span class="note">「目標レースに向けて自動で作る」で、今日から大会前日までの週ごとのメニュー（ジョグ・閾値走・インターバル／レースペース走・ロング走、2週前から量を落とす）を作ります。カレンダーの日付を押して、自分で入れることもできます。</span></div>`;
   h+=`<div class="legend">${Object.entries(PTYPES).map(([k,c])=>`<span><i style="background:${c}"></i>${k}</span>`).join('')}<span>日付の枠をクリックで追加、メニューをクリックで編集。斜体の距離はペースと時間から自動計算</span></div><div class="prac"><div class="scroll"><div class="cal"><div class="ch">週</div>${WD.map(w=>`<div class="ch">${w}</div>`).join('')}<div class="ch">予定 / 実績</div>`;
   for(let w=0;w<weeks;w++){const ws=new Date(start);ws.setDate(ws.getDate()+w*7);let plan=0,act=0;const cells=[];
     for(let i=0;i<7;i++){const d=new Date(ws);d.setDate(d.getDate()+i);const k=ymd(d);const items=by[k]||[];items.forEach(x=>plan+=menuKm(x,mp).v);lg.filter(l=>l.d===k).forEach(l=>act+=num(l.km));
@@ -1004,6 +1016,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-day
 function newRace(extra){const id=nextRaceId();const r={id,d:'',name:'',ev:'フル',ent:'抽選',apok:'未',...extra};put('races',id,r);return id}
 function act(a){const p=UI.plan&&get('plans',UI.plan);
   if(a==='import'||a==='gpx'){$('#file').click();return}
+  if(a==='autoPrac'){autoPrac();return}
   if(a==='sample'){if(dbxOn()){confirmDo('Dropboxにつながっています。サンプルデータを入れると、スマートフォンの大会管理にも反映されます。入れますか？',sample)}else sample();return}
   if(a==='allRaces'){UI.allRaces=!UI.allRaces;render();return}
   if(a==='newPlan'||a==='newRace'){const id=newRace({name:'新しい大会',d:''});UI.allRaces=true;openDet('race',id);setTimeout(()=>{const n=$('#f_name');if(n){n.focus();n.select()}},0);return}
