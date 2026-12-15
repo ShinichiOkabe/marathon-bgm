@@ -358,7 +358,7 @@ const fmtN=v=>Math.round(num(v)).toLocaleString('ja-JP');
 const kcalOf=x=>x.kcal!=null&&x.kcal!==''?{v:num(x.kcal),est:false}:(num(PCS().weight)&&num(x.km)?{v:num(PCS().weight)*num(x.km),est:true}:null);
 /* distance log = training records + finished races that are not already logged */
 function runLog(){const tr=trainList();const linked=new Set(tr.filter(x=>x.race!=null).map(x=>+x.race));
-  rlist().filter(r=>r.d&&(r.res==='完走'||r.res==='リタイア')&&!linked.has(+r.id)&&!tr.some(x=>x.d===r.d&&x.what&&r.name&&(x.what.includes(r.name)||r.name.includes(x.what)))).forEach(r=>{
+  rlist().filter(r=>r.d&&(r.res==='完走'||r.res==='リタイア')&&!linked.has(+r.id)&&!bgmRaceOn(r.d)&&!tr.some(x=>x.d===r.d&&x.what&&r.name&&(x.what.includes(r.name)||r.name.includes(x.what)))).forEach(r=>{
     const km=num(r.dist)||(r.res==='リタイア'?num(String(r.dnf||'').replace(/[^\d.]/g,'')):raceKm(r));if(km)tr.push({d:r.d,what:r.name,km,sec:r.res==='完走'?r.net:undefined,_race:r.id,_virt:1})});
   bgmRows(tr).forEach(x=>tr.push(x));return tr}
 /* マラソンBGM（スマホ）の「走行距離の記録」：Dropbox の distance.json を読み、大会管理の記録に無いものを加える（表示のみ） */
@@ -369,6 +369,8 @@ function bgmRows(base){if(!BGMD||!Array.isArray(BGMD.list))return [];const del=n
     if(base.some(y=>y.d===d&&(Math.abs(num(y.km)-km)<0.15||(race&&catOf(y)==='race'))))return;
     out.push({d,what:x.name||(race?'本番':x.kind==='in'?'屋内':'屋外の練習'),km,kcal:x.kcal!=null?x.kcal:undefined,memo:'マラソンBGM（'+(race?'本番':x.kind==='in'?'屋内':'屋外')+'）',_bgm:1,_k:'B'+x.id,_race:race?'bgm':undefined,_tm:pad(t.getHours())+':'+pad(t.getMinutes())})});
   return out}
+/* スマホのマラソンBGMに同じ日の本番の記録（GPSで測った距離）があれば、大会の成績から作る距離よりそちらを使う */
+function bgmRaceOn(d){if(!BGMD||!Array.isArray(BGMD.list))return false;const del=new Set(BGMD.del||[]);return BGMD.list.some(x=>x&&x.kind==='race'&&!del.has(x.id)&&x.at&&+x.km>0&&(()=>{const t=new Date(+x.at);return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())===d})())}
 let bgmDistBusy=false;
 async function loadBgmDist(){if(!dbxOn()||bgmDistBusy)return;bgmDistBusy=true;
   try{const m=await dbxGetR('/distance.json');if(m&&m.text){const o=JSON.parse(m.text);const old=JSON.stringify(BGMD);BGMD={list:o.list||[],del:o.del||[],at:Date.now()};
