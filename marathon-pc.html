@@ -353,7 +353,11 @@ const isGone=r=>GONE.includes(st2(r));
 /* 一覧を開いたとき、今日以降の大会の所まで送る（開催日の古い順のとき） */
 function scrollToday(){const key=UI.v+'|'+UI.listWhen+'|'+UI.listSort+'|'+UI.listDir+'|'+UI.listSt+'|'+UI.listQ;const tb=document.querySelector('#main table.clk tbody');if(!tb)return;
   const rows=[...tb.querySelectorAll('tr[data-dd]')];const f=UI.listSort==='d'&&UI.listDir>0?rows.find(x=>x.dataset.dd>=TODAY):null;rows.forEach(x=>x.classList.toggle('firstfut',x===f&&x!==rows[0]));
-  if(UI._stk===key)return;UI._stk=key;const sc=tb.closest('.scroll');const th=tb.parentNode.querySelector('thead');const hh=th?th.offsetHeight:0;
+  const sc=tb.closest('.scroll,.tbl');const useSc=()=>sc&&sc.scrollHeight>sc.clientHeight+4;UI._sct=UI._sct||{};
+  /* スクロール位置を覚えておき、詳細から戻ったときは同じ位置に戻す */
+  UI._svScroll=()=>{if(tb.isConnected)UI._sct[key]=useSc()?sc.scrollTop:-1-window.scrollY};
+  if(UI._stk===key){const v=UI._sct[key];if(v!=null){const go=()=>{if(!tb.isConnected)return;if(v>=0){if(sc)sc.scrollTop=v}else window.scrollTo(0,-1-v)};requestAnimationFrame(go);setTimeout(go,80);setTimeout(go,250)}return}
+  UI._stk=key;const th=tb.parentNode.querySelector('thead');const hh=th?th.offsetHeight:0;
   requestAnimationFrame(()=>{if(!f){if(sc)sc.scrollTop=0;return}if(sc&&sc.scrollHeight>sc.clientHeight+4){sc.scrollTop+=f.getBoundingClientRect().top-sc.getBoundingClientRect().top-hh-4;}else f.scrollIntoView({block:'start'});});}
 const JRMODES=['新幹線','特急','在来線'];
 /* 予約状況が「予約不要」など「不要」を含むときは、予約開始日の目安を出さない */
@@ -1123,7 +1127,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='file'){[...t.files].forEach(importFile);t.value=''}});
 const openDet=(v,id)=>{if(v!=='strat'&&!listRows().rs.some(r=>String(r.id)===String(id))){UI.listWhen='all';UI.listSt='';UI.listQ=''}UI.v=v;UI.det[v]=String(id);UI.plan=String(id);UI.zoom=null;if(location.hash!=='#'+v)location.hash=v;render();window.scrollTo(0,0)};
 document.addEventListener('click',e=>{const b=e.target.closest('button,a,[data-day],[data-open],[data-jump],[data-bgmsel]');if(b&&b.tagName==='A')return;if(!b||b.disabled)return;const d=b.dataset;
-  if(d.open){const [v,id]=d.open.split(':');openDet(v,id);return}
+  if(d.open){try{UI._svScroll&&UI._svScroll()}catch(_){}const [v,id]=d.open.split(':');openDet(v,id);return}
   if(d.back){UI.det[UI.v]=null;render();return}
   if(d.dnav){openDet(UI.v,d.dnav);return}
   if(d.plan){UI.plan=d.plan;UI.zoom=null;render();return}
