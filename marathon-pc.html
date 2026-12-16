@@ -937,7 +937,7 @@ function raceDyn(){const p=planOf(UI.plan);if(!p)return;const st=strategy(p);con
         window.addEventListener('mousemove',mv);window.addEventListener('mouseup',upf)}});
       g.onmouseenter=()=>showTip(X(q.to*1000),(q.name||'区切り')+' '+q.to.toFixed(1)+'km：ドラッグで移動、クリックで選択して Delete キーで削除')});
   });
-  {const pw=$('#profWrap'),pe=$('#prof');if(pw&&pe){const need=44+(SP?76:16)+st.D/5000*PX5;/* 横スクロールしないで、いつも枠の幅に全体を収める */pe.style.width='100%';pw.scrollLeft=0;void need;pw.onscroll=()=>{UI.pscroll=pw.scrollLeft}}}
+  {const pw=$('#profWrap'),pe=$('#prof');if(pw&&pe){const need=44+(SP?76:16)+st.D/5000*PX5;/* 5kmの幅は「フルマラソン（42.195km）がちょうど枠に収まる幅」。それより長いコース（ウルトラ等）だけ横スクロール */{const LR=44+(SP?76:16),px5=Math.max(40,(pw.clientWidth-LR)*5/42.195),nd=LR+st.D/5000*px5;void need;pe.style.width=UI.sec||st.D<=42600||nd<=pw.clientWidth?'100%':Math.round(nd)+'px';pw.scrollLeft=UI.sec?0:UI.pscroll||0}pw.onscroll=()=>{UI.pscroll=pw.scrollLeft}}}
   profInto($('#prof'),!!UI.sec);if($('#profZ'))profInto($('#profZ'),true);
 }
 /* ---------- 2. practice (paces follow the target race's goal time) ---------- */
