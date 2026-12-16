@@ -168,6 +168,14 @@ input.r{text-align:right}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip2{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 10px;cursor:pointer;font-size:12px;white-space:nowrap}.chip2.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .seg{display:flex;gap:2px}
 .tbl{max-height:68vh;overflow:auto}
+/* 申込・費用の一覧：見出し〜スケジュールは上に固定し、下の一覧だけをスクロール */
+main.fixtop{height:100vh;overflow:hidden;padding-bottom:14px}
+main.fixtop>*{flex:none}
+main.fixtop>.panel:last-child{flex:1 1 auto;min-height:220px;display:flex;flex-direction:column}
+main.fixtop>.panel:last-child>.tbl{flex:1 1 auto;min-height:0;max-height:none}
+main.fixtop>.panel:last-child>.note{margin-bottom:0}
+main.fixtop thead th{position:sticky;top:0;z-index:2}
+main.fixtop tfoot td{position:sticky;bottom:0;background:var(--panel,#fff);z-index:2}
 table.lst{font-size:13px}table.lst td input,table.lst td select{font-size:13px}
 table.lst thead th{top:0;z-index:2}table.lst tr.gh th{background:var(--ink);color:var(--panel);text-align:center;border-left:2px solid var(--panel);font-weight:500}
 table.lst thead tr+tr th{top:29px}
@@ -524,7 +532,7 @@ const clock=(start,sec)=>{const s=tsec(start||'');if(s==null)return '';const v=(
 const obs=[];
 function render(){if(UI.v!=='strat'&&DR&&!drDirty()){DR=null;drSave()}_render();fixTimes()}function _render(){obs.forEach(o=>o.disconnect());obs.length=0;
   document.querySelectorAll('.nav').forEach(b=>b.setAttribute('aria-current',b.dataset.v===UI.v));
-  if(UI.v==='list')UI.v='money';if(/^k-/.test(UI.v)){renderK(UI.v.slice(2));try{localStorage.setItem('marathonBoardUI',JSON.stringify({v:UI.v,plan:UI.plan}))}catch(e){}return}$('#main').hidden=false;$('#kwrap').hidden=true;({race:renderRace,money:renderMoney,strat:renderStrat,prac:renderPrac,rec:renderRec})[UI.v]();{const vp=$('.vizpin.on');document.documentElement.style.setProperty('--pinh',(vp?vp.offsetHeight+8:0)+'px')}try{localStorage.setItem('marathonBoardUI',JSON.stringify({v:UI.v,plan:UI.plan}))}catch(e){}}
+  if(UI.v==='list')UI.v='money';if(/^k-/.test(UI.v)){renderK(UI.v.slice(2));try{localStorage.setItem('marathonBoardUI',JSON.stringify({v:UI.v,plan:UI.plan}))}catch(e){}return}$('#main').hidden=false;$('#kwrap').hidden=true;$('#main').classList.remove('fixtop');({race:renderRace,money:renderMoney,strat:renderStrat,prac:renderPrac,rec:renderRec})[UI.v]();{const vp=$('.vizpin.on');document.documentElement.style.setProperty('--pinh',(vp?vp.offsetHeight+8:0)+'px')}try{localStorage.setItem('marathonBoardUI',JSON.stringify({v:UI.v,plan:UI.plan}))}catch(e){}}
 function draw(el,fn){if(!el)return;const f=()=>fn(el.clientWidth,el.clientHeight);const o=new ResizeObserver(f);o.observe(el);obs.push(o)}
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{UI.v=b.dataset.v;if(UI.det)UI.det[UI.v]=null;location.hash=UI.v;render()});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if((['race','money','strat','prac','rec'].includes(h)||/^k-(dash|kuni|chk|back|set|help)$/.test(h))&&h!==UI.v){UI.v=h;render()}});
@@ -778,7 +786,7 @@ function renderMoney(){const id=UI.det.money;if(id!=null&&R(id))return renderMon
    ${rs.map(r=>`<tr data-open="money:${esc(r.id)}" data-dd="${esc(r.d||'9999')}" class="${(r.d||'9')<TODAY?'past':''}${isGone(r)?' gone':''}"><td class="dt">${esc(fd(r.d))}<small>${dow(r.d)}</small></td><td class="nm"><b>${esc(r.name||'(無題)')}</b></td><td>${badge(r)}</td><td>${esc(r.ent||'')}</td><td>${esc(fd(r.apd))}${r.apn?' <small>'+esc(r.apn)+'</small>':''}</td><td>${r.apok==='済'?'<span class="ok">済</span>':esc(r.apok||'')}</td><td>${esc(fd(r.lotd))}</td><td>${esc(r.lot||'')}</td><td class="n">${yen(entryCost(r))}</td><td class="n">${tAmt(r.id)?yen(tAmt(r.id)):''}</td><td class="n"><b>${yen(entryCost(r)+tAmt(r.id))}</b></td><td>${bkTxt(r.id)}</td><td class="nxt">${esc(nextStep(r))}</td></tr>`).join('')||'<tr><td colspan="13" class="note">条件に合う大会はありません</td></tr>'}</tbody>
    <tfoot><tr><td></td><td><b>合計（${rs.length}件）</b></td><td colspan="6"></td><td class="n"><b>${yen(sum(entryCost))}</b></td><td class="n"><b>${yen(sum(r=>tAmt(r.id)))}</b></td><td class="n"><b>${yen(sum(r=>entryCost(r)+tAmt(r.id)))}</b></td><td colspan="2"></td></tr></tfoot></table></div>
    <p class="note">行をクリックすると、その大会の申込・抽選・費用・予約を編集します。日程やコース・成績は「大会」で扱います。落選・不出走・大会中止・ゆずれーる成立の大会は、取消線で薄く表示します。</p></div>`;
-  $('#main').innerHTML=h;scrollToday()}
+  $('#main').innerHTML=h;$('#main').classList.add('fixtop');scrollToday()}
 function moneyBreak(id){const r=R(id);const tr=travelOf(id).filter(t=>t.st!=='キャンセル済');const by=k=>tr.filter(t=>k(t)).reduce((a,t)=>a+num(t.amt),0);
   const stay=by(t=>t.kind==='宿泊'||['ホテル','旅館'].includes(t.mode)),tour=by(t=>t.kind==='ツアー'),move=tAmt(id)-stay-tour;const paid=by(t=>t.st==='支払済'),unpaid=tAmt(id)-paid;
   const row=(l,v,c='')=>`<tr class="${c}"><td>${l}</td><td class="n">${v===''?'':yen(v)+'円'}</td></tr>`;
