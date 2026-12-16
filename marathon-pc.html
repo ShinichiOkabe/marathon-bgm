@@ -176,7 +176,7 @@ table.lst thead tr+tr th{top:29px}
 .dcell{display:flex;align-items:center;gap:4px}.dcell input{min-width:0;width:140px}.dcell span{font-size:12px;color:var(--mute);width:16px}
 table.lst tr.past td{background:color-mix(in srgb,var(--soft) 70%,var(--panel))}
 /* 落選・不出走・大会中止・ゆずれーる成立：取消線で薄く */
-tr.bgmrow td{background:color-mix(in srgb,#6d4fd8 6%,transparent)} tr.bgmrow input{cursor:default;color:inherit} tr.bgmrow input[type=date]::-webkit-calendar-picker-indicator{visibility:hidden} .bgmtag{display:inline-block;font-size:11px;font-weight:700;color:#6d4fd8;border:1px solid #6d4fd8;border-radius:6px;padding:1px 6px} tr.gone td{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mute) 80%,transparent);opacity:.5}
+tr.tr-need td{background:#fff1e6!important;box-shadow:inset 0 1px 0 #ffd2b0,inset 0 -1px 0 #ffd2b0} tr.tr-need td:first-child{box-shadow:inset 4px 0 0 #ff5a1f,inset 0 1px 0 #ffd2b0,inset 0 -1px 0 #ffd2b0} tr.tr-wait td{background:#fff8d6!important} tr.tr-wait td:first-child{box-shadow:inset 4px 0 0 #e0a800} tr.tr-need select[data-f=st]{font-weight:700;color:#c2410c} tr.tr-wait select[data-f=st]{color:#8a6500} @media (prefers-color-scheme:dark){tr.tr-need td{background:#3a2415!important}tr.tr-wait td{background:#3a3212!important}} tr.bgmrow td{background:color-mix(in srgb,#6d4fd8 6%,transparent)} tr.bgmrow input{cursor:default;color:inherit} tr.bgmrow input[type=date]::-webkit-calendar-picker-indicator{visibility:hidden} .bgmtag{display:inline-block;font-size:11px;font-weight:700;color:#6d4fd8;border:1px solid #6d4fd8;border-radius:6px;padding:1px 6px} tr.gone td{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mute) 80%,transparent);opacity:.5}
 tr.gone td b{color:inherit}
 tr.gone td .sb{text-decoration:none}
 /* 今日以降の最初の大会の上に線 */
@@ -309,7 +309,7 @@ svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;font-size:12px;
 {
 const COLS=['races','travel','trainm','kv','strat','courses','practices'],OLD=['plans','logs'];
 const S={};[...COLS,...OLD].forEach(c=>S[c]={});
-const UI={v:'race',plan:null,prac:null,weekShift:0,listSort:'d',listDir:1,listQ:'',listSt:'',listWhen:'future',trQ:'',allRaces:false,grp:{base:true,ent:true,cost:true,res:false,other:false}};
+const UI={recDnf:(()=>{try{return localStorage.getItem('mpc-recdnf')!=='0'}catch(e){return true}})(),v:'race',plan:null,prac:null,weekShift:0,listSort:'d',listDir:1,listQ:'',listSt:'',listWhen:'future',trQ:'',allRaces:false,grp:{base:true,ent:true,cost:true,res:false,other:false}};
 let db=null,dl=null,pending=false;const dirty={},timers={};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -560,7 +560,7 @@ const costTxt=r=>`申込費用計 ${yen(entryCost(r))}円 ・ 旅費計 ${yen(tA
 const TRCOLS=[['kind','区分','sel',{list:'kind'},90],['mode','手段・種別','sel',{list:'mode'},96],['name','便名・列車名／宿泊施設名','s',{},200],['open','予約開始予定日','open',{},210],['frm','出発地','s',{},110],['dd','出発日(チェックイン)','d',{},140],['dt','出発時刻','h',{},100],['to','到着地','s',{},110],['ad','到着日(チェックアウト)','d',{},140],['at','到着時刻','h',{},100],['st','予約状況','sel',{list:'st'},110],['amt','金額','yen',{},96],['free','キャンセル無料期限','d',{},140],['memo','備考','s',{},160]];
 function travelPanel(id){const a=travelOf(id).sort((x,y)=>(x.dd||'').localeCompare(y.dd||''));const un=a.filter(t=>t.st==='未予約'||t.st==='キャンセル待ち').length;
   return `<div class="panel"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0 auto 0 0">予約・精算（交通・宿泊）</h3><span class="note" id="trSum">旅費計 ${yen(tAmt(id))}円${un?` ・ <span class="up">未予約 ${un}件</span>`:''}</span><button class="btn sm" data-act="addTravel">＋ 予約を追加</button></div>
-  <div class="scroll"><table class="grid"><thead><tr>${TRCOLS.map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>${a.map(t=>`<tr data-c="travel" data-id="${esc(t._id)}">${TRCOLS.map(([k,,ty,o,w])=>`<td>${cellIn(t,k,ty,o,w)}</td>`).join('')}<td><button class="btn sm del" data-deltr="${esc(t._id)}">×</button></td></tr>`).join('')||`<tr><td colspan="${TRCOLS.length+1}" class="note">予約はまだありません。交通や宿の予約・支払いを記録すると、旅費計と未予約の件数が大会一覧にも出ます。</td></tr>`}</tbody></table></div></div>`}
+  <div class="scroll"><table class="grid"><thead><tr>${TRCOLS.map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>${a.map(t=>`<tr data-c="travel" data-id="${esc(t._id)}" class="${(t.st==='未予約'||t.st==='キャンセル待ち')?'tr-need'+(t.st==='キャンセル待ち'?' tr-wait':''):''}">${TRCOLS.map(([k,,ty,o,w])=>`<td>${cellIn(t,k,ty,o,w)}</td>`).join('')}<td><button class="btn sm del" data-deltr="${esc(t._id)}">×</button></td></tr>`).join('')||`<tr><td colspan="${TRCOLS.length+1}" class="note">予約はまだありません。交通や宿の予約・支払いを記録すると、旅費計と未予約の件数が大会一覧にも出ます。</td></tr>`}</tbody></table></div></div>`}
 function cellIn(o,k,ty,opt,w){opt=opt||{};const st=w?` style="min-width:${w}px"`:'';
   if(ty==='open'){const e=openEff(o);return `<div class="dcell"><input data-f="open" type="date" value="${esc(o.open||'')}" style="width:140px"><select data-openrule style="width:62px" title="出発日から逆算"><option value="">目安</option>${OPENRULES.map(([l])=>`<option>${l}</option>`).join('')}</select></div>${!o.open&&e&&(!o.st||o.st==='未予約'||o.st==='キャンセル待ち')?`<div class="note">${esc(fd(e.d))}頃（${esc(e.rule)}）</div>`:''}`}
   if(ty==='sel'){const ls=L(opt.list||k),cur=o[k]??'';return `<select data-f="${k}"${st}><option value=""></option>${ls.map(x=>`<option ${x===cur?'selected':''}>${esc(x)}</option>`).join('')}${cur&&!ls.includes(cur)?`<option selected>${esc(cur)}</option>`:''}</select>`}
@@ -657,25 +657,38 @@ function renderRec(){const tab=UI.recTab||'race';
   const ss=Math.min(12,Math.max(1,+mt.seasonStart||8)),sy=+TODAY.slice(0,4)-(+TODAY.slice(5,7)<ss?1:0),sf=sy+'-'+pad(ss)+'-01',stt=(sy+1)+'-'+pad(ss)+'-01';
   const best=(ev,f,t)=>fin.filter(r=>r.ev===ev&&r.net>0&&(!f||(r.d>=f&&r.d<t))).sort((a,b)=>a.net-b.net)[0];
   const pbIds=new Set(['フル','ハーフ'].map(e=>best(e)).filter(Boolean).map(r=>r.id));
-  const ev=UI.recEv||'';const rows=done.filter(r=>!ev||(ev==='その他'?!['フル','ハーフ'].includes(r.ev):r.ev===ev));
+  const ev=UI.recEv||'';const evOk=r=>!ev||(ev==='その他'?!['フル','ハーフ'].includes(r.ev):r.ev===ev);const rows=done.filter(r=>evOk(r)&&(UI.recDnf!==false||r.res!=='リタイア'));
   const card=(l,r,sub)=>`<div class="kpi"><div class="fig-k">${l}</div><div class="fig-v ${r&&sub==='pb'?'acc':''}">${r?esc(hms(r.net)):'-'}</div><div class="note">${r?esc(fd(r.d)+' '+r.name):''}</div></div>`;
   const nf=num(mt.priorFull)+fin.filter(r=>r.ev==='フル').length,nh=num(mt.priorHalf)+fin.filter(r=>r.ev==='ハーフ').length,no=fin.filter(r=>!['フル','ハーフ'].includes(r.ev)).length;
   let h=`<div class="bar"><h2>実績</h2>${tabs}<span style="margin-left:auto"></span><button class="btn" data-act="csvRace">大会一覧CSV</button></div>`;
   h+=`<div class="kpis">${card('フル自己ベスト（ネット）',best('フル'),'pb')}${card('ハーフ自己ベスト（ネット）',best('ハーフ'),'pb')}${card(`今シーズンのフル（${sy}/${ss}〜）`,best('フル',sf,stt))}${card('今シーズンのハーフ',best('ハーフ',sf,stt))}
     <div class="kpi"><div class="fig-k">完走回数</div><div class="fig-v" style="font-size:18px;white-space:normal">フル ${nf} ・ ハーフ ${nh} ・ その他 ${no}</div><div class="note">${num(mt.priorFull)||num(mt.priorHalf)?'大会管理の「それ以前の完走回数」を含む':''}</div></div></div>`;
-  h+=`<div class="panel"><div class="bar" style="margin-bottom:4px"><h3 style="margin:0 auto 0 0">フルマラソン記録の推移（ネット）</h3><div class="legend"><span><i style="background:var(--acc)"></i>自己ベスト更新</span><span><i style="background:var(--ink)"></i>完走</span></div></div><div class="fig" id="pbfig" style="min-height:220px"></div></div>`;
-  h+=`<div class="panel"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0 auto 0 0">レース記録（公式記録）</h3><div class="seg">${['','フル','ハーフ','その他'].map(e=>`<button class="btn sm tg" data-recev="${e}" aria-pressed="${ev===e}">${e||'すべて'}</button>`).join('')}</div></div>
+  const dnf=UI.recDnf!==false;const segEv=`<div class="seg">${['','フル','ハーフ','その他'].map(e=>`<button class="btn sm tg" data-recev="${e}" aria-pressed="${ev===e}">${e||'すべて'}</button>`).join('')}</div>`;const segDnf=`<div class="seg">${[[1,'リタイアを含む'],[0,'含まない']].map(([v,l])=>`<button class="btn sm tg" data-recdnf="${v}" aria-pressed="${dnf===!!v}">${l}</button>`).join('')}</div>`;
+  h+=`<div class="panel"><div class="bar" style="margin-bottom:4px;gap:8px;flex-wrap:wrap"><h3 style="margin:0 auto 0 0">${ev?esc(ev==='その他'?'その他の種目':ev+'マラソン'):'すべての種目'}の記録の推移（ネット）</h3>${segEv}${segDnf}</div><div class="legend" id="pblg" style="margin:2px 0 4px"></div><div class="fig" id="pbfig" style="min-height:240px"></div></div>`;
+  h+=`<div class="panel"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0 auto 0 0">レース記録（公式記録）</h3>${segEv}${segDnf}</div>
    ${raceRecTable(rows,pbIds)}</div>`;
   $('#main').innerHTML=h;
-  const fr=fin.filter(r=>r.ev==='フル'&&r.net>0&&r.d).sort((a,b)=>a.d.localeCompare(b.d));
-  draw($('#pbfig'),(W,H)=>{const el=$('#pbfig');if(fr.length<1){el.innerHTML='<p class="note" style="padding:20px">完走したフルマラソンの記録が入ると、ここに推移が出ます。</p>';return}
+  /* 記録の推移：種目（すべて・フル・ハーフ・その他）とリタイアの有無で切り替え。自己ベストの線は種目ごと（完走のみ） */
+  const gk=r=>r.ev==='フル'||r.ev==='ハーフ'?r.ev:(r.ev||(num(r.km)?nfx(num(r.km))+'km':'その他'));
+  const fr=done.filter(r=>r.net>0&&r.d&&evOk(r)&&(r.res==='完走'||(dnf&&r.res==='リタイア'))).sort((a,b)=>a.d.localeCompare(b.d));
+  const GC=['#1c7ed6','#2b8a3e','#ae3ec9','#0b7285','#a61e4d','#5c940d'];const gs=[...new Set(fr.map(gk))].sort((a,b)=>(a==='フル'?0:a==='ハーフ'?1:2)-(b==='フル'?0:b==='ハーフ'?1:2)||a.localeCompare(b));
+  const col=g=>g==='フル'?'var(--acc)':g==='ハーフ'?'#1c7ed6':GC[(gs.filter(x=>x!=='フル'&&x!=='ハーフ').indexOf(g)+2)%GC.length];
+  {const lg=$('#pblg');if(lg)lg.innerHTML=gs.map(g=>`<span><i style="background:${col(g)}"></i>${esc(g)}</span>`).join('')+(fr.length?`<span><i style="background:transparent;border:2px solid var(--ink);border-radius:50%;box-sizing:border-box"></i>大きな点＝自己ベスト更新</span>`:'')+(dnf&&fr.some(r=>r.res==='リタイア')?`<span><i style="background:transparent;border:2px dashed #888;border-radius:50%;box-sizing:border-box"></i>リタイア（その時点のタイム）</span>`:'')}
+  draw($('#pbfig'),(W,H)=>{const el=$('#pbfig');if(fr.length<1){el.innerHTML=`<p class="note" style="padding:20px">${ev?esc(ev)+'の':''}記録が入ると、ここに推移が出ます。</p>`;return}
     const L=64,R2=20,T=16,B=28,w=W-L-R2,h2=H-T-B;const t0=pd(fr[0].d)-864e5*60,t1=Math.max(+pd(fr[fr.length-1].d)+864e5*60,+pd(TODAY));const X=d=>L+(pd(d)-t0)/(t1-t0)*w;
     let lo=Math.min(...fr.map(r=>r.net)),hi=Math.max(...fr.map(r=>r.net));lo=Math.floor((lo-300)/600)*600;hi=Math.ceil((hi+300)/600)*600;const Y=v=>T+(v-lo)/(hi-lo)*h2;
-    let o='';for(let v=lo;v<=hi;v+=(hi-lo)>7200?1800:600){o+=`<line x1="${L}" x2="${L+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${fHM(v)}</text>`}
-    for(let y=new Date(t0).getFullYear()+1;y<=new Date(t1).getFullYear();y++){const x=X(y+'-01-01');o+=`<text x="${x}" y="${H-8}" text-anchor="middle">${y}</text><line x1="${x}" x2="${x}" y1="${T}" y2="${T+h2}" stroke="var(--line)" stroke-dasharray="2 3"/>`}
-    let b=Infinity,path='';fr.forEach((r,i)=>{const pb=r.net<b;if(pb)b=r.net;path+=(i?'L':'M')+X(r.d).toFixed(1)+','+Y(b).toFixed(1)});o+=`<path d="${path} L${X(TODAY)},${Y(b)}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-dasharray="5 3"/>`;
-    b=Infinity;fr.forEach(r=>{const pb=r.net<b;if(pb)b=r.net;o+=`<circle cx="${X(r.d)}" cy="${Y(r.net)}" r="${pb?6:4.5}" fill="${pb?'var(--acc)':'var(--ink)'}"><title>${esc(fd(r.d)+' '+r.name+' '+hms(r.net))}</title></circle>`;if(pb)o+=`<text x="${X(r.d)+8}" y="${Y(r.net)-6}" style="fill:var(--acc)">${hms(r.net)}</text>`});
-    el.innerHTML=`<svg>${o}</svg>`})}
+    const stp=(hi-lo)>14400?3600:(hi-lo)>7200?1800:600;
+    let o='';for(let v=lo;v<=hi;v+=stp){o+=`<line x1="${L}" x2="${L+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${fHM(v)}</text>`}
+    const yrs=new Date(t1).getFullYear()-new Date(t0).getFullYear(),ys=yrs>40?5:yrs>20?2:1;
+    for(let y=new Date(t0).getFullYear()+1;y<=new Date(t1).getFullYear();y++){if(y%ys)continue;const x=X(y+'-01-01');o+=`<text x="${x}" y="${H-8}" text-anchor="middle">${y}</text><line x1="${x}" x2="${x}" y1="${T}" y2="${T+h2}" stroke="var(--line)" stroke-dasharray="2 3"/>`}
+    let dots='',labs='';
+    gs.forEach(g=>{const c=col(g),a=fr.filter(r=>gk(r)===g);let b=Infinity,path='';
+      a.forEach(r=>{if(r.res==='リタイア'){dots+=`<circle cx="${X(r.d)}" cy="${Y(r.net)}" r="4.5" fill="var(--panel,#fff)" stroke="${c}" stroke-width="1.6" stroke-dasharray="2 1.5"><title>${esc(fd(r.d)+' '+r.name+'（'+g+'）リタイア '+hms(r.net)+(r.dnf?' '+r.dnf:''))}</title></circle>`;return}
+        const pb=r.net<b;if(pb){b=r.net;path+=(path?'L':'M')+X(r.d).toFixed(1)+','+Y(b).toFixed(1);if(gs.length<=3)labs+=`<text x="${X(r.d)+8}" y="${Y(r.net)-6}" style="fill:${c};font-weight:700">${hms(r.net)}</text>`}
+        else path+=(path?'L':'M')+X(r.d).toFixed(1)+','+Y(b).toFixed(1);
+        dots+=`<circle cx="${X(r.d)}" cy="${Y(r.net)}" r="${pb?6:4}" fill="${c}" fill-opacity="${pb?1:.6}"><title>${esc(fd(r.d)+' '+r.name+'（'+g+'） '+hms(r.net)+(pb?' 自己ベスト更新':''))}</title></circle>`});
+      if(path)o+=`<path d="${path} L${X(TODAY)},${Y(b)}" fill="none" stroke="${c}" stroke-width="1.8" stroke-dasharray="5 3" opacity=".8"/>`});
+    el.innerHTML=`<svg>${o}${dots}${labs}</svg>`})}
 function raceDetail(id){const r=R(id);if(!r)return;modal(`<div data-c="races" data-id="${esc(id)}"><h3>${esc(r.name)}（${esc(fd(r.d))}）</h3><div class="ps p1">${FIELD(r,['splits','スプリット（1行に「距離km タイム」）','ta',{ph:'5km 0:25:10\n10km 0:50:31'}],'wf')}${FIELD(r,['rmemo','レースメモ（体調・反省など）','ta'],'wf')}${FIELD(r,['dist','実走距離(km)','n'])}</div><div class="bar" style="margin-top:10px"><button class="btn pri" data-close>閉じる</button></div></div>`)}
 function renderTrain(tabs){const log=runLog().sort((a,b)=>(b.d||'').localeCompare(a.d||''));const tr=(()=>{const b=trainList();return b.concat(bgmRows(b))})().sort((a,b)=>(b.d||'').localeCompare(a.d||'')||(b._tm||'').localeCompare(a._tm||''));const nB=tr.filter(t=>t._bgm).length;const y=TODAY.slice(0,4),m=TODAY.slice(0,7);
   const sum=f=>log.filter(f).reduce((s,l)=>s+num(l.km),0);
@@ -1022,6 +1035,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-day
   if(d.goinfo||d.gostrat){const r=R(d.goinfo||d.gostrat);UI.plan=String(r.id);UI.zoom=null;if(!((r.d||'9')>=TODAY)||['落選','DNS(不出走)','大会中止'].includes(status(r)))UI.allRaces=true;UI.v=d.goinfo?'race':'strat';location.hash=UI.v;render();window.scrollTo(0,0);return}
   if(d.rtab){UI.recTab=d.rtab;render();return}
   if(d.recev!=null){UI.recEv=d.recev;render();return}
+  if(d.recdnf!=null){UI.recDnf=d.recdnf==='1';try{localStorage.setItem('mpc-recdnf',UI.recDnf?'1':'0')}catch(e){}render();return}
   if(d.rdetail){raceDetail(d.rdetail);return}
   if(d.yz!=null){const r=get('races',d.rid);if(!r)return;r.res=d.yz;put('races',r.id,r);toast(d.yz?r.name+'：'+d.yz:'ゆずれーるを取り消しました');render();return}
   if(d.todo){const r=get('races',d.rid);if(!r)return;if(d.todo==='yzok'||d.todo==='yzno'){r.res=d.todo==='yzok'?'ゆずれーる成立':'';put('races',r.id,r);toast(r.name+'：'+(r.res||'ゆずれーるを取り消しました'));render();return}if(d.todo==='apok'){r.apok='済';put('races',r.id,r);toast(r.name+'：申込完了にしました')}else if(['当選','落選','補欠'].includes(d.todo)){r.lot=d.todo;put('races',r.id,r);toast(r.name+'：抽選結果を「'+d.todo+'」にしました')}else if(d.todo==='strat'){UI.plan=String(r.id);UI.v='strat';location.hash=UI.v;window.scrollTo(0,0)}else{openDet(d.todo==='res'?'race':'money',r.id);return}render();return}
