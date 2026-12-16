@@ -184,7 +184,7 @@ table.lst thead tr+tr th{top:29px}
 .dcell{display:flex;align-items:center;gap:4px}.dcell input{min-width:0;width:140px}.dcell span{font-size:12px;color:var(--mute);width:16px}
 table.lst tr.past td{background:color-mix(in srgb,var(--soft) 70%,var(--panel))}
 /* 落選・不出走・大会中止・ゆずれーる成立：取消線で薄く */
-tr.tr-need td{background:#fff1e6!important;box-shadow:inset 0 1px 0 #ffd2b0,inset 0 -1px 0 #ffd2b0} tr.tr-need td:first-child{box-shadow:inset 4px 0 0 #ff5a1f,inset 0 1px 0 #ffd2b0,inset 0 -1px 0 #ffd2b0} tr.tr-wait td{background:#fff8d6!important} tr.tr-wait td:first-child{box-shadow:inset 4px 0 0 #e0a800} tr.tr-need select[data-f=st]{font-weight:700;color:#c2410c} tr.tr-wait select[data-f=st]{color:#8a6500} @media (prefers-color-scheme:dark){tr.tr-need td{background:#3a2415!important}tr.tr-wait td{background:#3a3212!important}} tr.bgmrow td{background:color-mix(in srgb,#6d4fd8 6%,transparent)} tr.bgmrow input{cursor:default;color:inherit} tr.bgmrow input[type=date]::-webkit-calendar-picker-indicator{visibility:hidden} .bgmtag{display:inline-block;font-size:11px;font-weight:700;color:#6d4fd8;border:1px solid #6d4fd8;border-radius:6px;padding:1px 6px} tr.gone td{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mute) 80%,transparent);opacity:.5}
+.bgmgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;margin-top:12px}.bgmgrid>.panel{min-width:0}@media (max-width:1100px){.bgmgrid{grid-template-columns:1fr}} .kpis.bgmk{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))} tr.bgmpass td{background:#f1edff} tr.bgmpass.p-half td{background:#fff1e6} tr.bgmpass.p-cp td{background:#ffecec} .bgmtab{width:auto!important;min-width:680px}.bgmtab td,.bgmtab th{white-space:nowrap;padding-left:12px;padding-right:12px}.bgmgrid>.panel:first-child{display:flex;flex-direction:column} .kmlab span{display:inline-flex;width:22px;height:22px;border-radius:50%;background:#1c4fd8;color:#fff;font-size:11px;font-weight:700;align-items:center;justify-content:center;border:2px solid #fff} tr.sel td{background:color-mix(in srgb,var(--acc) 12%,transparent)} tr.tr-need td{background:#fff1e6!important;box-shadow:inset 0 1px 0 #ffd2b0,inset 0 -1px 0 #ffd2b0} tr.tr-need td:first-child{box-shadow:inset 4px 0 0 #ff5a1f,inset 0 1px 0 #ffd2b0,inset 0 -1px 0 #ffd2b0} tr.tr-wait td{background:#fff8d6!important} tr.tr-wait td:first-child{box-shadow:inset 4px 0 0 #e0a800} tr.tr-need select[data-f=st]{font-weight:700;color:#c2410c} tr.tr-wait select[data-f=st]{color:#8a6500} @media (prefers-color-scheme:dark){tr.tr-need td{background:#3a2415!important}tr.tr-wait td{background:#3a3212!important}} tr.bgmrow td{background:color-mix(in srgb,#6d4fd8 6%,transparent)} tr.bgmrow input{cursor:default;color:inherit} tr.bgmrow input[type=date]::-webkit-calendar-picker-indicator{visibility:hidden} .bgmtag{display:inline-block;font-size:11px;font-weight:700;color:#6d4fd8;border:1px solid #6d4fd8;border-radius:6px;padding:1px 6px} tr.gone td{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mute) 80%,transparent);opacity:.5}
 tr.gone td b{color:inherit}
 tr.gone td .sb{text-decoration:none}
 /* 今日以降の最初の大会の上に線 */
@@ -381,6 +381,94 @@ function bgmRows(base){if(!BGMD||!Array.isArray(BGMD.list))return [];const del=n
   return out}
 /* スマホのマラソンBGMに同じ日の本番の記録（GPSで測った距離）があれば、大会の成績から作る距離よりそちらを使う */
 function bgmRaceOn(d){if(!BGMD||!Array.isArray(BGMD.list))return false;const del=new Set(BGMD.del||[]);return BGMD.list.some(x=>x&&x.kind==='race'&&!del.has(x.id)&&x.at&&+x.km>0&&(()=>{const t=new Date(+x.at);return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())===d})())}
+/* ===== 実績「マラソンBGM」：スマホのマラソンBGMの本番のログ（Dropbox の index.json と race-○○.json）を表示だけする ===== */
+let BGMR=(()=>{try{return JSON.parse(localStorage.getItem('mpc-bgmraces')||'null')}catch(e){return null}})();
+const BGMRC={};let bgmRBusy=false;const BMI=1.609344;
+async function loadBgmRaces(){if(!dbxOn()||bgmRBusy)return;bgmRBusy=true;
+  try{const rd=async pre=>{try{const m=await dbxGetR(pre+'/index.json');if(!m||!m.text)return [];const j=JSON.parse(m.text);const del=new Set(j.del||[]);
+      return (j.races||[]).filter(x=>x&&x.startAt&&!del.has(x.id)&&x.kind!=='prac').map(x=>Object.assign({},x,{mi:pre==='/mile'}))}catch(e){return []}};
+    const [a,b]=await Promise.all([rd(''),rd('/mile')]);const list=a.concat(b).sort((x,y)=>y.startAt-x.startAt);
+    const old=JSON.stringify(BGMR&&BGMR.list);BGMR={list,at:Date.now()};try{localStorage.setItem('mpc-bgmraces',JSON.stringify(BGMR))}catch(e){}
+    if(JSON.stringify(list)!==old&&(UI.v==='rec'||UI.v==='race'))render()}catch(e){}bgmRBusy=false}
+const bgmKey=x=>(x.mi?'mi:':'')+x.startAt;
+const bgmDay=ms=>{const t=new Date(+ms);return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())};
+const bgmHMS=ms=>{if(ms==null||!isFinite(ms))return '—';const s=Math.round(ms/1000),neg=s<0,a=Math.abs(s);return (neg?'−':'')+Math.floor(a/3600)+':'+pad(Math.floor(a%3600/60))+':'+pad(a%60)};
+const bgmMS=sec=>{if(sec==null||!isFinite(sec))return '—';const a=Math.round(Math.abs(sec));return (sec<0?'−':'')+Math.floor(a/60)+':'+pad(a%60)};
+const bgmEv=km=>{km=+km||0;if(!km)return '—';if(Math.abs(km-42.195)<0.05)return 'フル';if(Math.abs(km-21.0975)<0.05)return 'ハーフ';return 'その他（'+(+km.toFixed(2))+'km）'};
+const bgmRes=x=>x.result==='finish'?'完走':x.result==='dnf'?'リタイア':(x.reach&&x.km&&x.reach>=x.km-0.05?'完走':x.reach?'リタイア':'—');
+function bgmRaceOnDay(d){return BGMR&&Array.isArray(BGMR.list)?BGMR.list.filter(x=>bgmDay(x.startAt)===d):[]}
+async function bgmLoad(meta){const k=bgmKey(meta);if(BGMRC[k]&&BGMRC[k]!=='err')return;BGMRC[k]='loading';
+  try{const m=await dbxGetR((meta.mi?'/mile':'')+'/race-'+meta.startAt+'.json');BGMRC[k]=m&&m.text?bgmNorm(JSON.parse(m.text),meta.mi):'err'}catch(e){BGMRC[k]='err'}
+  if(UI.v==='rec'&&UI.recTab==='bgm')render()}
+/* マイル版は距離をkmに直して扱う */
+function bgmNorm(d,mi){const f=mi?BMI:1;const o=Object.assign({},d,{mi:!!mi});o.km=(+d.km||0)*f;
+  o.log=(d.log||[]).filter(x=>x&&x.km!=null&&x.t!=null).map(x=>Object.assign({},x,{km:+x.km*f})).sort((a,b)=>a.km-b.km);
+  const g=d.geo||{};o.trk=(g.trk||[]).filter(p=>p&&p[1]!=null&&p[2]!=null).map(p=>[+p[0]*f,+p[1],+p[2],p[3],p[4]]);o.pass=(g.pass||[]).map(p=>Object.assign({},p,{km:+p.km*f})).sort((a,b)=>a.km-b.km);o.sp=g.sp||null;return o}
+function bgmPos(d,km){const T=d.trk;if(!T.length)return null;let lo=0,hi=T.length-1;if(km<=T[0][0])return {la:T[0][1],lo:T[0][2]};if(km>=T[hi][0])return {la:T[hi][1],lo:T[hi][2]};
+  while(hi-lo>1){const m=(lo+hi)>>1;if(T[m][0]<km)lo=m;else hi=m}const a=T[lo],b=T[hi],t=(km-a[0])/((b[0]-a[0])||1);return {la:a[1]+(b[1]-a[1])*t,lo:a[2]+(b[2]-a[2])*t}}
+const WXC=c=>c==null?'':c===0?'快晴':c<=1?'晴れ':c<=2?'晴時々曇':c<=3?'曇り':c<=48?'霧':c<=57?'霧雨':c<=67?'雨':c<=77?'雪':c<=82?'にわか雨':c<=86?'にわか雪':'雷雨';
+const DIR16=['北','北北東','北東','東北東','東','東南東','南東','南南東','南','南南西','南西','西南西','西','西北西','北西','北北西'];
+function bgmWx(d,at,pos){const C=d.wx&&d.wx.cells;if(!C||!C.length)return null;let c=C[0];if(pos&&C.length>1){let b=1e18;C.forEach(x=>{const dd=(x.la-pos.la)**2+((x.lo-pos.lo)*Math.cos(pos.la*Math.PI/180))**2;if(dd<b){b=dd;c=x}})}
+  const T=c.time||[];if(T.length<2)return null;let j=1;while(j<T.length-1&&T[j]<at)j++;const f=Math.max(0,Math.min(1,(at-T[j-1])/((T[j]-T[j-1])||1)));
+  const v=a=>a&&a[j-1]!=null&&a[j]!=null?a[j-1]+(a[j]-a[j-1])*f:(a?(f<.5?a[j-1]:a[j]):null);const tc=v(c.tc);if(tc==null)return null;
+  const ws=v(c.ws),wd=c.wd?(f<.5?c.wd[j-1]:c.wd[j]):null;return {tc,ws,wd,wc:c.wc?c.wc[f<.5?j-1:j]:null}}
+const bgmBrg=(a,b)=>{const r=Math.PI/180,y=Math.sin((b.lo-a.lo)*r)*Math.cos(b.la*r),x=Math.cos(a.la*r)*Math.sin(b.la*r)-Math.sin(a.la*r)*Math.cos(b.la*r)*Math.cos((b.lo-a.lo)*r);return (Math.atan2(y,x)/r+360)%360};
+const bgmDist=(a,b)=>{const r=Math.PI/180,x=(b.lo-a.lo)*r*Math.cos((a.la+b.la)/2*r),y=(b.la-a.la)*r;return Math.hypot(x,y)*6371000};
+function renderBgmRec(tabs){let h=`<div class="bar"><h2>実績</h2>${tabs}<span class="note" style="margin-left:auto">スマホのマラソンBGMの「4. 実績 → 本番」の記録です（表示だけ。直すのはスマホで）</span></div>`;
+  const L=(BGMR&&BGMR.list)||[];
+  if(!dbxOn()&&!L.length){$('#main').innerHTML=h+emptyBox('マラソンBGMの記録を読み込めません','左下の「Dropbox」でスマホと同じDropboxにつなぐと、マラソンBGMの本番の記録（1km毎のタイム・ペース・高低差・地図・天気）をここで見られます。スマホのマラソンBGMの保存先も Dropbox にしてください。');return}
+  if(!L.length){$('#main').innerHTML=h+emptyBox(bgmRBusy?'読み込み中…':'マラソンBGMの本番の記録はまだありません','スマホのマラソンBGMで本番を走り、保存先を Dropbox にすると、ここに出ます。');if(!bgmRBusy)loadBgmRaces();return}
+  let sel=L.find(x=>bgmKey(x)===UI.bgmSel)||L[0];UI.bgmSel=bgmKey(sel);
+  h+=`<div class="panel"><div class="bar" style="margin-bottom:6px"><h3 style="margin:0 auto 0 0">出走した大会の一覧（${L.length}件）</h3><button class="btn sm" data-act="bgmReload">Dropboxから読み直す</button></div><div class="tbl" style="max-height:230px"><table class="clk"><thead><tr><th>日付</th><th>大会名</th><th>種目</th><th>状況</th><th class="n">ネットタイム</th><th class="n">1km平均</th><th>写真</th><th></th></tr></thead><tbody>${L.map(x=>{const km=(+x.km||0)*(x.mi?BMI:1),rc=(+x.reach||0)*(x.mi?BMI:1),res=bgmRes(x);const pk=(res==='完走'?km:rc)||rc;
+    return `<tr data-bgmsel="${esc(bgmKey(x))}" class="${bgmKey(x)===UI.bgmSel?'sel':''}"><td>${esc(fd(bgmDay(x.startAt)))}</td><td><b>${esc(x.name||'本番')}</b></td><td>${esc(bgmEv(km))}</td><td>${res==='完走'?'<span class="sb ok">完走</span>':res==='リタイア'?'<span class="sb dnf">リタイア</span>':'—'}</td><td class="n"><b>${esc(bgmHMS(x.el))}</b></td><td class="n">${pk>0&&x.el?esc(bgmMS(x.el/1000/pk)):'—'}</td><td>${x.photo&&/^https?:\/\//.test(x.photo)?`<a href="${esc(x.photo)}" target="_blank" rel="noopener">開く</a>`:''}</td><td class="note">${x.mi?'マイル版':''}</td></tr>`}).join('')}</tbody></table></div></div>`;
+  const k=bgmKey(sel),d=BGMRC[k];
+  if(!d||d==='loading'){h+=`<div class="panel"><p class="note" style="padding:16px">「${esc(sel.name||'本番')}」の記録を読み込み中…</p></div>`;$('#main').innerHTML=h;if(!d)bgmLoad(sel);return}
+  if(d==='err'){h+=`<div class="panel"><p class="note" style="padding:16px">「${esc(sel.name||'本番')}」の記録をDropboxから読み込めませんでした。<button class="btn sm" data-act="bgmReload">もう一度</button></p></div>`;$('#main').innerHTML=h;return}
+  const Lg=d.log,last=Lg[Lg.length-1],el=d.el||(last?last.t:0),reach=last?last.km:0,res=bgmRes(Object.assign({},sel,{reach:reach/(d.mi?BMI:1)}));
+  const loss=d.off&&d.off.gross&&d.off.net?Math.max(0,d.off.gross-d.off.net):(d.waveAt&&d.startAt?Math.max(0,d.startAt-d.waveAt):null);const gross=d.off&&d.off.gross?d.off.gross:(loss!=null?el+loss:null);
+  const st=new Date(d.startAt);
+  h+=`<div class="panel"><div class="bar" style="margin-bottom:4px"><h3 style="margin:0 auto 0 0">${esc(d.name||'本番')} <span class="note">${esc(fd(bgmDay(d.startAt)))}・${esc(bgmEv(d.km))}${d.mi?'・マイル版（kmに直して表示）':''}</span></h3>${res==='完走'?'<span class="sb ok">完走</span>':res==='リタイア'?'<span class="sb dnf">リタイア</span>':''}${d.off&&d.off.net?' <span class="sb" style="background:#1c4fd8;color:#fff;border-color:#1c4fd8">公式</span>':''}</div>
+    <div class="kpis bgmk">${[['スタート',`${st.getHours()}:${pad(st.getMinutes())}:${pad(st.getSeconds())}`],['ネットタイム',bgmHMS(d.off&&d.off.net||el)],['グロスタイム',gross!=null?bgmHMS(gross):'—'],['ロスタイム',loss!=null?bgmHMS(loss):'—'],['走った距離',reach.toFixed(2)+' km'],['1km平均',reach>0?bgmMS((d.off&&d.off.net||el)/1000/reach)+' /km':'—'],['消費カロリー',d.kcal!=null?Math.round(d.kcal).toLocaleString('ja-JP')+' kcal':'—'],['記録地点',Lg.length+' 地点']].map(([a,b])=>`<div class="kpi"><div class="fig-k">${a}</div><div class="fig-v" style="font-size:19px">${esc(b)}</div></div>`).join('')}</div>
+    ${d.off&&(d.off.rank||d.off.div||d.off.divRank||d.off.memo)?`<p class="note" style="margin:6px 0 0">公式記録：${d.off.rank?'総合 '+(+d.off.rank).toLocaleString('ja-JP')+'位 ・ ':''}${d.off.div?esc(d.off.div)+' ':''}${d.off.divRank?(+d.off.divRank).toLocaleString('ja-JP')+'位':''}${d.off.memo?' ・ '+esc(d.off.memo):''}</p>`:''}</div>`;
+  h+=`<div class="bgmgrid"><div class="panel"><h3>地図</h3><div class="fig" id="bgmMap" style="flex:1;min-height:420px">${d.trk.length?'':'<p class="note" style="padding:16px">位置の記録がありません（以前の版の記録）。</p>'}</div><div class="legend"><span><i style="background:#1c7ed6"></i>走った道すじ</span><span><i style="background:#e8590c"></i>中間点</span><span><i style="background:#7048e8"></i>折り返し</span><span><i style="background:#d11a2a"></i>関門</span></div></div>
+    <div class="panel"><h3>1km毎のペース（上ほど速い）</h3><div class="legend"><span><i style="background:#1c4fd8"></i>実際</span><span><i style="background:#c92a2a"></i>目標</span></div><div class="fig" id="bgmPace" style="height:190px;min-height:0"></div>
+      <h3 style="margin-top:8px">目標との差（上ほど速い・−は先行）</h3><div class="fig" id="bgmDiff" style="height:130px;min-height:0"></div>
+      <h3 style="margin-top:8px">高低差（GPSの高度・目安）</h3><div class="fig" id="bgmEle" style="height:150px;min-height:0"></div></div></div>`;
+  /* 1km毎の表 */
+  const rows=[];let pPrev=null;const items=Lg.map(x=>({t:'km',x})).concat(d.pass.map(p=>({t:'pass',x:p}))).sort((a,b)=>a.x.km-b.x.km||(a.t==='km'?-1:1));let pk=0,pt=0;
+  items.forEach(it=>{const x=it.x,pos=bgmPos(d,x.km),w=x.at?bgmWx(d,x.at,pos||d.sp):null;let wind='—';
+    if(w&&w.ws!=null){const dir=w.wd!=null?DIR16[Math.round(w.wd/22.5)%16]:'';let hd='';if(pos&&pPrev&&w.wd!=null&&bgmDist(pPrev,pos)>100){const hc=w.ws*Math.cos((w.wd-bgmBrg(pPrev,pos))*Math.PI/180);hd=hc>0.5?'<span style="color:#c92a2a">向かい風</span>':hc<-0.5?'<span style="color:#1c7ed6">追い風</span>':'横風'}wind=(hd||esc(dir))+' '+w.ws.toFixed(1)}
+    const wx=w?`<td>${esc(WXC(w.wc))}</td><td class="n">${w.tc.toFixed(1)}℃</td><td class="n">${wind}</td>`:'<td></td><td></td><td></td>';
+    if(it.t==='pass'){rows.push(`<tr class="bgmpass p-${esc(x.type||'')}"><td class="n">${x.km.toFixed(2)}</td><td class="n">${esc(x.t!=null?bgmHMS(x.t):'—')}</td><td colspan="2"><b>${esc(x.name||(x.type==='half'?'中間点':x.type==='turn'?'折り返し':x.type==='cp'?'関門':''))}</b>${x.type==='cp'&&x.closeAt&&x.at?` 余裕 ${esc(bgmHMS(x.closeAt-x.at))}`:''}</td>${wx}</tr>`);return}
+    const lap=(x.t-pt)/1000/((x.km-pk)||1);const df=x.tgt!=null?(x.t-x.tgt)/1000:null;
+    rows.push(`<tr><td class="n">${Math.abs(x.km-Math.round(x.km))<0.01?Math.round(x.km):x.km.toFixed(2)}</td><td class="n">${esc(bgmHMS(x.t))}</td><td class="n">${esc(bgmMS(lap))}</td><td class="n" style="${df!=null&&df>0?'color:#c92a2a':''}">${df==null?'—':(df>0?'+':'')+esc(bgmMS(df))}</td>${wx}</tr>`);
+    pk=x.km;pt=x.t;if(pos)pPrev=pos});
+  h+=`<div class="panel"><h3>1km毎の記録</h3><div class="tbl" style="max-height:60vh"><table class="bgmtab"><thead><tr><th class="n">km</th><th class="n">経過</th><th class="n">ラップ</th><th class="n">目標差</th><th>天気</th><th class="n">気温</th><th class="n">風（m/s）</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>${d.wx?'<p class="note">気象データ：Open-Meteo.com（CC BY 4.0）。毎時の値を各地点の通過時刻に合わせて補間しています。</p>':''}</div>`;
+  $('#main').innerHTML=h;
+  /* グラフ */
+  const laps=[];{let a=0,b=0,g0=0;Lg.forEach(x=>{const dk=x.km-a;if(dk>0.05){laps.push({km:x.km,p:(x.t-b)/1000/dk,g:x.tgt!=null&&(a===0||g0!=null)?(x.tgt-(g0||0))/1000/dk:null,df:x.tgt!=null?(x.t-x.tgt)/1000:null})}a=x.km;b=x.t;g0=x.tgt})}
+  const D=Math.max(d.km||0,reach,1);const marks=d.pass.map(p=>[p.km,p.type==='half'?'#e8590c':p.type==='turn'?'#7048e8':'#d11a2a']);
+  const frame=(W,H,X,ticks,yl)=>{let o='';ticks.forEach(([v,y])=>o+=`<line x1="44" x2="${W-10}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="40" y="${y+4}" text-anchor="end">${v}</text>`);const st2=D>30?5:D>12?2:1;for(let k=0;k<=D+0.01;k+=st2)o+=`<text x="${X(k)}" y="${H-4}" text-anchor="middle">${k}</text>`;marks.forEach(([k,c])=>o+=`<line x1="${X(k)}" x2="${X(k)}" y1="6" y2="${H-18}" stroke="${c}" stroke-dasharray="4 3"/>`);return o};
+  draw($('#bgmPace'),(W,H)=>{const el2=$('#bgmPace');if(!laps.length){el2.innerHTML='';return}const ps=laps.map(l=>l.p).concat(laps.map(l=>l.g).filter(v=>v)).sort((a,b)=>a-b);const med=ps[ps.length>>1];let lo=Math.max(ps[0],med*0.7),hi=Math.min(ps[ps.length-1],med*1.6);lo=Math.floor(lo/30)*30;hi=Math.ceil(hi/30)*30;if(hi-lo<60){hi+=30;lo-=30}
+    const X=k=>44+k/D*(W-54),Y=v=>8+(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(H-30);const tk=[];const sp=(hi-lo)>360?120:60;for(let v=lo;v<=hi;v+=sp)tk.push([bgmMS(v),Y(v)]);let o=frame(W,H,X,tk);
+    const pth=f=>laps.filter(l=>f(l)!=null).map((l,i)=>(i?'L':'M')+X(l.km).toFixed(1)+','+Y(f(l)).toFixed(1)).join('');o+=`<path d="${pth(l=>l.g)}" fill="none" stroke="#c92a2a" stroke-width="1.6" stroke-dasharray="5 3"/><path d="${pth(l=>l.p)}" fill="none" stroke="#1c4fd8" stroke-width="2"/>`;
+    laps.forEach(l=>o+=`<circle cx="${X(l.km)}" cy="${Y(l.p)}" r="2.2" fill="#1c4fd8"><title>${l.km.toFixed(1)}km ${bgmMS(l.p)}/km</title></circle>`);el2.innerHTML=`<svg>${o}</svg>`});
+  draw($('#bgmDiff'),(W,H)=>{const el2=$('#bgmDiff');const ds=laps.filter(l=>l.df!=null);if(!ds.length){el2.innerHTML='<p class="note" style="padding:8px">目標の記録がありません。</p>';return}let lo=Math.min(0,...ds.map(l=>l.df)),hi=Math.max(0,...ds.map(l=>l.df));lo=Math.floor(lo/60)*60;hi=Math.ceil(hi/60)*60;if(hi-lo<120)hi=lo+120;
+    const X=k=>44+k/D*(W-54),Y=v=>8+(v-lo)/(hi-lo)*(H-30);const tk=[];const sp=Math.max(60,Math.ceil((hi-lo)/4/60)*60);for(let v=lo;v<=hi;v+=sp)tk.push([(v>0?'+':v<0?'−':'')+Math.abs(v/60)+'分',Y(v)]);let o=frame(W,H,X,tk);
+    const pts=[[0,0]].concat(ds.map(l=>[l.km,l.df]));o+=`<path d="M${X(0)},${Y(0)} ${pts.map(p=>'L'+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')} L${X(pts[pts.length-1][0])},${Y(0)}Z" fill="rgba(201,42,42,.14)" stroke="#c92a2a" stroke-width="1.8"/>`;el2.innerHTML=`<svg>${o}</svg>`});
+  draw($('#bgmEle'),(W,H)=>{const el2=$('#bgmEle');const A=d.trk.filter(p=>p[3]!=null);if(A.length<2){el2.innerHTML='<p class="note" style="padding:8px">高度の記録がありません。</p>';return}
+    let mn=Math.min(...A.map(p=>p[3])),mx=Math.max(...A.map(p=>p[3]));if(mx-mn<10){const c=(mx+mn)/2;mn=c-5;mx=c+5}const pe=(mx-mn)*.1;mn-=pe;mx+=pe;let ar=0;for(let i=1;i<A.length;i++)ar+=(A[i][3]+A[i-1][3])/2*(A[i][0]-A[i-1][0]);const avg=ar/((A[A.length-1][0]-A[0][0])||1);
+    const X=k=>44+k/D*(W-54),Y=v=>H-22-(v-mn)/(mx-mn)*(H-30);const tk=[[Math.round(mx-pe)+'m',Y(mx-pe)],[Math.round(mn+pe)+'m',Y(mn+pe)]];let o=frame(W,H,X,tk);
+    o+=`<path d="M${X(A[0][0])},${H-22} ${A.map(p=>'L'+X(p[0]).toFixed(1)+','+Y(p[3]).toFixed(1)).join(' ')} L${X(A[A.length-1][0])},${H-22}Z" fill="rgba(28,79,216,.12)" stroke="#1c4fd8" stroke-width="1.5"/><line x1="44" x2="${W-10}" y1="${Y(avg)}" y2="${Y(avg)}" stroke="#e8590c" stroke-dasharray="6 4"/><text x="${W-12}" y="${Y(avg)-4}" text-anchor="end" style="fill:#e8590c;font-weight:700">平均 ${Math.round(avg)}m</text>`;el2.innerHTML=`<svg>${o}</svg>`});
+  const LF=window.L,me=$('#bgmMap');if(LF&&LF.map&&me&&d.trk.length){me.innerHTML='';const box=document.createElement('div');box.className='lmap';box.style.height='100%';me.appendChild(box);
+    const map=LF.map(box,{scrollWheelZoom:true});LF.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>'}).addTo(map);
+    const ll=d.trk.map(p=>[p[1],p[2]]);const pl=LF.polyline(ll,{color:'#1c7ed6',weight:4,opacity:.85}).addTo(map);
+    const dot=(p,c,t,r)=>LF.circleMarker(p,{radius:r||7,color:'#fff',weight:2,fillColor:c,fillOpacity:1}).bindTooltip(t).addTo(map);
+    dot(ll[0],'#2b8a3e','スタート',8);dot(ll[ll.length-1],'#111','ゴール（最後の地点）',8);
+    for(let k=5;k<reach;k+=5){const q=bgmPos(d,k);if(q)LF.marker([q.la,q.lo],{icon:LF.divIcon({className:'kmlab',html:`<span>${k}</span>`,iconSize:[22,22]})}).addTo(map)}
+    d.pass.forEach(p=>{const q=bgmPos(d,p.km);if(q)dot([q.la,q.lo],p.type==='half'?'#e8590c':p.type==='turn'?'#7048e8':'#d11a2a',(p.name||p.type)+' '+p.km.toFixed(2)+'km'+(p.t!=null?' '+bgmHMS(p.t):''),6)});
+    setTimeout(()=>{map.invalidateSize();map.fitBounds(pl.getBounds(),{padding:[16,16]})},0)}}
+
 let bgmDistBusy=false;
 async function loadBgmDist(){if(!dbxOn()||bgmDistBusy)return;bgmDistBusy=true;
   try{const rd=async path=>{try{const m=await dbxGetR(path);if(!m||!m.text)return null;const o=JSON.parse(m.text);const del=new Set(o.del||[]);return (o.list||[]).filter(x=>x&&!del.has(x.id))}catch(e){return null}};
@@ -658,8 +746,8 @@ function renderStrat(){const {plans,p}=curPlan();
 
 /* ---------- 3. records: race records first, training second ---------- */
 function renderRec(){const tab=UI.recTab||'race';
-  const tabs=`<div class="seg big">${[['race','レース記録'],['train','トレーニング']].map(([k,l])=>`<button class="btn tg" data-rtab="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div>`;
-  if(tab==='train')return renderTrain(tabs);
+  const tabs=`<div class="seg big">${[['race','レース記録'],['train','トレーニング'],['bgm','マラソンBGM（本番のログ）']].map(([k,l])=>`<button class="btn tg" data-rtab="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div>`;
+  if(tab==='train')return renderTrain(tabs);if(tab==='bgm')return renderBgmRec(tabs);
   const mt=META();const fin=rlist().filter(r=>r.res==='完走');/* レース記録は実際に走った大会だけ（完走・リタイア、走ったが成績が未入力のもの）。落選・不出走・中止・ゆずれーる成立は出さない */
   const done=rlist().filter(r=>r.name&&r.d&&(r.res==='完走'||r.res==='リタイア'||(!r.res&&r.d<=TODAY&&st2(r)==='結果未入力'))).sort((a,b)=>b.d.localeCompare(a.d));
   const ss=Math.min(12,Math.max(1,+mt.seasonStart||8)),sy=+TODAY.slice(0,4)-(+TODAY.slice(5,7)<ss?1:0),sf=sy+'-'+pad(ss)+'-01',stt=(sy+1)+'-'+pad(ss)+'-01';
@@ -769,7 +857,7 @@ function renderRaceDetail(id){const r=R(id);UI.plan=String(id);const p=planOf(id
     ${!co&&!r.gpxUrl?'<div class="rebanner" id="gpxSug" style="margin-bottom:8px" hidden></div>':''}${!co&&r.gpxUrl?`<div class="rebanner" style="margin-bottom:8px"><span>大会管理に登録されたコース：${esc(decodeURIComponent(String(r.gpxUrl).split('/').pop()))}</span><button class="btn sm pri" data-act="gpxLinked">このコースを読み込む</button></div>`:''}
     <div class="secbar" id="secBar"></div><div class="cview"><div class="fig" id="map"></div><div><div class="stats" id="stTop"></div><div class="pscroll" id="profWrap"><div class="fig" id="prof"></div></div></div></div>
     <div class="legend"><span><i style="background:var(--acc)"></i>上り</span><span><i style="background:var(--acc2)"></i>下り</span><span><i style="background:var(--acc2);height:2px"></i>平均標高（点線）</span><span>高低差にマウスを乗せると地図に同じ地点が出ます</span></div></section>
-   <section class="sec res ${past||r.res?'':'fut'}"><h3>成績 ${r.res?badge(r):''}</h3>${past||r.res?'':`<p class="note">開催日（${esc(fd(r.d)||'未定')}）を過ぎたら入力します。</p><details><summary>今入力する</summary>`}
+   <section class="sec res ${past||r.res?'':'fut'}"><h3>成績 ${r.res?badge(r):''}${bgmRaceOnDay(r.d).map(x=>` <button class="btn sm" data-bgmgo="${esc(bgmKey(x))}" title="スマホのマラソンBGMで記録した本番のログ">マラソンBGMの記録を見る</button>`).join('')}</h3>${past||r.res?'':`<p class="note">開催日（${esc(fd(r.d)||'未定')}）を過ぎたら入力します。</p><details><summary>今入力する</summary>`}
     <div class="ps p3">${[['res','完走/リタイア','sel'],['net','ネットタイム','t'],['gross','グロスタイム','t'],['rank','総合順位','yen'],['cls','種目（部門）','s'],['erank','種目別順位','yen'],['award','賞','s'],...(r.res==='リタイア'||(r.dnf&&r.res!=='完走')?[['dnf','リタイア地点','s',{ph:'例：30.9km'}]]:[]),/* リタイアのときだけ出す（完走なら古い値が残っていても出さない） */['dist','実走距離(km)','n'],['wx','天候','sel'],['temp','気温(℃)','n']].map(f=>FIELD(r,f)).join('')}<div class="f pcx"><span>1km平均</span><b id="rPace">${esc(rpace(r,'net')||'-')}</b></div></div>
     <div class="ps p2" style="margin-top:6px">${FIELD(r,['splits','スプリット','ta',{ph:'5km 0:25:10\n10km 0:50:31'}],'wf')}${FIELD(r,['rmemo','レースメモ','ta',{ph:'体調・反省など'}],'wf')}</div>${past||r.res?'':'</details>'}</section>
   </div></div>`;
@@ -1042,6 +1130,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-day
   if(d.goinfo){openDet('race',d.goinfo);return}
   if(d.goinfo||d.gostrat){const r=R(d.goinfo||d.gostrat);UI.plan=String(r.id);UI.zoom=null;if(!((r.d||'9')>=TODAY)||['落選','DNS(不出走)','大会中止'].includes(status(r)))UI.allRaces=true;UI.v=d.goinfo?'race':'strat';location.hash=UI.v;render();window.scrollTo(0,0);return}
   if(d.rtab){UI.recTab=d.rtab;render();return}
+  if(d.bgmsel){UI.bgmSel=d.bgmsel;render();return}
+  if(d.bgmgo){UI.bgmSel=d.bgmgo;UI.recTab='bgm';UI.v='rec';location.hash='rec';render();window.scrollTo(0,0);return}
   if(d.recev!=null){UI.recEv=d.recev;render();return}
   if(d.recdnf!=null){UI.recDnf=d.recdnf==='1';try{localStorage.setItem('mpc-recdnf',UI.recDnf?'1':'0')}catch(e){}render();return}
   if(d.rdetail){raceDetail(d.rdetail);return}
@@ -1062,7 +1152,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-day
   if(d.delrace){const r=R(d.delrace);const n=travelOf(d.delrace).length;confirmDo(`「${r.name||'(無題)'}」を削除しますか？${n?'この大会の予約 '+n+' 件も削除します。':''}`,()=>{travelOf(d.delrace).forEach(t=>del('travel',t._id));del('races',d.delrace);del('strat',d.delrace);if(UI.plan===String(d.delrace))UI.plan=null;render()});return}
   if(d.act)act(d.act)});
 function newRace(extra){const id=nextRaceId();const r={id,d:'',name:'',ev:'フル',ent:'抽選',apok:'未',...extra};put('races',id,r);return id}
-function act(a){const p=UI.plan&&get('plans',UI.plan);
+function act(a){if(a==='bgmReload'){Object.keys(BGMRC).forEach(k=>delete BGMRC[k]);loadBgmRaces().then(render);render();return}const p=UI.plan&&get('plans',UI.plan);
   if(a==='import'||a==='gpx'){$('#file').click();return}
   if(a==='autoPrac'){autoPrac();return}
   if(a==='sample'){if(dbxOn()){confirmDo('Dropboxにつながっています。サンプルデータを入れると、スマートフォンの大会管理にも反映されます。入れますか？',sample)}else sample();return}
@@ -1225,7 +1315,7 @@ async function pull(){if(!dbxOn()||busy)return;busy=true;dbxState('同期中…'
     SY.at=Date.now();sySave();busy=false;dbxState();if(!bgmSent)putBgm()}
   catch(e){busy=false;dbxState(dbxErr(e))}
   if(changed){checkOld();soon()}if(again){again=false;push('k');push('p')}}
-{const _pl=pull;pull=async function(){const r=await _pl.apply(this,arguments);loadBgmDist();return r}}
+{const _pl=pull;pull=async function(){const r=await _pl.apply(this,arguments);loadBgmDist();loadBgmRaces();return r}}
 async function push(f){if(!dbxOn()||!SY.dirty[f])return;if(busy){again=true;return}busy=true;dbxState('保存中…');
   try{await up(f,SY.rev[f]||null);busy=false;SY.at=Date.now();sySave();dbxState()}
   catch(e){busy=false;if(e==='conflict'){if(push.cf){dbxState('同期できません（このPCには保存済み）');return}push.cf=true;try{await pull()}finally{push.cf=false}return}dbxState(dbxErr(e))}
