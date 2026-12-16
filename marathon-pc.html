@@ -624,7 +624,7 @@ const PS=(r,fs)=>`<div class="ps">${fs.map(f=>FIELD(r,f,f[2]==='ta'||f[3]&&f[3].
 /* ---------- course row (overall map + overall profile only) ---------- */
 function vizRows(st,co,sp){return `<div class="vrow"><div class="panel"><div class="ph"><h3>コース${co?' ・ '+esc(co.name):''}</h3></div><div class="secbar" id="secBar"></div><div class="fig ftop" id="map"></div></div>
   <div class="panel"><div class="ph"><h3>高低差${sp?'と目標ペース':''}</h3><span class="stats" id="stTop" style="margin:0 0 0 12px"></span></div><div class="pscroll" id="profWrap"><div class="fig ftop" id="prof"></div></div>
-  <div class="legend"><span><i style="background:var(--acc2)"></i>平均標高</span>${sp?'<span><i style="background:var(--acc)"></i>目標ペース（右軸・上ほど速い）</span><span><i style="background:#d11a2a"></i>関門</span><span><i style="background:var(--blue)"></i>区切り：クリックで追加・ドラッグで移動・選んでDeleteで削除</span>':'<span>マウスを乗せると地図に同じ地点が出ます</span><span>5kmの幅は固定（長いコースは横スクロール）</span>'}</div></div></div>`}
+  <div class="legend"><span><i style="background:var(--acc2)"></i>平均標高</span>${sp?'<span><i style="background:var(--acc)"></i>目標ペース（右軸・上ほど速い）</span><span><i style="background:#d11a2a"></i>関門</span><span><i style="background:var(--blue)"></i>区切り：クリックで追加・ドラッグで移動・選んでDeleteで削除</span>':'<span>マウスを乗せると地図に同じ地点が出ます</span>'}</div></div></div>`}
 const pinWrap=inner=>`<div class="vizpin ${UI.pin===false?'':'on'}">${inner}</div>`;
 const pinBtn=()=>`<button class="btn tg sm" data-act="pin" aria-pressed="${UI.pin!==false}" title="上の部分をスクロールしても固定して表示">固定 ${UI.pin!==false?'ON':'OFF'}</button>`;
 
@@ -937,7 +937,7 @@ function raceDyn(){const p=planOf(UI.plan);if(!p)return;const st=strategy(p);con
         window.addEventListener('mousemove',mv);window.addEventListener('mouseup',upf)}});
       g.onmouseenter=()=>showTip(X(q.to*1000),(q.name||'区切り')+' '+q.to.toFixed(1)+'km：ドラッグで移動、クリックで選択して Delete キーで削除')});
   });
-  {const pw=$('#profWrap'),pe=$('#prof');if(pw&&pe){const need=44+(SP?76:16)+st.D/5000*PX5;pe.style.width=UI.sec||need<=pw.clientWidth?'100%':need+'px';pw.scrollLeft=UI.sec?0:UI.pscroll||0;pw.onscroll=()=>{UI.pscroll=pw.scrollLeft}}}
+  {const pw=$('#profWrap'),pe=$('#prof');if(pw&&pe){const need=44+(SP?76:16)+st.D/5000*PX5;/* 横スクロールしないで、いつも枠の幅に全体を収める */pe.style.width='100%';pw.scrollLeft=0;void need;pw.onscroll=()=>{UI.pscroll=pw.scrollLeft}}}
   profInto($('#prof'),!!UI.sec);if($('#profZ'))profInto($('#profZ'),true);
 }
 /* ---------- 2. practice (paces follow the target race's goal time) ---------- */
