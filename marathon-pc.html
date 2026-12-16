@@ -900,15 +900,15 @@ function raceDyn(){const p=planOf(UI.plan);if(!p)return;const st=strategy(p);con
   if(!(co&&leafMap($('#map'),co,st,SP,GCd,dots)))mapInto($('#map'),false);if($('#mapZ'))mapInto($('#mapZ'),true);
   const setZoom=c=>{UI.selSt=null;const L=Math.min(ZL,Dk);let f=Math.max(0,Math.min(Dk-L,c-L/2));f=Math.round(f*10)/10;UI.zoom={from:f,to:Math.min(Dk,+(f+L).toFixed(3))};raceDyn()};
   const profInto=(el,zoom)=>draw(el,(W,H)=>{const A=zoom?z.from*1000:0,Bd=zoom?z.to*1000:st.D,span=Bd-A;const edit=SP;const L=44,R=SP?76:16,T=edit?30:10,B=24,w=W-L-R,h=H-T-B;const X=d=>L+(d-A)/span*w;
-    const es=eStats(A,Bd);let e0=0,e1=10;if(es){e0=es.mn;e1=es.mx;if(e1-e0<(zoom?8:20)){const c=(e0+e1)/2,hh=zoom?4:10;e0=c-hh;e1=c+hh}}
+    /* 縦軸と平均標高の線は、拡大しても全体（S〜G）の値で固定する（上下に動かない） */const es=eStats(A,Bd),ea=(A>0||Bd<st.D)?eStats(0,st.D):es;let e0=0,e1=10;if(ea){e0=ea.mn;e1=ea.mx;if(e1-e0<20){const c=(e0+e1)/2;e0=c-10;e1=c+10}}
     const pe=(e1-e0)*.1;e0-=pe;e1+=pe;const Ye=e=>SP?T+h-(e-e0)/(e1-e0)*h*.58:T+h-(e-e0)/(e1-e0)*h;
     const segs=st.segs.filter(s=>s.b>A&&s.a<Bd);const ps=segs.map(s=>s.pace);let p0=Math.min(...ps),p1=Math.max(...ps);if(p1-p0<10){const c=(p0+p1)/2;p0=c-5;p1=c+5}const Yp=v=>T+(zoom?16:6)+(v-p0)/(p1-p0)*h*.26;
     let o='';const tk=span<=16000?1000:5000;
     if(SP)stg.forEach((q,i)=>{const a=Math.max(q.from*1000,A),b=Math.min(q.to*1000,Bd);if(b<=a)return;const x0=X(a),x1=X(b);if(i%2)o+=`<rect x="${x0}" y="${T}" width="${x1-x0}" height="${h}" fill="color-mix(in srgb,var(--blue) 7%,transparent)"/>`;if(q.name&&x1-x0>34)o+=`<text x="${(x0+x1)/2}" y="${T+h-6}" text-anchor="middle" style="fill:var(--ink)">${esc(q.name)}</text>`});
     for(let k=Math.ceil(A/tk)*tk;k<=Bd+1;k+=tk){o+=`<line x1="${X(k)}" x2="${X(k)}" y1="${T}" y2="${T+h}" stroke="var(--line)"/>`;if(tk*w/span>24)o+=`<text x="${X(k)}" y="${H-6}" text-anchor="middle">${k/1000}</text>`}
     if(es){o+=`<path d="M${X(A)},${T+h} ${es.pts.map(q=>'L'+X(q[0]).toFixed(1)+','+Ye(q[1]).toFixed(1)).join(' ')} L${X(Bd)},${T+h}Z" fill="color-mix(in srgb,var(--ink) 16%,transparent)" stroke="var(--ink)" stroke-width="1.2"/>`;
-      o+=`<line x1="${L}" x2="${L+w}" y1="${Ye(es.avg)}" y2="${Ye(es.avg)}" stroke="var(--acc2)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${L+4}" y="${Ye(es.avg)-5}" style="fill:var(--acc2)">平均標高 ${Math.round(es.avg)}m</text>`;
-      [es.mn,es.mx].forEach(e=>o+=`<text x="${L-6}" y="${Ye(e)+4}" text-anchor="end">${Math.round(e)}m</text>`)}
+      o+=`<line x1="${L}" x2="${L+w}" y1="${Ye(ea.avg)}" y2="${Ye(ea.avg)}" stroke="var(--acc2)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${L+4}" y="${Ye(ea.avg)-5}" style="fill:var(--acc2)">平均標高 ${Math.round(ea.avg)}m${ea!==es?'（全体）':''}</text>`;
+      [ea.mn,ea.mx].forEach(e=>o+=`<text x="${L-6}" y="${Ye(e)+4}" text-anchor="end">${Math.round(e)}m</text>`)}
     else o+=`<text x="${L+w/2}" y="${T+h*.7}" text-anchor="middle">GPXを読み込むと標高が出ます（平坦として計算中）</text>`;
     if(SP){o+=`<path d="${segs.map((s,i)=>{const a=Math.max(s.a,A),b=Math.min(s.b,Bd);return (i?'L':'M')+X(a).toFixed(1)+','+Yp(s.pace).toFixed(1)+' L'+X(b).toFixed(1)+','+Yp(s.pace).toFixed(1)}).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
       if(zoom&&w/(span/1000)>38)segs.forEach(s=>{const a=Math.max(s.a,A),b=Math.min(s.b,Bd);o+=`<text x="${(X(a)+X(b))/2}" y="${Yp(s.pace)-5}" text-anchor="middle" style="fill:var(--acc);font-size:11px">${ms(s.pace)}</text>`});
