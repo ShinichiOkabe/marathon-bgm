@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="Marathon BGM GPX editor" xmlns="http://www.topografix.com/GPX/1/1" xmlns:cbgm="https://marathon-bgm.example/gpx/voice/1">
-<metadata><name>Shinjukucity-Half-voice_2027</name></metadata>
+<metadata><name>新宿シティハーフマラソン2027音声付</name></metadata>
 <wpt lat="35.677894" lon="139.714151"><name>スタートの案内</name><cmt>南の方へ進みます。最初の曲がり角は340メートル先、右です。</cmt><type>音声案内</type><extensions><cbgm:point kind="start" auto="1" text="南の方へ進みます。最初の曲がり角は340メートル先、右です。"/></extensions></wpt>
 <wpt lat="35.677455" lon="139.713967"><name>曲がり角（案内しない）</name><type>曲がり角の案内</type><extensions><cbgm:turn off="1"/></extensions></wpt>
 <wpt lat="35.679919" lon="139.714411"><name>曲がり角（160m手前は案内しない）</name><type>曲がり角の案内</type><extensions><cbgm:turn farOff="1"/></extensions></wpt>
@@ -19,7 +19,7 @@
 <wpt lat="35.674988" lon="139.719331"><name>曲がり角（160m手前は案内しない）</name><type>曲がり角の案内</type><extensions><cbgm:turn farOff="1"/></extensions></wpt>
 <wpt lat="35.679930" lon="139.714325"><name>曲がり角（160m手前は案内しない）</name><type>曲がり角の案内</type><extensions><cbgm:turn farOff="1"/></extensions></wpt>
 <wpt lat="35.675767" lon="139.713666"><name>曲がり角（160m手前は案内しない）</name><type>曲がり角の案内</type><extensions><cbgm:turn farOff="1"/></extensions></wpt>
-<trk><name>Shinjukucity-Half-voice_2027</name><type>running</type>
+<trk><name>新宿シティハーフマラソン2027音声付</name><type>running</type>
 <trkseg>
 <trkpt lat="35.6778938" lon="139.7141508"><ele>24.7</ele></trkpt>
 <trkpt lat="35.6778773" lon="139.7141422"><ele>24.7</ele></trkpt>
